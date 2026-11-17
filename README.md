@@ -22,7 +22,7 @@ You need Windows and Google Chrome 116 or newer. You do **not** need Python or N
 
 1. Get the project: `git clone https://github.com/Vickey-vijay/DISSCO_web-page-summarizer.git`
 2. Open the folder `midsem\project` and **double-click `setup.bat`**. Wait for `SETUP COMPLETE`. If it says `SETUP FAILED`, it tells you in plain English what is missing and how to fix it; the details are in `setup.log`.
-3. **Double-click `run.bat`.** Chrome opens on its extensions page. Follow the four steps shown in the window: turn on Developer mode, click Load unpacked (the folder path is already on your clipboard), pin the extension, and paste your Gemini key in Options.
+3. **Double-click `run.bat`.** Chrome opens on its extensions page. Follow the four steps shown in the window: turn on Developer mode, click Load unpacked (the folder path is already on your clipboard), pin the extension, and paste your Gemini key in Options. This extension runs inside Chrome; there is no server to stop.
 4. Get a free key at <https://aistudio.google.com/apikey>.
 5. Open any article, click the Page Summarizer icon, press **Summarize this page**.
 

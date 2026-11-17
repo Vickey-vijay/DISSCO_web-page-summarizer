@@ -20,7 +20,7 @@ If the computer cannot do this, the popup says so in plain words instead of fail
 
 1. Get the project: `git clone https://github.com/Vickey-vijay/DISSCO_web-page-summarizer.git`
 2. Open the folder `finalsem\project` and **double-click `setup.bat`**. Wait for `SETUP COMPLETE`. If it says `SETUP FAILED`, it tells you what is missing; the details are in `setup.log`.
-3. **Double-click `run.bat`.** Chrome opens on its extensions page. Follow the four steps shown in the window: turn on Developer mode, click Load unpacked (the folder path is already on your clipboard), pin the extension.
+3. **Double-click `run.bat`.** Chrome opens on its extensions page. Follow the four steps shown in the window: turn on Developer mode, click Load unpacked (the folder path is already on your clipboard), pin the extension. This extension runs inside Chrome; there is no server to stop.
 4. Open any article, click the Page Summarizer icon, press **Download model and summarize**. The first time, the popup shows the download and then "Loading the model into the graphics card". Later it just says **Summarize this page**.
 
 ### Built-in graphics only (the client's laptop) and laptops with two graphics chips
