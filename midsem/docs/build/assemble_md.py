@@ -23,10 +23,10 @@ LINK = re.compile(r"!\[[^\]]*\]\(([^)]+)\)")
 
 PLAN = {
     "report": [
-        "00_front_matter.md", "01_introduction.md", "02_background_and_survey.md", "03_requirements.md",
+        "00_front_matter.md", "01_introduction.md", "02_background_and_survey.md", "02a_summarization_study.md", "03_requirements.md",
         "04_system_design.md", "05_technology_choices.md", "06_text_extraction.md", "07_long_pages.md",
         "08_cloud_model_and_errors.md", "09_user_interface.md", "10_storage_and_jobs.md",
-        "11_setup_and_running.md", "12_testing_and_results.md", "13_problems_and_solutions.md",
+        "11_setup_and_running.md", "12_testing_and_results.md", "12a_summary_quality_evaluation.md", "13_problems_and_solutions.md",
         "14_limitations_and_next_steps.md", "15_conclusion.md", "16_references.md",
         "appendix_a_file_guide.md", "appendix_b_messages_and_settings.md",
     ],

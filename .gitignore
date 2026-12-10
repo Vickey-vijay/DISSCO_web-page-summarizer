@@ -37,3 +37,4 @@ desktop.ini
 # downloaded model profiles used by the V2 measurements
 finalsem/project/.model-profile*/
 finalsem/project/.model-profile*-ext/
+evaluation/data/
