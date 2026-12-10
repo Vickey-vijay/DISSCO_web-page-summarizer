@@ -10,7 +10,7 @@ The predictive text on a phone keyboard guesses the next word from the words alr
 
 A language model is a program that has learned, from a large amount of written text, which pieces of text tend to follow which others. Given some text, it works out how likely each possible next piece is, picks one, adds it to the text and repeats the step until it stops. A summary is this process run on a prompt that asks for a summary of a page.
 
-The model in this project is Llama 3.2 1B Instruct, in the version that the WebLLM library publishes under the name `Llama-3.2-1B-Instruct-q4f16_1-MLC`. The name carries four facts. Llama 3.2 is the model family. The 1B is its size, about one billion parameters, explained in the next section. Instruct means the model was tuned to follow requests written in plain language, which is general background. The last part names the compressed format, explained in chapter 3.
+The model in this project is Llama 3.2 1B Instruct, in the version that the WebLLM library publishes under the name `Llama-3.2-1B-Instruct-q4f16_1-MLC`. The name carries four facts. Llama 3.2 is the model family. The 1B is its size, about one billion parameters, explained in the next section. Instruct means the model was tuned to follow requests written in plain language, which is general background. The last part names the compressed format, explained in chapter 4.
 
 The model is not stored in the repository. The extension downloads it from Hugging Face the first time it is needed, from the address `https://huggingface.co/mlc-ai/Llama-3.2-1B-Instruct-q4f16_1-MLC` (the address is in `src/lib/web-llm.js`). The manifest lists the Hugging Face hosts among the places the extension may contact.
 
@@ -31,7 +31,7 @@ Table: The two models in the project, from the code and the popup
 
 The download size comes from the model's own file list, read by `estimateDownloadMB()` in `src/offscreen/offscreen.js`. This report uses the size that the popup reports in real runs. The graphics memory figure is what the card must hold while the model runs. It is not the size of the file.
 
-A number stored at full 16-bit precision takes two bytes. One billion of them would take about 2 GB. The stored model is about three times smaller than that, because the numbers are kept in fewer bits. Chapter 3 explains how that is done and what it costs.
+A number stored at full 16-bit precision takes two bytes. One billion of them would take about 2 GB. The stored model is about three times smaller than that, because the numbers are kept in fewer bits. Chapter 4 explains how that is done and what it costs.
 
 The size of the model sets two things: how much graphics memory it needs and how fast it writes. On a laptop with a weak chip, both matter. The project keeps the 1B model as the default on every chip and offers the smaller model as a faster choice.
 
@@ -59,7 +59,7 @@ Speed is also counted in tokens. A speed of 40 tokens a second means the model w
 
 A desk can hold only so many pages at a time. The context window is the desk of a language model. Everything in one request must fit on it: the instructions, the page text and the answer.
 
-The Llama 3.2 1B model has a window of 4,096 tokens. This figure is recorded in `finalsem/docs/DECISIONS.md` (decision D1). The requests normally stay well inside it. A part that still does not fit is cut in half and summarized as its two halves (chapters 10 and 12). A part of about 1,500 tokens, the instruction text of about 520 characters (about 130 tokens by the same rule), and an answer of at most 300 tokens for a part, or 320 for the final summary, add up to about 2,000 tokens.
+The Llama 3.2 1B model has a window of 4,096 tokens. This figure is recorded in `finalsem/docs/DECISIONS.md` (decision D1). The requests normally stay well inside it. A part that still does not fit is cut in half and summarized as its two halves (chapters 11 and 13). A part of about 1,500 tokens, the instruction text of about 520 characters (about 130 tokens by the same rule), and an answer of at most 300 tokens for a part, or 320 for the final summary, add up to about 2,000 tokens.
 
 The window does not explain why the part size is 6,000 characters. The configuration file gives the reason: a small local model reads less at once than a cloud model, so the parts are smaller than the 8,000 characters that Version 1 used (`src/core/config.js`). The window is the upper limit, and the part size is the choice made below that limit.
 
@@ -199,7 +199,7 @@ export function buildChunkPrompt({ title, text, index, total }) {
 }
 ```
 
-The prompts reduce the faults, but they do not remove them. The Intel run copied the markers with the prompt in place. Since that run, the code strips the markers from every answer (`stripPageMarkers()` in `src/core/prompts.js`, used by `src/engines/local.js`), and two unit tests check it. The repeated merge wording is not fixed. The merge prompt has neither the markers nor the safety line (chapter 10). A reader should treat each summary as a guide to the page and check the important facts on the page.
+The prompts reduce the faults, but they do not remove them. The Intel run copied the markers with the prompt in place. Since that run, the code strips the markers from every answer (`stripPageMarkers()` in `src/core/prompts.js`, used by `src/engines/local.js`), and two unit tests check it. The repeated merge wording is not fixed. The merge prompt has neither the markers nor the safety line (chapter 11). A reader should treat each summary as a guide to the page and check the important facts on the page.
 
 **What this means in plain words.** The prompts are short on purpose, because a small model follows short instructions better. They help, but they do not stop a small model from copying text or getting a fact backwards. The summary is a guide to the page, not a checked record.
 
@@ -246,7 +246,7 @@ How a Lighthouse Lens Works
 
 Read against the rules, the answer is partly right. Its facts follow the page: the 1822 date, Fresnel, the mercury bed, the clockwork motor, the flash signature and the red and green panels all appear in the fixture text. It breaks three rules. It opens with a title, where the rule asks for one sentence. It gives eight bullets, where the rule asks for three to six. It marks its bullets with "•", where the rule asks for "- ". The popup accepts the "•" bullets, so the reader sees the title as a paragraph and the eight points as a list.
 
-The answer's 961 characters are about 240 tokens. The model wrote them at about 40 tokens a second, so the writing took about 6 seconds of the 15.3 seconds for the whole run. The rest went on reading the page, checking the graphics card, loading the model from storage and the warm-up. Chapter 3 explains those steps.
+The answer's 961 characters are about 240 tokens. The model wrote them at about 40 tokens a second, so the writing took about 6 seconds of the 15.3 seconds for the whole run. The rest went on reading the page, checking the graphics card, loading the model from storage and the warm-up. Chapter 4 explains those steps.
 
 **What this means in plain words.** The prompt tells the model what to do, and the answer shows how closely it followed the rules. Its facts are in the page, but it broke the length and opening rules. A reader should not expect a small model to follow every rule in every answer.
 

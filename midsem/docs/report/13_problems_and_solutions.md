@@ -66,7 +66,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 **Root cause.** The Chrome version was set and compared inside one parenthesised block, a group of commands wrapped in brackets. A batch file reads the whole block first, so the variable was still empty.
 
-**What was done.** The checks moved into subroutines that use goto. Chapter 11 shows the routine.
+**What was done.** The checks moved into subroutines that use goto. Chapter 13 shows the routine.
 
 **What was learned.** A variable set inside a block cannot be read again in that block. Run the script for real, because reading it looked fine.
 

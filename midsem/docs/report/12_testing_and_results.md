@@ -6,9 +6,9 @@ The project was tested at five levels. Each level catches a different kind of mi
 
 - **Unit tests** check small pieces of code one at a time. The network is replaced by a fake, so no request leaves the computer.
 - **Browser scenarios** run the whole extension in a Chromium browser. Chromium is the open-source browser that Chrome is built from. A tool called Playwright drives it from a script. The real Gemini service is replaced by a mock, which is a stand-in server that gives fixed answers.
-- **Setup checks** are ten checks that run the two batch files on copies of the project. Chapter 11 lists them.
+- **Setup checks** are ten checks that run the two batch files on copies of the project. Chapter 13 lists them.
 - **Live runs** send a few real pages to the real Gemini service, using the developer's own key.
-- **The manual smoke test** is done by hand in real Chrome. Chapter 11 describes it.
+- **The manual smoke test** is done by hand in real Chrome. Chapter 13 describes it.
 
 The numbers in this chapter come from the files in `midsem/docs/test-runs/`, from the test source, and from the project log, DEVLOG.md.
 
@@ -35,7 +35,7 @@ The evidence files record three runs. Run 1 recorded 56 passing unit tests, and 
 
 The scenarios load the extension into Playwright's Chromium and open the popup in a small window, because a test cannot click the toolbar icon. Six fixture pages (saved copies of web pages) are served locally. The mock Gemini server answers each request and records it. A scenario passes when the popup shows the expected text and the mock received the expected requests.
 
-The test copy of the manifest adds one extra permission, for the local test server. The permission that Chrome grants when a user clicks the toolbar icon, called activeTab, is therefore not tested by these scenarios. Chapter 14 returns to this point.
+The test copy of the manifest adds one extra permission, for the local test server. The permission that Chrome grants when a user clicks the toolbar icon, called activeTab, is therefore not tested by these scenarios. Chapter 17 returns to this point.
 
 Table: The 28 browser scenarios and their results in run 1 and run 2
 

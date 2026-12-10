@@ -2,7 +2,7 @@
 
 ## What this part does and why it exists
 
-The model runs on the graphics card through WebGPU. Two conditions stop it from running at all: the browser has no WebGPU, or the card lacks the 16-bit math that the model's shader programs need (`shader-f16`). The check looks for both before any download starts. The popup can then explain the problem, instead of downloading about 695 MB and failing at the end. Chapter 3 explains WebGPU and `shader-f16` in plain terms.
+The model runs on the graphics card through WebGPU. Two conditions stop it from running at all: the browser has no WebGPU, or the card lacks the 16-bit math that the model's shader programs need (`shader-f16`). The check looks for both before any download starts. The popup can then explain the problem, instead of downloading about 695 MB and failing at the end. Chapter 4 explains WebGPU and `shader-f16` in plain terms.
 
 The check also gives the graphics note and the reading budget. The model itself is chosen by three things: the Quality setting, a memory or load failure with the main model, and the memory the browser reports. The main model is Llama 3.2 1B, and SmolLM2 360M is the smaller one. Both are 4-bit models from WebLLM's list.
 
@@ -82,7 +82,7 @@ The engine asks the page for the card status, and it does not switch models on t
     },
 ```
 
-On built-in graphics the budget is 6,000 characters, which is exactly one part of the model's window, so no merge request is needed. Other cards read the whole page. The same built-in flag also makes answers shorter, as chapter 10 explains.
+On built-in graphics the budget is 6,000 characters, which is exactly one part of the model's window, so no merge request is needed. Other cards read the whole page. The same built-in flag also makes answers shorter, as chapter 11 explains.
 
 `prepare()` uses the status already asked for the budget, and it sends the load request. If the page returns an error, `call()` turns it into an `AppError` with the same code (`fromWire`), so the job stops before a download is requested.
 
@@ -128,7 +128,7 @@ The choice is saved for three reasons. The save happens before the small model i
 
 A finished summary made by the small model after a `GPU_MEMORY` or `MODEL_LOAD_FAILED` error shows a notice under the result. The notice reads: "The main model did not fit in the graphics card, so the smaller model wrote this summary. It may be less detailed." A summary made with Quality set to Fast shows no notice, because the person chose it.
 
-**Before the fix.** Earlier builds showed no notice, and after two failed models the model line still showed the main model as "Not downloaded yet" (DEVLOG, 2026-10-21, "V2 popup: silent fallback"; chapter 15 tells this story).
+**Before the fix.** Earlier builds showed no notice, and after two failed models the model line still showed the main model as "Not downloaded yet" (DEVLOG, 2026-10-21, "V2 popup: silent fallback"; chapter 17 tells this story).
 
 **Still true.** No code path clears `modelOverride`, so the only way back is to clear the stored settings. A `MODEL_LOAD_FAILED` with no link to memory also saves the choice, and the notice then says the model "did not fit" even when memory may not be the cause.
 
@@ -204,13 +204,13 @@ Table: The failures in this part that the choice depends on
 | Both models out of memory | Still saved as `fallback` (browser test V11) |
 | Download stops | Not retried; nothing saved (browser test V12) |
 
-Chapter 12 explains how each code reaches the reader, including the no-WebGPU and download cases.
+Chapter 13 explains how each code reaches the reader, including the no-WebGPU and download cases.
 
 **What this means in plain words.** Most failures stop with a message that names the cause. Only two of them change the saved choice, and both move it towards the smaller model.
 
 ## What went wrong while building it
 
-The developer log tells the stories behind this part (chapter 15). The main ones are the browser's choice of chip, the lowercase vendor name that the popup printed as it was, the silent fallback, and the copied page markers. On the built-in chip the 1B model's first answer took 36 seconds in an early speed test (DEVLOG, 2026-10-21). A word such as "room" inside an error text once counted as out of memory. Only the whole word "oom" counts now (DEVLOG, 2026-10-21, "V2 review while writing the report", item 3).
+The developer log tells the stories behind this part (chapter 17). The main ones are the browser's choice of chip, the lowercase vendor name that the popup printed as it was, the silent fallback, and the copied page markers. On the built-in chip the 1B model's first answer took 36 seconds in an early speed test (DEVLOG, 2026-10-21). A word such as "room" inside an error text once counted as out of memory. Only the whole word "oom" counts now (DEVLOG, 2026-10-21, "V2 review while writing the report", item 3).
 
 **What this means in plain words.** The biggest surprise was that the browser, not the code, chose the slow chip. Once the choice was made visible, the accurate model became the default on that chip.
 
@@ -224,7 +224,7 @@ The unit tests in `tests/unit/gpu-and-errors.test.js` and `tests/unit/local-engi
 
 - The built-in test recognises Intel by name only. A built-in AMD or Apple chip would get no note and no reading budget.
 - The memory rule works only below 8 GB, because the browser caps the value. No run on a 4 GB machine is recorded, so the threshold is not measured [to be measured].
-- The small model's answers are weaker, and Fast summaries are often muddled or wrong. Chapter 10 covers how good the summaries are.
+- The small model's answers are weaker, and Fast summaries are often muddled or wrong. Chapter 11 covers how good the summaries are.
 - On built-in graphics the 1B model writes about 2 tokens a second. The first use downloads 695 MB, and a long page is read only in part unless the person asks for the whole page.
 - No code path clears `modelOverride`, and the notice for `MODEL_LOAD_FAILED` says "did not fit" even when memory is not the cause.
 - The client's laptop details are known from the photos, but the extension has not been run there. The visible Chrome window timings were made on the developer laptop only. The photos do not show whether its Iris Xe chip offers `shader-f16`.

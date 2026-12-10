@@ -1,16 +1,16 @@
 # Limitations and next steps
 
-This chapter lists what Version 2 does not yet do or show, and what to do next, in order of value. Each limit points to its source so that a reader can check it. Faults that have been fixed are not listed here; chapter 15 tells how each one was found and fixed.
+This chapter lists what Version 2 does not yet do or show, and what to do next, in order of value. Each limit points to its source so that a reader can check it. Faults that have been fixed are not listed here; chapter 17 tells how each one was found and fixed.
 
 ## Not yet tested on the client's laptop or in a manual visible-Chrome click-through
 
-**The client's laptop.** The client's photos are in (`docs/CLIENT_LAPTOP.md`). The extension has still not been run on that laptop. No number in chapter 14 comes from it. Its Iris Xe graphics share the main memory and sit in a 15-watt processor, so its speed cannot be promised from the developer laptop's chip. The developer's target, about two minutes warm and about three with the first-answer warm-up, is not measured there.
+**The client's laptop.** The client's photos are in (`docs/CLIENT_LAPTOP.md`). The extension has still not been run on that laptop. No number in chapter 15 comes from it. Its Iris Xe graphics share the main memory and sit in a 15-watt processor, so its speed cannot be promised from the developer laptop's chip. The developer's target, about two minutes warm and about three with the first-answer warm-up, is not measured there.
 
 **Shader support on the client's chip.** The photos do not show whether the Iris Xe chip offers the 16-bit shader feature. If it does not, the extension stops with `NO_SHADER_F16`, and the popup says so. The check has not been made.
 
-**Runs in a visible window.** Most real runs were made in hidden Chromium on the developer laptop. The advice on the speed question asked for a run in a visible window on mains power, timing three summaries in a row. That was done on the developer laptop, not on the client's laptop, on 28 October: the Lighthouse page took 118.7, 101.7 and 116.7 seconds (chapter 14). The client's laptop has not been timed this way.
+**Runs in a visible window.** Most real runs were made in hidden Chromium on the developer laptop. The advice on the speed question asked for a run in a visible window on mains power, timing three summaries in a row. That was done on the developer laptop, not on the client's laptop, on 28 October: the Lighthouse page took 118.7, 101.7 and 116.7 seconds (chapter 15). The client's laptop has not been timed this way.
 
-**The graphics switch on a real Chrome.** `setup.bat --gpu` and its undo command work as written and report a failure, but they have been tested only against a throw-away registry key (tests B10, B10b and B10c). On the client's laptop, which has one chip, the switch does nothing. Chapter 13 gives the commands.
+**The graphics switch on a real Chrome.** `setup.bat --gpu` and its undo command work as written and report a failure, but they have been tested only against a throw-away registry key (tests B10, B10b and B10c). On the client's laptop, which has one chip, the switch does nothing. Chapter 14 gives the commands.
 
 **The visible browser.** All browser tests ran in hidden Chromium. In the test copy, the toolbar's `activeTab` grant is replaced by an extra host permission. The Load unpacked step in branded Chrome has not been run and recorded, and the V2 click-through checklist is not done (README).
 
@@ -40,7 +40,7 @@ The model is small, and its answers have faults that the code does not catch. Th
 - **Copied wording.** The merge step can repeat the prompt's own wording. The under-load long summary repeated "These are summaries of consecutive parts of one web page", and the after-fix long summary still begins with the bullet "Page title provides a brief overview of the content within.", which gives no fact.
 - **Factual slips and invented facts.** The under-load long summary gave "around 3000 BC" for the Pharos lighthouse, where the fixture says "the third century BC". The old-code second try on the Intel chip contains invented facts, dates and names, and its record's note points to one of them.
 - **Generic answers.** The new-code Wikipedia summary of 24 October is three short points whose counts were not checked against the page.
-- **Bullet counts.** The prompt asks for three to six bullets, and several saved summaries have more (chapter 14 gives the counts).
+- **Bullet counts.** The prompt asks for three to six bullets, and several saved summaries have more (chapter 15 gives the counts).
 - **No formal rating.** The repository rates no summary for quality, so this report does not call the summaries good or poor. The model is meant for English only, and no other language is tested.
 
 ### What this means in plain words
@@ -95,7 +95,7 @@ The first run on the client's laptop. If the chip reads far slower than the deve
 ## Next steps, in order of value
 
 1. **Run the extension on the client's laptop.** Download the main model in advance, then time one summary of each of two pages with the default model, and record the model line, the first-use time and the stats line. This is the first action of the manual test plan (`docs/MANUAL_SMOKE_TEST.md`).
-2. **Run the benchmark in a visible window on mains power on the client's laptop.** The developer laptop's run was done on 28 October (chapter 14). Time three summaries in a row for the default. If reading stays near the developer laptop's 15.6 tokens a second or better, no other runtime is needed.
+2. **Run the benchmark in a visible window on mains power on the client's laptop.** The developer laptop's run was done on 28 October (chapter 15). Time three summaries in a row for the default. If reading stays near the developer laptop's 15.6 tokens a second or better, no other runtime is needed.
 3. **Try a different runtime only if reading is still slow.** Test Transformers.js on one page for half a day at most, and switch only if reading is at least twice as fast.
 4. **Run the manual click-through in the visible Chrome.** Cover Load unpacked, pinning, one summary, one offline summary with the network switched off, the notice after a memory failure, and the Settings choice. Keep the screenshots and the checklist results.
 5. **Confirm the shader support on the client's laptop.** Check whether the chip offers the 16-bit shader feature before the first run.

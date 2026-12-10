@@ -2,7 +2,7 @@
 
 ## What this part does and why it exists
 
-The first time a reader presses the button, the model has to arrive on the laptop. The main model, Llama 3.2 1B, is about 695 MB of weights on every chip, including the built-in graphics the client has, and it also needs a graphics library and a tokenizer. The download and the load take most of the waiting. After that the model stays in the browser, so later summaries start in seconds. The offscreen page asks WebLLM to download and load the model, and the service worker writes the progress into the job record that the popup reads. The only outside traffic is that first download. Chapter 5 walks through the first use step by step, and chapter 3 explains the model file and where it is kept.
+The first time a reader presses the button, the model has to arrive on the laptop. The main model, Llama 3.2 1B, is about 695 MB of weights on every chip, including the built-in graphics the client has, and it also needs a graphics library and a tokenizer. The download and the load take most of the waiting. After that the model stays in the browser, so later summaries start in seconds. The offscreen page asks WebLLM to download and load the model, and the service worker writes the progress into the job record that the popup reads. The only outside traffic is that first download. Chapter 6 walks through the first use step by step, and chapter 4 explains the model file and where it is kept.
 
 ## The first-use phases
 
@@ -42,7 +42,7 @@ WebLLM reports its progress through a callback. Since the label fix, the offscre
 
 The mapping clamps WebLLM's fraction to the range 0 to 1 and rounds it to a whole percentage. For a model that is not stored, the phase is "downloading" when the text contains "fetch", and "loading" otherwise. For a stored model the phase is always "loading". The offscreen page sends the result as a `MODEL_PROGRESS` message, and the service worker writes it into the job record. The popup turns that record into a label such as "Downloading the model (first time only): 32%". The run files do not say whether WebLLM's fraction counts bytes or files, so what the percentage measures is [to be measured].
 
-**Before the label fix.** In the clean offline run, which read a model already stored, the popup showed "Downloading the model (first time only): 0%" at 3.9 seconds, for about 0.8 seconds. Any WebLLM text containing "fetch" counted as a download, and WebLLM uses that word when it reads a stored model too. The stored check before the load fixed it, and the unit test "mapInitProgress never says downloading when the model is already stored" covers it (DEVLOG, 2026-10-21, "V2 popup wording"; chapter 15 tells this).
+**Before the label fix.** In the clean offline run, which read a model already stored, the popup showed "Downloading the model (first time only): 0%" at 3.9 seconds, for about 0.8 seconds. Any WebLLM text containing "fetch" counted as a download, and WebLLM uses that word when it reads a stored model too. The stored check before the load fixed it, and the unit test "mapInitProgress never says downloading when the model is already stored" covers it (DEVLOG, 2026-10-21, "V2 popup wording"; chapter 17 tells this).
 
 **Still true after the fix.** For a model that is not stored, the phase still depends on WebLLM's words. The cold run shows a "Loading ... 0%" line at 5.1 seconds, during the download, and the reason is [to be measured].
 
@@ -69,7 +69,7 @@ On the developer laptop's built-in Intel chip, which is the only graphics path t
 
 ## Preloading while the popup is open
 
-When the popup opens on an ordinary page and the chosen model is already stored, the popup sends `PRELOAD_MODEL` to the service worker. The service worker then loads and warms the model, so the first answer does not wait for a warm-up of about 28 to 35 seconds on the Intel chip. The preload never downloads. It loads only a model that is already stored, and it does nothing while a job is running. The popup sends it once for each model while the popup is open. Chapter 9 explains the message.
+When the popup opens on an ordinary page and the chosen model is already stored, the popup sends `PRELOAD_MODEL` to the service worker. The service worker then loads and warms the model, so the first answer does not wait for a warm-up of about 28 to 35 seconds on the Intel chip. The preload never downloads. It loads only a model that is already stored, and it does nothing while a job is running. The popup sends it once for each model while the popup is open. Chapter 10 explains the message.
 
 **What this means in plain words.** Opening the popup starts the load early, so the wait for the first answer is shorter. The preload fetches nothing from the internet.
 
@@ -82,7 +82,7 @@ The model is kept in IndexedDB, because WebLLM's default store, Cache Storage, f
 const APP_CONFIG = { ...prebuiltAppConfig, cacheBackend: 'indexeddb' };
 ```
 
-The stored check looks at the weights only, in the scope `webllm/model`. The graphics library is kept in a separate scope, `webllm/wasm`. Both are in IndexedDB, so a load with no network succeeds, which is what the offline runs show. If the check throws, the model counts as not stored and the popup offers the download again. The test runs keep the browser profile in a fixed folder (`.model-profile` in `scripts/local-run.mjs`). Chapter 9 explains the manifest permissions behind the download, including `unlimitedStorage`. When the Quality setting changes, the offscreen page unloads the model it has loaded before it loads the other one. Only the loaded copy is freed, and the stored files stay.
+The stored check looks at the weights only, in the scope `webllm/model`. The graphics library is kept in a separate scope, `webllm/wasm`. Both are in IndexedDB, so a load with no network succeeds, which is what the offline runs show. If the check throws, the model counts as not stored and the popup offers the download again. The test runs keep the browser profile in a fixed folder (`.model-profile` in `scripts/local-run.mjs`). Chapter 10 explains the manifest permissions behind the download, including `unlimitedStorage`. When the Quality setting changes, the offscreen page unloads the model it has loaded before it loads the other one. Only the loaded copy is freed, and the stored files stay.
 
 Figure: what is stored, where, and for how long.
 
@@ -127,7 +127,7 @@ Figure: first use and later use as two sequences.
 
 Reading the figure: the top sequence is the first use, with the download taking 158.3 seconds and the whole short article 196.8 seconds. The lower sequence is the later use, with outside sites blocked: the model files are read from IndexedDB, the load and warm-up take 6.9 seconds, and the whole short article takes 15.3 seconds. A footnote gives the two warm-ups, 30.5 seconds and 0.5 seconds.
 
-**What this means in plain words.** Once the model is stored, the same article takes about 15 to 18 seconds, not about 200 seconds. Chapter 3 explains the second use in more depth.
+**What this means in plain words.** Once the model is stored, the same article takes about 15 to 18 seconds, not about 200 seconds. Chapter 4 explains the second use in more depth.
 
 ## The offline proof
 
@@ -180,7 +180,7 @@ Reading the screenshot: the model line reads "Downloaded, runs on this computer"
 
 ## Failure cases
 
-Most failures in this part end with a message and leave the stored model alone. Four are worth naming here, and chapter 12 explains the rest, including downloads and computers that cannot run the model.
+Most failures in this part end with a message and leave the stored model alone. Four are worth naming here, and chapter 13 explains the rest, including downloads and computers that cannot run the model.
 
 - A stored check that throws counts as "not stored", so a stored model may be offered again.
 - A size estimate that fails, or takes more than 8 seconds, shows "about several hundred MB".
@@ -191,7 +191,7 @@ Most failures in this part end with a message and leave the stored model alone. 
 
 ## What went wrong while building it
 
-Chapter 15 tells the stories behind this part: the model cache that refused to open, the offline check that failed because the folder moved, and the "Downloading" line for a stored model. The spike loaded the model from the cache in about 8 to 13 seconds, and the clean run measured 6.9 seconds.
+Chapter 17 tells the stories behind this part: the model cache that refused to open, the offline check that failed because the folder moved, and the "Downloading" line for a stored model. The spike loaded the model from the cache in about 8 to 13 seconds, and the clean run measured 6.9 seconds.
 
 ## How it was tested
 

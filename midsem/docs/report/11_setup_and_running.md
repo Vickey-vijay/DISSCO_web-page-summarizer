@@ -11,7 +11,7 @@ Before you start, the client needs a Windows computer with Google Chrome 116 or 
 setup.bat writes each check to setup.log in the project folder. It runs four steps.
 
 1. **Finds Chrome** in the usual install folders, then in the Windows registry, the settings database. It saves the path for run.bat. If Chrome is missing, it says where to download it and stops.
-2. **Checks the version.** Chrome records its version in the registry. Version 116 or newer passes. If the version cannot be read, the script continues with a note. The project files do not record why 116 was chosen. The check is split into subroutines, which are named blocks the script jumps to. Chapter 13 explains why.
+2. **Checks the version.** Chrome records its version in the registry. Version 116 or newer passes. If the version cannot be read, the script continues with a note. The project files do not record why 116 was chosen. The check is split into subroutines, which are named blocks the script jumps to. Chapter 16 explains why.
 
 Source: `midsem/project/setup.bat`, lines 135 to 143.
 
@@ -86,7 +86,7 @@ Three things are not covered. The clipboard step is not tested, because the test
 
 ## The manual smoke test in real Chrome
 
-The automated browser tests (chapter 12) cannot click the toolbar icon, and they add an extra permission for the test server. So they do not prove that the unmodified extension installs and works in real Chrome. The file `midsem/docs/MANUAL_SMOKE_TEST.md` sets out 11 steps for that. The person runs it on the developer laptop, and again on the client's laptop before the viva.
+The automated browser tests (chapter 14) cannot click the toolbar icon, and they add an extra permission for the test server. So they do not prove that the unmodified extension installs and works in real Chrome. The file `midsem/docs/MANUAL_SMOKE_TEST.md` sets out 11 steps for that. The person runs it on the developer laptop, and again on the client's laptop before the viva.
 
 Table: The manual smoke test, step by step
 

@@ -35,6 +35,9 @@ PROGRESS = {
             "Built the Gemini cloud engine with retry and back-off, plain-English error messages and the Options page for the API key.",
             "Chose the cloud model by measurement and cut a typical request from about 12 s to about 4 s.",
         ]),
+        ("Response to the abstract review (6 December 2026)", [
+            "Added a summarization literature study, an evaluation method with ROUGE, the two public datasets, and a first ROUGE measurement of the cloud build on 220 articles.",
+        ]),
         ("Testing and delivery", [
             "Unit tests, automated browser tests in a visible Chromium window, live runs on real pages, and a real-Chrome manual check list.",
             "Wrote setup.bat and run.bat and tested their success and failure paths; everything is on GitHub.",
@@ -45,6 +48,9 @@ PROGRESS = {
             "Test 1B to 3B parameter models in the browser and choose one for the client's laptop.",
             "Build the local engine with first-run download, progress bar, caching and the WebGPU check.",
             "Make summaries work with no network after the first download.",
+        ]),
+        ("Quality measurement still to do", [
+            "Run BERTScore (needs a 1.4 GB model download) and test on a set of real web pages with references written by the student.",
         ]),
         ("Comparison and final documents", [
             "Measure speed, summary quality and memory for the cloud and local engines on the same pages.",
@@ -60,7 +66,7 @@ REPORT = dict(
     cover_rows=[("Student Name", "[Insert Student Name]"), ("BITS ID", "[Insert BITS ID]"), ("Degree Program", "[Insert Degree Program]"), ("Project Carried Out At", "[Insert Organization Name & Location]")],
     progress=PROGRESS,
     base_dir=str(DOCS),
-    chapters=sorted(str(p.relative_to(DOCS)) for p in (DOCS / "report").glob("*.md")),
+    chapters=sorted(str(p.relative_to(DOCS)) for p in (DOCS / "report").glob("*.md") if not p.name.endswith("_full.md")),
 )
 
 KT = dict(
@@ -70,7 +76,7 @@ KT = dict(
     cover_rows=[("Prepared for", "[Insert Student Name]"), ("BITS ID", "[Insert BITS ID]")],
     front_matter=False,
     base_dir=str(DOCS),
-    chapters=sorted(str(p.relative_to(DOCS)) for p in (DOCS / "kt").glob("*.md")),
+    chapters=sorted(str(p.relative_to(DOCS)) for p in (DOCS / "kt").glob("*.md") if not p.name.endswith("_full.md")),
 )
 
 

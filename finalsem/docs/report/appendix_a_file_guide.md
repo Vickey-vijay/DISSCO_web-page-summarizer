@@ -85,7 +85,7 @@ Count by status: 22 reused unchanged, 22 changed (two of them are generated file
 
 Thirteen files exist in Version 1 but not in Version 2, and they were removed on purpose. They are the Gemini engine (`src/engines/gemini.js`), the Options page (`src/ui/options.html` and `options.js`), the Gemini helpers and their tests (`tests/helpers/mock-gemini.mjs`, `tests/unit/gemini.test.js`, `tests/unit/fixes.test.js`), the Chrome flag check (`tests/e2e/chrome-flag-check.mjs`), and six live and benchmark scripts (`scripts/activetab-spike.mjs`, `collect-examples.mjs`, `live-check.mjs`, `live-run.mjs`, `model-bench.mjs` and `quota-probe.mjs`).
 
-Two reused files point back to Version 1 or are idle. `tests/helpers/key.mjs` reads the old Gemini key from `midsem/project/.env.test`, and the secret scan uses it. The dashboard fixture is reused, but no Version 2 browser test loads it. Chapter 16 lists both.
+Two reused files point back to Version 1 or are idle. `tests/helpers/key.mjs` reads the old Gemini key from `midsem/project/.env.test`, and the secret scan uses it. The dashboard fixture is reused, but no Version 2 browser test loads it. Chapter 18 lists both.
 
 ### What this means in plain words
 

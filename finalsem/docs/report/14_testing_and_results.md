@@ -2,7 +2,7 @@
 
 This chapter reports how Version 2 was tested and what the measurements show. Three kinds of evidence are used. Automated tests run the whole chain with a pretend model that can be made to fail on purpose. Windows checks run the batch files. Real-model runs and a speed benchmark measure the actual model.
 
-Every real number in this chapter comes from the developer laptop: its NVIDIA RTX 3050 and its built-in Intel chip. Most come from hidden Chromium. One set, the visible-window timing of 28 October, comes from a visible Chrome window on mains power. None comes from the client's laptop, which is described in chapter 13.
+Every real number in this chapter comes from the developer laptop: its NVIDIA RTX 3050 and its built-in Intel chip. Most come from hidden Chromium. One set, the visible-window timing of 28 October, comes from a visible Chrome window on mains power. None comes from the client's laptop, which is described in chapter 14.
 
 Each real-model run appears once, in the table for its case. A run marked **clean** was done with nothing else busy on the laptop, according to its record. A run marked **under load** was done while other programs were using the processor, according to its note. Under-load runs are kept as records, but their numbers are never presented as clean.
 
@@ -47,7 +47,7 @@ The 93 tests check each piece of logic with fake parts. They need no browser and
 
 ## Browser tests and the pretend model
 
-The browser tests load the extension in hidden Chromium, serve fixture pages, press the real Summarize button and read the popup. Most of them use a pretend model, which is chosen by a `mock` mode. The decision record gives the reason (`docs/DECISIONS.md`, D5). The pretend model is fast and free, it needs no graphics card, and it can be made to fail in each way a test needs. A real model cannot be made to fail on demand. The pretend model therefore proves the extension's own logic, and it says nothing about how good a real summary is. The error cases the tests force are described in chapter 12.
+The browser tests load the extension in hidden Chromium, serve fixture pages, press the real Summarize button and read the popup. Most of them use a pretend model, which is chosen by a `mock` mode. The decision record gives the reason (`docs/DECISIONS.md`, D5). The pretend model is fast and free, it needs no graphics card, and it can be made to fail in each way a test needs. A real model cannot be made to fail on demand. The pretend model therefore proves the extension's own logic, and it says nothing about how good a real summary is. The error cases the tests force are described in chapter 13.
 
 A worked example shows the level of detail. Scenario V01 checks that the download percentages never go down:
 
@@ -97,7 +97,7 @@ Table: The 31 browser scenarios, what each checks, and the result
 | V28 | On built-in graphics a long page is read in shortened form, the popup says so, and the whole-page button is offered | Pass (added 26 October) |
 | V29 | Settings, Quality Fast: the small model is used, and the choice is remembered | Pass (added 26 October) |
 
-Run 1 also found three faults in the test setup itself. Chapter 15 tells those stories with the extension faults.
+Run 1 also found three faults in the test setup itself. Chapter 17 tells those stories with the extension faults.
 
 ### What this means in plain words
 
@@ -120,7 +120,7 @@ Table: The real-model plans
 | `intel-fast` | No flags; Settings, Quality: Fast (SmolLM2 360M) | `.model-profile-intel` | Short article, Wikipedia "Lighthouse" (live) |
 | `intel-visible` | No flags; a visible window (`HEADED=1`), on mains power | `.model-profile-intel-better` | Wikipedia "Lighthouse" (live), three times in one session |
 
-Each run records the popup's text with time stamps, the wall time from the click to the result, the job's own statistics and up to three screenshots. It writes a JSON file and a Markdown table. The wall time is always a little longer than the job's own time in the saved pairs. The NVIDIA runs used the test flag `--force_high_performance_gpu`, not the Windows setting that `setup.bat --gpu` writes. Chapter 13 covers that setting. The Intel runs used no flags, so Chrome chose the built-in chip, as it does on the client's laptop.
+Each run records the popup's text with time stamps, the wall time from the click to the result, the job's own statistics and up to three screenshots. It writes a JSON file and a Markdown table. The wall time is always a little longer than the job's own time in the saved pairs. The NVIDIA runs used the test flag `--force_high_performance_gpu`, not the Windows setting that `setup.bat --gpu` writes. Chapter 14 covers that setting. The Intel runs used no flags, so Chrome chose the built-in chip, as it does on the client's laptop.
 
 The clean records are `v2-local-nvidia-cold-first-attempt.md`, `v2-local-nvidia-offline.md` (made before the label fix), `v2-local-nvidia-offline-after-label-fix.md` and `v2-local-intel.md`. The records made under load are `v2-local-nvidia.md`, `v2-local-nvidia-cold-second-attempt-with-load.md` and `v2-local-nvidia-offline-first-attempt-with-load.md`. The Intel records of 24 and 26 October have their own labels in the Intel section.
 
@@ -149,7 +149,7 @@ Table: Clean first use on the NVIDIA chip
 
 ![First-use timeline, clean run on the NVIDIA chip](../figures/V09_cold_timeline.png)
 
-Reading the figure: the download is most of the wait, 158.3 s of the 196.8 s total. Loading into the card takes 3.8 s, and the warm-up takes 30.5 s. The popup shows a warm-up message during that stage, which tells the reader why the wait is long. Chapter 9 explains the offscreen page that does the warm-up.
+Reading the figure: the download is most of the wait, 158.3 s of the 196.8 s total. Loading into the card takes 3.8 s, and the warm-up takes 30.5 s. The popup shows a warm-up message during that stage, which tells the reader why the wait is long. Chapter 10 explains the offscreen page that does the warm-up.
 
 ### What this means in plain words
 
@@ -157,7 +157,7 @@ Most of the first use is the download and the warm-up. Both happen once, when th
 
 ## Offline use on the NVIDIA chip, before and after the label fix
 
-Offline runs use a stored model, and outside websites are blocked. Before the label fix, the popup printed "Downloading the model (first time only): 0%" at 3.9 s, although the model was already stored. The fix removed that line. Chapter 15 tells how.
+Offline runs use a stored model, and outside websites are blocked. Before the label fix, the popup printed "Downloading the model (first time only): 0%" at 3.9 s, although the model was already stored. The fix removed that line. Chapter 17 tells how.
 
 Table: Offline runs on the NVIDIA chip, before and after the label fix
 
@@ -288,7 +288,7 @@ The after-fix long summary shows a milder copy. Its first bullet repeats the "Pa
 
 Real-model screenshot, offline long article, clean run after the label fix. The first numbered point is "Page title provides a brief overview of the content within." The stats line reads 15.7 s, and the popup's summary box scrolls, so the list continues below the visible part.
 
-The two Intel Wikipedia summaries from 24 October differ. The old-code second try contains invented facts, several dates and names, and the record's note points to one of them. That summary must not be quoted as fact. The new-code summary is three short generic points, a list of 14,700 lighthouses, 54 diagrams and 651 photographs, and the counts were not checked against the page. Its saved text repeats the three points once more. The Fast Lighthouse run of 26 October returned only the echoed safety sentence, which chapter 15 explains.
+The two Intel Wikipedia summaries from 24 October differ. The old-code second try contains invented facts, several dates and names, and the record's note points to one of them. That summary must not be quoted as fact. The new-code summary is three short generic points, a list of 14,700 lighthouses, 54 diagrams and 651 photographs, and the counts were not checked against the page. Its saved text repeats the three points once more. The Fast Lighthouse run of 26 October returned only the echoed safety sentence, which chapter 17 explains.
 
 Each record is a single run. The tables above show what happened in those runs, not how often it happens.
 
@@ -328,7 +328,7 @@ From run 1, the browser tests do not show:
 From the README and the change list, these items are not yet verified:
 
 - the extension on the client's laptop. Its facts are known from photos, but the extension has not been run there, and no number here is from that laptop;
-- a visible-window run on mains power on the client's laptop. The developer laptop had one on 28 October (chapter 14), which does not stand in for the client's laptop, and the advice on the speed question asked for this before any other runtime is tried;
+- a visible-window run on mains power on the client's laptop. The developer laptop had one on 28 October (chapter 15), which does not stand in for the client's laptop, and the advice on the speed question asked for this before any other runtime is tried;
 - `setup.bat --gpu` against a real Chrome installation;
 - a manual click-through in the visible Chrome, using the V2 checklist;
 - a real answer timeout, because no automated test triggers the TIMEOUT path;

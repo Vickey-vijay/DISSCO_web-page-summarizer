@@ -37,9 +37,9 @@ The client double-clicks two files and makes a few clicks in Chrome. The scripts
 
 The client's laptop was described from three photos of its screen, which are not stored in the repository. The facts are in `docs/CLIENT_LAPTOP.md`. It is an HP 15 laptop with a 13th Gen Intel Core i7-1355U processor, 16 GB of memory, and Intel Iris Xe graphics built into the processor. It has no separate graphics card. Windows reports 363 GB free on the system drive. Chrome is version 156, and `chrome://gpu` lists WebGPU as hardware accelerated.
 
-Three things follow for setup. The built-in graphics path is the main path for this client, not an edge case. On the facts in the photos, the setup checks would pass: Chrome is newer than 116, the memory and free disk space are far above what the checks ask for, and WebGPU is hardware accelerated. `setup.bat --gpu` has nothing to switch on, because there is only one graphics chip. The photos do not show whether the chip offers the 16-bit shader feature (`shader-f16`). The developer laptop's Intel chip of the same generation does, and chapter 16 lists this as open.
+Three things follow for setup. The built-in graphics path is the main path for this client, not an edge case. On the facts in the photos, the setup checks would pass: Chrome is newer than 116, the memory and free disk space are far above what the checks ask for, and WebGPU is hardware accelerated. `setup.bat --gpu` has nothing to switch on, because there is only one graphics chip. The photos do not show whether the chip offers the 16-bit shader feature (`shader-f16`). The developer laptop's Intel chip of the same generation does, and chapter 18 lists this as open.
 
-The first use downloads the main model, about 695 MB, then loads and warms it up. On the developer laptop's Intel chip, the warm-up on the first answer took about 28 to 37 seconds. The extension has not been run on the client's laptop. A run in a visible Chrome window was made on the developer laptop, not on the client's laptop, so the client's figures are expectations and not measurements (chapter 14).
+The first use downloads the main model, about 695 MB, then loads and warms it up. On the developer laptop's Intel chip, the warm-up on the first answer took about 28 to 37 seconds. The extension has not been run on the client's laptop. A run in a visible Chrome window was made on the developer laptop, not on the client's laptop, so the client's figures are expectations and not measurements (chapter 15).
 
 ### What this means in plain words
 
@@ -51,7 +51,7 @@ The client works in one folder, `finalsem\project`. The two batch files and `man
 
 ![Folder tree of finalsem with one-line notes](../figures/V13_repo_tree.png)
 
-Reading the figure: the tree lists the folders of `finalsem/`. Its `project` folder holds `manifest.json`, the two batch files, the `src` folder with the extension's parts (background, content, core, engines, lib, offscreen and ui), the `tests` folder, and the `scripts` folder for the computer check, the Chrome graphics setting and the real-model run. The `docs` folder holds the decision record, the figures, the screenshots and the test runs. The real-model script in `scripts` also deletes a browser profile's old service worker folders before each launch, which chapter 14 explains; the downloaded model is kept in IndexedDB and is not touched.
+Reading the figure: the tree lists the folders of `finalsem/`. Its `project` folder holds `manifest.json`, the two batch files, the `src` folder with the extension's parts (background, content, core, engines, lib, offscreen and ui), the `tests` folder, and the `scripts` folder for the computer check, the Chrome graphics setting and the real-model run. The `docs` folder holds the decision record, the figures, the screenshots and the test runs. The real-model script in `scripts` also deletes a browser profile's old service worker folders before each launch, which chapter 15 explains; the downloaded model is kept in IndexedDB and is not touched.
 
 ### What this means in plain words
 
@@ -164,7 +164,7 @@ The steps are printed by `run.bat` as real output. Each line is copied from the 
 4. Open any article, click the Page Summarizer icon and press "Download model and summarize".
 ```
 
-No automated test covers this step on the client's Chrome. A test on Chromium does not prove the install path in the branded build, so a manual Load unpacked check is still needed (chapter 16).
+No automated test covers this step on the client's Chrome. A test on Chromium does not prove the install path in the branded build, so a manual Load unpacked check is still needed (chapter 18).
 
 ### What this means in plain words
 
@@ -200,7 +200,7 @@ The computer check reads Windows facts. It stops setup only when the disk is nea
 
 ## The graphics switch (setup.bat --gpu)
 
-Some laptops have two graphics chips, and Chrome may use the weaker, built-in one. On this laptop the built-in chip wrote about 2 tokens a second with the 1 billion parameter model in an earlier speed test (chapter 14), while the separate NVIDIA card wrote between 34 and 53 tokens a second in the clean saved runs. The client can change Chrome's choice in the Windows settings by hand, or the developer can run `setup.bat --gpu`. The client's own laptop has one chip, so neither applies there (see the client's laptop section).
+Some laptops have two graphics chips, and Chrome may use the weaker, built-in one. On this laptop the built-in chip wrote about 2 tokens a second with the 1 billion parameter model in an earlier speed test (chapter 15), while the separate NVIDIA card wrote between 34 and 53 tokens a second in the clean saved runs. The client can change Chrome's choice in the Windows settings by hand, or the developer can run `setup.bat --gpu`. The client's own laptop has one chip, so neither applies there (see the client's laptop section).
 
 `setup.bat --gpu` runs `scripts\set-chrome-gpu.ps1`, which writes one value for the current Windows user. The value sits under `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`. Its name is the full path of `chrome.exe`, and its value is `GpuPreference=2;`, which is the Windows code for "high performance". It needs no administrator rights, and it changes nothing for other users.
 
@@ -225,7 +225,7 @@ The script finds Chrome itself. It looks in the two Program Files folders and th
 
 The switch has three limits. First, the script says to close every Chrome window and reopen Chrome, because the change takes effect only at start-up. Second, `setup.bat` now checks the result. If the script fails, setup prints "The graphics setting was NOT changed (see the message above). Setup goes on; the extension works without it, only slower." and then finishes, so the failure is visible before `SETUP COMPLETE`. Third, the script has been tested only against a throw-away registry key (tests B10, B10b and B10c). It has not been tried against the client's Chrome setting.
 
-The measured NVIDIA runs in chapter 14 did not use this registry value. They used the command-line flag `--force_high_performance_gpu` in the test browser. Those numbers show what the chip can do under that flag. They do not show what the registry value does on the client's Chrome. After any change, `chrome://gpu` should list WebGPU as "Hardware accelerated".
+The measured NVIDIA runs in chapter 15 did not use this registry value. They used the command-line flag `--force_high_performance_gpu` in the test browser. Those numbers show what the chip can do under that flag. They do not show what the registry value does on the client's Chrome. After any change, `chrome://gpu` should list WebGPU as "Hardware accelerated".
 
 ![Two graphics chips and the choice Chrome makes](../figures/V17_two_graphics_chips.png)
 

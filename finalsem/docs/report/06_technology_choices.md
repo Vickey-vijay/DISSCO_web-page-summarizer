@@ -212,27 +212,27 @@ Table: Problems found in review, and their status
 
 | Problem | Status now | Where |
 |---|---|---|
-| Unused key-box and options CSS | **Fixed.** Removed from `ui.css`; one rule added for the notice | Chapter 5, reuse |
+| Unused key-box and options CSS | **Fixed.** Removed from `ui.css`; one rule added for the notice | Chapter 6, reuse |
 | Intel detection | **Still open.** Only an Intel built-in chip is recognised. It now sets the short answers, the reading budget and the note, not the model choice | This chapter, D3 and D7; FR9 |
-| TIMEOUT untested | **Still open.** No automated test runs the 10-minute timer; the pretend model has no timeout | Chapter 5, failures; FR8 |
-| Copied page markers in answers | Fixed. `stripPageMarkers` also removes a repeated safety sentence and an empty "Summary:" label | Chapter 5, engine seam |
-| Silent fallback to the smaller model | Fixed. A notice shows on the result (scenario V10) | Chapter 5, failures |
-| Stale "Not downloaded yet" after both models fail | Fixed for the end of a job. The line is still not refreshed during download or warm-up | Chapter 5, first use |
-| "Downloading" shown for a stored model | Fixed, with a unit test. The earlier offline run keeps its timings | Chapter 5, first use |
-| Offscreen page closed during a long answer | Fixed. Messages in flight are counted, with a unit test | Chapter 5, offscreen page |
-| "oom" matched inside words such as "room" | Fixed, with a unit test | Chapter 4, FR8 |
-| Stale limit of three minutes | Changed to five minutes; Version 1 kept three | Chapter 5, job record |
-| The real-Chrome failure with no reason (24 October) | Fixed. The popup shows a technical-detail line under SERVICE_ERROR and MODEL_LOAD_FAILED (scenario V27) | Chapter 5, failures |
-| A dense part refused by WebLLM and reported as a vague error | Fixed. CONTEXT_TOO_LONG is recognised, and the part is cut in half (scenario V25) | Chapter 5; this chapter |
-| Answer limit of 180 s too short on the Intel chip | Fixed. Changed to 10 minutes; the TIMEOUT message is unchanged | Chapter 5, job record |
-| A long answer shown as dead (interrupted) | Fixed. The KEEPALIVE message refreshes running jobs (scenario V26) | Chapter 5, job record |
+| TIMEOUT untested | **Still open.** No automated test runs the 10-minute timer; the pretend model has no timeout | Chapter 6, failures; FR8 |
+| Copied page markers in answers | Fixed. `stripPageMarkers` also removes a repeated safety sentence and an empty "Summary:" label | Chapter 6, engine seam |
+| Silent fallback to the smaller model | Fixed. A notice shows on the result (scenario V10) | Chapter 6, failures |
+| Stale "Not downloaded yet" after both models fail | Fixed for the end of a job. The line is still not refreshed during download or warm-up | Chapter 6, first use |
+| "Downloading" shown for a stored model | Fixed, with a unit test. The earlier offline run keeps its timings | Chapter 6, first use |
+| Offscreen page closed during a long answer | Fixed. Messages in flight are counted, with a unit test | Chapter 6, offscreen page |
+| "oom" matched inside words such as "room" | Fixed, with a unit test | Chapter 5, FR8 |
+| Stale limit of three minutes | Changed to five minutes; Version 1 kept three | Chapter 6, job record |
+| The real-Chrome failure with no reason (24 October) | Fixed. The popup shows a technical-detail line under SERVICE_ERROR and MODEL_LOAD_FAILED (scenario V27) | Chapter 6, failures |
+| A dense part refused by WebLLM and reported as a vague error | Fixed. CONTEXT_TOO_LONG is recognised, and the part is cut in half (scenario V25) | Chapter 6; this chapter |
+| Answer limit of 180 s too short on the Intel chip | Fixed. Changed to 10 minutes; the TIMEOUT message is unchanged | Chapter 6, job record |
+| A long answer shown as dead (interrupted) | Fixed. The KEEPALIVE message refreshes running jobs (scenario V26) | Chapter 6, job record |
 | The test setup reused an old service-worker script | Fixed. `scripts/local-run.mjs` deletes the profile's Service Worker and Code Cache folders before a run; the downloaded model is kept | Test setup |
 | Undo command needed `-ChromePath` | Fixed. The README command works | This chapter, D4 |
 | The built-in default was SmolLM2 (D3) | Fixed on 26 October. Llama 3.2 1B is the default everywhere (D7) | This chapter, D7 |
 | A long page took 10 to 12 minutes on the built-in chip | Improved. The Lighthouse article takes 124.6 s with shortening and the default model. The whole page with Llama 3.2 1B is not measured | This chapter, D7 |
-| SmolLM2 echoed the safety sentence and an empty "Summary:" label | Fixed. Both are removed, and such an answer is EMPTY_ANSWER | Chapter 5, engine seam |
-| The first answer waited 30 to 40 s for the warm-up | Improved. A stored model is preloaded when the popup opens (`PRELOAD_MODEL`) | Chapter 5, later use |
-| Speed on the client's laptop | **Still open.** The extension has not been run there; the Iris Xe speed is unknown. Target: about 2 minutes warm | Chapter 4, NF11; this chapter, D7 |
+| SmolLM2 echoed the safety sentence and an empty "Summary:" label | Fixed. Both are removed, and such an answer is EMPTY_ANSWER | Chapter 6, engine seam |
+| The first answer waited 30 to 40 s for the warm-up | Improved. A stored model is preloaded when the popup opens (`PRELOAD_MODEL`) | Chapter 6, later use |
+| Speed on the client's laptop | **Still open.** The extension has not been run there; the Iris Xe speed is unknown. Target: about 2 minutes warm | Chapter 5, NF11; this chapter, D7 |
 | Timing in a visible Chrome window | Made on the developer laptop on 28 October (118.7, 101.7 and 116.7 s); the hidden window is not the cause. **Still open** on the client's laptop | This chapter, D7 |
 | A different runtime (Transformers.js or ONNX Runtime Web) | **Not tried.** Only if reading stays slow | This chapter, D7 |
 

@@ -4,7 +4,7 @@
 
 This part sends the prompt to Google's Gemini API, reads the answer, and handles each way a request can fail. Gemini is a language model hosted by Google that writes the summary. The extension only sends text and receives text. Nothing runs on the reader's computer.
 
-Many things can go wrong: the key may be wrong, the free quota may be used up, the service may be busy, the network may drop, or the answer may be empty. Each failure becomes one short code with one plain message, and some failures are retried first. The model is `gemini-3.5-flash-lite` (`midsem/project/src/core/config.js`). Chapter 5 explains how it was chosen.
+Many things can go wrong: the key may be wrong, the free quota may be used up, the service may be busy, the network may drop, or the answer may be empty. Each failure becomes one short code with one plain message, and some failures are retried first. The model is `gemini-3.5-flash-lite` (`midsem/project/src/core/config.js`). Chapter 7 explains how it was chosen.
 
 ## One request in plain words
 

@@ -233,6 +233,9 @@ class Builder:
     # ---- figures and tables
     def figure(self, caption: str, rel_path: str) -> None:
         path = (self.base_dir / rel_path).resolve()
+        for sub in ("report", "kt"):  # chapters write image links relative to their own folder (../figures/...)
+            if not path.exists():
+                path = (self.base_dir / sub / rel_path).resolve()
         if not path.exists():
             self.warnings.append(f"missing image: {rel_path}")
             p = self.doc.add_paragraph(f"[missing image: {rel_path}]")

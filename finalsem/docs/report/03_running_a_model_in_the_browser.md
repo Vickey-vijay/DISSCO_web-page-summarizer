@@ -1,6 +1,6 @@
 # Running a model in the browser
 
-Chapter 2 explained what the model does. This chapter explains how the model reaches Chrome and runs there. Chapter 5 gives the system design, chapter 7 the graphics-card check and the choice of model, chapter 8 the download, storage and first use, chapter 9 the offscreen page and its messages, and chapter 10 the summaries. This chapter outlines those parts and explains the ideas they depend on.
+Chapter 2 explained what the model does. This chapter explains how the model reaches Chrome and runs there. Chapter 6 gives the system design, chapter 8 the graphics-card check and the choice of model, chapter 9 the download, storage and first use, chapter 10 the offscreen page and its messages, and chapter 11 the summaries. This chapter outlines those parts and explains the ideas they depend on.
 
 The chain has several links. The popup holds the button and shows progress. The service worker owns the job. The offscreen page is a hidden page that holds the loaded model. A web worker, a separate thread of the browser, runs the WebLLM library, and the library runs the model on the graphics card through WebGPU. The model files sit in the browser's own storage.
 
@@ -35,7 +35,7 @@ When the smaller model wrote a summary after the main model failed, the popup sh
 
 ![Pretend model: the result block with the notice that the smaller model wrote this summary](../screenshots/ui-12-fallback-after-out-of-memory.png)
 
-Reading the screenshot: this is a pretend-model capture, so the three points are fixed test text. The notice reads "The main model did not fit in the graphics card, so the smaller model wrote this summary. It may be less detailed." The model line reads "Model: SmolLM2 360M. Downloaded, runs on this computer." Chapter 7 gives the full rules and chapter 12 the failures.
+Reading the screenshot: this is a pretend-model capture, so the three points are fixed test text. The notice reads "The main model did not fit in the graphics card, so the smaller model wrote this summary. It may be less detailed." The model line reads "Model: SmolLM2 360M. Downloaded, runs on this computer." Chapter 8 gives the full rules and chapter 13 the failures.
 
 **What this means in plain words.** The 1B model is the default on every chip. The smaller model is a choice for speed, a fallback after a failure, or the choice for a computer that reports little memory. The popup says when the smaller model wrote a summary, and the saved fallback stays until the stored settings are cleared.
 
@@ -45,7 +45,7 @@ Each step of the model is many multiplications of long lists of numbers. A graph
 
 WebGPU is the browser's way for a web page to ask the card to do calculations. The project requires Chrome 116 or newer (`README.md`). A shader is a small program that runs on the card. The shader-f16 feature lets those programs use 16-bit floating-point numbers, and the configuration comment says both models need it (`src/core/config.js`). The card must also hold the model: 879 MB of graphics memory for the 1B model and 376 MB for SmolLM2. The developer laptop's NVIDIA RTX 3050 has 6 GB of its own memory (`finalsem/docs/DECISIONS.md`, D1). On the client's laptop the Iris Xe chip shares the 16 GB of main memory (`finalsem/docs/CLIENT_LAPTOP.md`).
 
-If WebGPU or shader-f16 is missing, the popup shows a plain message and disables the button. Scenarios V07 and V08 check both cases with the pretend model. Chapter 7 covers the check.
+If WebGPU or shader-f16 is missing, the popup shows a plain message and disables the button. Scenarios V07 and V08 check both cases with the pretend model. Chapter 8 covers the check.
 
 **What this means in plain words.** The card does the model's arithmetic much faster than the processor. If the card or its 16-bit feature is missing, the extension says so and stops before any download.
 
@@ -64,7 +64,7 @@ const handler = new WebWorkerMLCEngineHandler();
 self.onmessage = (message) => handler.onmessage(message);
 ```
 
-The offscreen page exists because of the service worker. Chrome stops an extension's service worker when it is idle, and a stopped worker would lose the loaded model, which takes seconds to load. The offscreen page is a hidden page that stays alive. It has only the `chrome.runtime` messaging API, so it cannot read the storage or the tabs, and it works purely by messages from the service worker (chapter 9).
+The offscreen page exists because of the service worker. Chrome stops an extension's service worker when it is idle, and a stopped worker would lose the loaded model, which takes seconds to load. The offscreen page is a hidden page that stays alive. It has only the `chrome.runtime` messaging API, so it cannot read the storage or the tabs, and it works purely by messages from the service worker (chapter 10).
 
 Two timing rules govern the page. While it is busy, it sends a keepalive message every 10 seconds, which keeps the service worker awake and also refreshes the job record. It closes after five minutes without work to free the card's memory. It is never closed while a message is still running: only the last message to finish starts the five-minute countdown. The code comment estimates that closing frees about a gigabyte of graphics memory, which was not measured. A job that receives no update for five minutes counts as dead. The answer limit is ten minutes (`generateTimeoutMs` in `src/core/config.js`), a separate rule, so a long answer on a slow chip is not taken for a dead job.
 
@@ -84,11 +84,11 @@ Reading the figure: a table with one row per store. The model files are in Index
 
 A wording fault appeared in the timelines of the clean offline run, recorded before the fix. The popup showed "Downloading the model (first time only): 0%" for about 0.8 seconds, although the model was stored and no download was possible. The library's progress text contains the word "fetch", and the code treated any such text as a download. The fix passes the stored state to `mapInitProgress()` in `src/core/gpu-check.js`. The run made after the fix has no "Downloading" line. The DEVLOG rows dated 21 October 2026 record the fault.
 
-**What this means in plain words.** The model lives in the browser's database, so it survives a restart and can hold the large file. Cache Storage did not work in this kind of page, so another store is used. Chapter 8 covers the storage in detail.
+**What this means in plain words.** The model lives in the browser's database, so it survives a restart and can hold the large file. Cache Storage did not work in this kind of page, so another store is used. Chapter 9 covers the storage in detail.
 
 ## The first use and the warm-up
 
-The first use is slow because the model is downloaded, copied into the card's memory, and the card prepares its programs before the first answer. Chapter 8 gives the stages. The table gives the stage times for the same model, Llama 3.2 1B, on each chip. Both runs started with no stored model.
+The first use is slow because the model is downloaded, copied into the card's memory, and the card prepares its programs before the first answer. Chapter 9 gives the stages. The table gives the stage times for the same model, Llama 3.2 1B, on each chip. Both runs started with no stored model.
 
 Table: The first use with Llama 3.2 1B on each chip, in seconds after the button was pressed
 
@@ -106,7 +106,7 @@ The warm-up sends one answer of one token, to the question "Say ok." (`src/offsc
 
 Reading the screenshot: a pretend-model capture. The progress line reads "Warming up the model (first time can take about 30 seconds)...". The model line shows "about 664 MB", which is the pretend model's fixed number and not a measurement. The real download was about 695 MB.
 
-Two limits apply to this step. Closing the tab during a download does not stop the download, because the preparation step ignores the abort signal. The model line is not refreshed while a download or warm-up is running (chapter 11).
+Two limits apply to this step. Closing the tab during a download does not stop the download, because the preparation step ignores the abort signal. The model line is not refreshed while a download or warm-up is running (chapter 12).
 
 **What this means in plain words.** The first use waits for the download, the copy into the card and a warm-up of about half a minute, on either chip. Later uses skip the download.
 

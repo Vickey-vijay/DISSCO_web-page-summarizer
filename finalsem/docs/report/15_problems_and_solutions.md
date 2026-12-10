@@ -54,7 +54,7 @@ A broken script looks like a broken environment. Check the syntax first, and rem
         return { ok: true, loadMs: Math.round(performance.now() - t0) };
 ```
 
-At that time, on built-in graphics, the extension switched to the small model on its own and showed a note. That automatic switch was removed on 26 October (problem 13). The opt-in `setup.bat --gpu` offers the Windows setting that asks for the separate card (chapter 13).
+At that time, on built-in graphics, the extension switched to the small model on its own and showed a note. That automatic switch was removed on 26 October (problem 13). The opt-in `setup.bat --gpu` offers the Windows setting that asks for the separate card (chapter 14).
 
 ### What this means in plain words
 
@@ -158,7 +158,7 @@ export function mapInitProgress(report, { cached = false } = {}) {
 }
 ```
 
-The clean offline run that carries the wrong line is kept for its timings, and its note says so. The repeat after the fix shows no such line (chapter 14).
+The clean offline run that carries the wrong line is kept for its timings, and its note says so. The repeat after the fix shows no such line (chapter 15).
 
 ### What this means in plain words
 
@@ -185,7 +185,7 @@ export function stripPageMarkers(text) {
 }
 ```
 
-The fix is in the code, but the saved Intel summary was made before it, and the Intel run has not been repeated. The repeated preamble was not fixed. It stays on the list of limits of a 1 billion parameter model (chapter 16).
+The fix is in the code, but the saved Intel summary was made before it, and the Intel run has not been repeated. The repeated preamble was not fixed. It stays on the list of limits of a 1 billion parameter model (chapter 18).
 
 ### What this means in plain words
 
@@ -280,7 +280,7 @@ A timeout copied from a fast cloud service does not fit a slow local one. Readin
 
 A part that does not fit is cut in half at a paragraph or sentence break, and each half is summarized. This goes up to three levels deep, and not for text under 600 characters. A page that was one part becomes two parts and a merge request, and the job records how many parts were cut (`stats.halvedParts`). The answer limit is now 10 minutes (`generateTimeoutMs` 600000). The offscreen page's ten-second heartbeat also refreshes the running job's record, so the five-minute dead-job rule cannot fire during one long answer. For SERVICE_ERROR and MODEL_LOAD_FAILED, the popup shows a "Technical detail" line with the first 240 characters of the error detail. Three browser scenarios cover the new paths (V25 to V27), and the unit tests now total 76.
 
-A second finding came from the same episode. A persistent browser profile kept an old copy of the service worker script, so one real run ran old code. The real-run script now clears those folders before it starts (chapter 14).
+A second finding came from the same episode. A persistent browser profile kept an old copy of the service worker script, so one real run ran old code. The real-run script now clears those folders before it starts (chapter 15).
 
 ### What this means in plain words
 
@@ -290,7 +290,7 @@ A vague message is a bug report with nothing in it, so the cause has to be shown
 
 **What was measured.** A benchmark on the developer laptop's Intel chip (`scripts/bench-models.mjs`, `docs/test-runs/bench-models.md`) found that the time goes into reading, not writing. The model reads only 15 to 40 tokens a second on this chip, whatever its size, and reading takes about 80 percent of the time of one part. The 7-part Lighthouse page took 616 seconds with SmolLM2, about ten minutes. The owner said that was far too long, asked for it to be made as fast as possible, and accepted a bigger model if it fits.
 
-**What was decided.** The question went to a second, stronger model (Opus) as a written brief with the numbers. The answer, recorded in `docs/DECISIONS.md` (D7), was to read less rather than to change the chip: keep 6,000 characters as one part, keep the answers short, and keep the accurate Llama 3.2 1B model. It also advised measuring in a visible window on mains power before trying another runtime. That measurement was made on the developer laptop on 28 October (chapter 14), not on the client's laptop, which has not been measured (chapter 16).
+**What was decided.** The question went to a second, stronger model (Opus) as a written brief with the numbers. The answer, recorded in `docs/DECISIONS.md` (D7), was to read less rather than to change the chip: keep 6,000 characters as one part, keep the answers short, and keep the accurate Llama 3.2 1B model. It also advised measuring in a visible window on mains power before trying another runtime. That measurement was made on the developer laptop on 28 October (chapter 15), not on the client's laptop, which has not been measured (chapter 18).
 
 **What was built.** Back matter, such as See also, References and Bibliography, and markers such as [12] are cut before reading (`src/core/trim-text.js`). On the Lighthouse page this removed 8,788 of 36,752 characters, 24 percent. On built-in graphics a long page is shortened to about 6,000 characters before reading (`src/core/condense.js`): the opening in full, then the first sentences of the paragraphs, spread over the page. The result is one part, so there is no merge request. The popup says that the page was shortened, gives the share that was read, and offers "Read the whole page (slower)" with a time estimate. Answers are shorter on built-in graphics. The main model is the default on every chip. SmolLM2 is used only when the reader picks Fast in Settings, after a memory or load failure, or on a computer with under 8 GB of memory. The model is loaded and warmed up while the popup is open, when it is already stored.
 
