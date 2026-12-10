@@ -89,6 +89,10 @@ Table: Project objectives and the state of Version 2
 
 The developer laptop is an Acer Aspire Lite with an Intel Core i5-12450H processor, 15.7 GB of memory, a built-in Intel graphics chip and a separate NVIDIA GeForce RTX 3050 with 6 GB of graphics memory. The Chrome version on it was 155 (`DECISIONS.md`, D1). The Version 2 numbers in this report were measured on that laptop, with Chrome's graphics setting used in two ways: the NVIDIA chip forced by a test flag, and the built-in Intel chip with no change. The client's laptop is an HP Laptop 15 with a 13th Gen Intel Core i7-1355U, 16 GB of memory, Intel Iris Xe graphics built into the processor (no separate card) and Chrome 156. Its facts were read from the client's photos (`finalsem/docs/CLIENT_LAPTOP.md`). The extension has not been run on that laptop, and it was timed in a visible Chrome window only on the developer laptop (28 October), so the report describes what the developer laptop does and says so wherever a number depends on it.
 
+## Faculty feedback on the abstract
+
+The abstract was evaluated on 6 December 2026 and accepted with the grade Fair. The faculty asked for a literature study on summarization, a written method for measuring summary quality, and documented datasets. The chapter "Summarization study and the faculty feedback" holds the study, and the chapter "Judging summary quality" holds the method, the datasets and the measured results.
+
 ## How to read this report
 
 The chapters after this one explain the AI in plain terms, then the browser work, then the design and the choices. Chapter 2 explains what a language model is, what its numbers and tokens are, how it reads and writes, and why it makes mistakes. Chapter 3 explains how the model gets into Chrome and runs on the graphics card, and why the first use is slow. The later chapters cover the requirements, the design, the technology choices, the offscreen page and its messages, the user interface, the errors and fallbacks, setup, testing, the problems that were met, the limits, and the conclusion. The appendices list the files and the messages.

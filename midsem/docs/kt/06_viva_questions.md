@@ -143,3 +143,45 @@ The pipeline talks to the engine through two functions: one that summarizes a pa
 
 **What must still be done before the midsem demo?**
 Record the manual install steps in real Chrome. Run both test suites on the current code and record the results. Update the wording in the manual test document so it matches the messages the popup shows.
+
+## The faculty's feedback and summary quality
+
+**What did the faculty say about the abstract, and what did you do about it?**
+
+The faculty accepted the abstract with the grade Fair on 6 December 2026. They asked for three things before the approach was finalized: a literature study on summarization (extractive and abstractive), a written evaluation method with ROUGE and a meaning-based score such as BERTScore, and the datasets named and documented. All three were done after the feedback. The study is in the chapter "Summarization study and the faculty feedback", and the method, datasets and first results are in "Judging summary quality". The scripts and raw summaries are in the `evaluation/` folder.
+
+**What is the difference between extractive and abstractive summarization?**
+
+An extractive method picks the most important sentences and shows them unchanged. It cannot state anything the text does not say, but the result can read in a choppy way. An abstractive method writes new sentences in its own words. The result is shorter and smoother, but it can state something the text does not say. Lead-3, the first three sentences, and TextRank are extractive examples. This project is abstractive.
+
+**Why is the project abstractive and not extractive?**
+
+A web page is not always a news story with its key facts in the first lines, and a person wants a short readable overview. Picking sentences cannot compress a long page. A language model used by instruction needs no training data and works on any page. The extractive methods are still used as the baseline to beat, so the report shows how far the model is from "just copy the first three sentences".
+
+**Did you train a model?**
+
+No. The project uses ready-made models as they are, Gemini in this build. It does not train or tune them. What the project designs is the way text is read, cut into parts, sent with a written prompt, and merged. The report says this plainly so it is not taken as a trained model.
+
+**How do you measure whether a summary is good?**
+
+Against reference summaries written by people, with ROUGE-1, ROUGE-2 and ROUGE-Lsum, which count shared words, word pairs and the longest shared run of words. The length of every summary is shown next to the score, because ROUGE favours the length of the reference. A meaning-based score, BERTScore, is planned and its script is ready, but it has not been run because it needs a download of a large model. A few summaries were also read against their articles by hand to check the facts.
+
+**Which datasets did you use and why?**
+
+CNN/DailyMail 3.0.0 and XSum, both test splits, both public. CNN/DailyMail has news articles with several-sentence highlights, so it suits a comparison with extractive methods. XSum has one-sentence abstractive summaries, so it tests writing in new words. 100 articles from each were drawn with a fixed seed, plus 20 long CNN/DailyMail articles to exercise the split-and-merge step. The list of ids is in the repository so the sample can be redrawn.
+
+**What are the results?**
+
+On CNN/DailyMail, Lead-3 has the highest ROUGE-1 (40.1), then TextRank (33.1) and the cloud build (32.4). On XSum the cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3). The cloud build writes about three times as many words as the reference (151 against 52 on CNN/DailyMail), which lowers its ROUGE, so the scores say little about the quality of its content.
+
+**Lead-3 scored higher than your model on news. Does that mean the project is worse?**
+
+On word overlap with news highlights, yes, and the report says so. News puts the key facts first, so copying the first sentences works well on it. The extension is meant for any web page, where the first sentences are often menus, introductions or advertising. The comparison also depends on length: the cloud build writes an overview with bullet points, which ROUGE penalizes against a short reference. A test on real web pages is the next step and is prepared.
+
+**Can the model make up facts? What do you do about it?**
+
+Yes, abstractive models can state things that the text does not say (Maynez and others, 2020). The prompt tells the model to use only the page text, and the summaries were checked by reading a sample against their articles: three were read and all were supported. That is too few to give a rate. ROUGE and BERTScore do not check facts, so a larger reading by people is listed as future work.
+
+**What are the limits of your evaluation?**
+
+The datasets are news and not web pages. Reference summaries are one person's version. BERTScore has not been run yet. The samples are small, so the confidence intervals are wide. The models are used as they are, so the scores cannot be compared with fine-tuned research systems. A set of real web pages with references written by the student is prepared but not filled in.

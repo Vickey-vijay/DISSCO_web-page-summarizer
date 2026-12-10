@@ -251,6 +251,10 @@ Table: Project objectives and the state of Version 2
 
 The developer laptop is an Acer Aspire Lite with an Intel Core i5-12450H processor, 15.7 GB of memory, a built-in Intel graphics chip and a separate NVIDIA GeForce RTX 3050 with 6 GB of graphics memory. The Chrome version on it was 155 (`DECISIONS.md`, D1). The Version 2 numbers in this report were measured on that laptop, with Chrome's graphics setting used in two ways: the NVIDIA chip forced by a test flag, and the built-in Intel chip with no change. The client's laptop is an HP Laptop 15 with a 13th Gen Intel Core i7-1355U, 16 GB of memory, Intel Iris Xe graphics built into the processor (no separate card) and Chrome 156. Its facts were read from the client's photos (`finalsem/docs/CLIENT_LAPTOP.md`). The extension has not been run on that laptop, and it was timed in a visible Chrome window only on the developer laptop (28 October), so the report describes what the developer laptop does and says so wherever a number depends on it.
 
+## Faculty feedback on the abstract
+
+The abstract was evaluated on 6 December 2026 and accepted with the grade Fair. The faculty asked for a literature study on summarization, a written method for measuring summary quality, and documented datasets. The chapter "Summarization study and the faculty feedback" holds the study, and the chapter "Judging summary quality" holds the method, the datasets and the measured results.
+
 ## How to read this report
 
 The chapters after this one explain the AI in plain terms, then the browser work, then the design and the choices. Chapter 2 explains what a language model is, what its numbers and tokens are, how it reads and writes, and why it makes mistakes. Chapter 3 explains how the model gets into Chrome and runs on the graphics card, and why the first use is slow. The later chapters cover the requirements, the design, the technology choices, the offscreen page and its messages, the user interface, the errors and fallbacks, setup, testing, the problems that were met, the limits, and the conclusion. The appendices list the files and the messages.
@@ -532,6 +536,116 @@ A larger model needs more graphics memory and a larger download, and the 1B mode
 
 **Can the summary be trusted to be correct?**
 Not without a check by the reader. The model can reverse a fact, as the Intel summary did with the lamp's light. The project does not compare a summary with the page after it is written, and the pretend-model tests return fixed text. The summary is useful for a first look at a page, and the reader should check the important points on the page.
+
+
+<div style="page-break-after: always"></div>
+
+# Summarization study and the faculty feedback
+
+*Purpose: this chapter answers the faculty's feedback on the project abstract. It studies how text summarization works, compares extractive and abstractive methods, and states which kind this project uses and why.*
+
+## What the faculty asked
+
+The abstract was evaluated on 6 December 2026. It was accepted, with the grade Fair, and the faculty asked for three improvements before the project approach is finalized:
+
+| # | Faculty comment | What was done | Where to read it |
+|---|---|---|---|
+| 1 | Conduct a literature study covering summarization fundamentals, extractive versus abstractive techniques, and the distinction between them. | A literature study, in this chapter. | This chapter |
+| 2 | Define a summary-quality evaluation methodology using metrics such as ROUGE variants and a semantic-quality measure such as BERTScore. | A written method with ROUGE-1, ROUGE-2, ROUGE-Lsum and BERTScore, and a script that runs it. | The chapter "Judging summary quality" |
+| 3 | Identify and document the datasets used for developing and evaluating the summarization model. | Two public datasets, CNN/DailyMail and XSum, drawn with a fixed random seed, with the list of article ids saved in the repository. | The chapter "Judging summary quality" |
+
+The study was written after the feedback, not before the build. The mid-semester report carries the same study and the first measurement, made on the cloud version. This report repeats the measurement on the in-browser version and compares the two.
+
+## What summarization is
+
+Summarizing means shortening a text while keeping its most important points. A good summary has four qualities: it covers the main points, it is short, it says nothing that the text does not say (it is faithful), and it reads well. These pull against each other. A shorter summary leaves out more, and a summary written in new words has more chances to get a fact wrong.
+
+Research on automatic summarization splits the methods into two families, extractive and abstractive.
+
+## Extractive summarization
+
+An extractive method does not write anything. It picks the most important sentences of the text and shows them as they are.
+
+- **Lead baseline.** News articles put the key facts first, so the first three sentences ("Lead-3") are already a strong summary of a news article. Every newer method is compared with this baseline (See, Liu and Manning, 2017).
+- **Graph methods.** TextRank (Mihalcea and Tarau, 2004) treats each sentence as a point, joins sentences that share words, and ranks them the way a search engine ranks pages: a sentence is important if many important sentences are similar to it. The top sentences are shown in their original order.
+- **Learned selection.** Later work trained a neural network to decide which sentences to keep, using a pretrained language encoder (Liu and Lapata, 2019).
+
+Extractive methods are simple and cheap. They cannot invent a fact, because every word came from the text. Their weaknesses are that the result can read in a choppy way, that sentences may repeat each other, and that a sentence cannot be shortened, so a summary of a long page is still made of long sentences.
+
+## Abstractive summarization
+
+An abstractive method writes new sentences, the way a person would summarize in their own words.
+
+- **Neural sequence models.** The first models read the text and wrote a short version word by word. Rush, Chopra and Weston (2015) did this for single sentences, and Nallapati and others (2016) for whole news articles.
+- **Copying and writing together.** The pointer-generator network (See, Liu and Manning, 2017) can copy a word from the text when it needs an exact name or number and write a new word otherwise. It was built to reduce wrong facts and repeated sentences.
+- **Pretrained models.** BART (Lewis and others, 2020) and PEGASUS (Zhang and others, 2020) first learn from very large amounts of text and are then trained on summaries. They improved the scores on the standard datasets.
+- **Large language models used by instruction.** A large language model needs no training for summarizing. It is given the text and an instruction such as "summarize this in three sentences" (a "prompt"). Goyal, Li and Durrett (2022) found that readers preferred such summaries over those of models trained for the task, even though the automatic scores were lower. Zhang and others (2023) compared many large models on news articles and found that readers rated the summaries of the best instruction-following models as about as good as those written by freelance writers.
+
+Abstractive summaries are shorter and read better. Their main weakness is faithfulness: a model can state something the text does not say. Maynez and others (2020) measured this and found that a large share of abstractive summaries contain statements that are not supported by the source.
+
+## The two families side by side
+
+| | Extractive | Abstractive |
+|---|---|---|
+| What it produces | Sentences copied from the text | New sentences written by the model |
+| Can it state something the text does not say? | No, every word came from the text | Yes, this is the main risk |
+| Readability | Can be choppy and repeat itself | Usually smooth and shorter |
+| Compression | Limited to whole sentences | Can compress and rephrase |
+| Effort | No training, cheap to run | A model is needed (trained, or a large model used by instruction) |
+| Typical weakness | Misses points spread over many sentences | Invented or distorted details |
+
+## Long texts
+
+A model can read only a limited amount of text at one time, and it pays less attention to the middle of a long input (Liu and others, 2023). The usual answer is to summarize in stages: cut the text into parts, summarize each part, then summarize the part summaries. Wu and others (2021) used this recursive method to summarize whole books. The extension does the same on a smaller scale: parts of about 6,000 characters, one summary per part, then a merge step. This matters more for the small model of this version, which has a smaller input limit than the cloud model of the earlier version.
+
+## How summaries are judged
+
+Reading every summary by hand is slow, so automatic scores are used, always against a reference summary written by a person.
+
+- **ROUGE** (Lin, 2004) counts how many words, or runs of words, the summary shares with the reference. ROUGE-1 counts single words, ROUGE-2 counts pairs of neighbouring words, and ROUGE-L uses the longest run of words in the same order (the "Lsum" form works sentence by sentence). The scores are reported as F1, a balance between recall (how much of the reference is found) and precision (how much of the summary is in the reference).
+- **BERTScore** (Zhang and others, 2020) compares the meaning of words instead of the exact spelling. Each word is turned into a vector by a language model, and words in the summary are matched with the closest words in the reference. A summary that uses different words with the same meaning still scores well.
+- **Limits.** ROUGE rewards exact words and also rewards length, so a longer summary tends to score higher. BERTScore handles rewording better but does not check facts. Neither score tells whether a statement is true. For that reason this project reports the length of every summary next to the scores, and reads samples by hand.
+
+## Which kind of summarizer this project is
+
+The extension is **abstractive and uses a large language model by instruction**. It trains no model. It sends each part of the page text to a model with a written prompt (in this version a small model, Llama 3.2 1B, that runs inside the browser; the earlier version used the cloud model Gemini) and merges the answers.
+
+| Question | Answer and reason |
+|---|---|
+| Why abstractive? | A web page is not always a news story with its key facts first. A person wants a short, readable overview, which sentence selection cannot give for a long page. |
+| Why no training? | There is no training set of web pages with summaries, and training needs time and hardware that the project does not have. A model used by instruction works on any page. |
+| What is the risk? | Invented or distorted details (Maynez and others, 2020). The prompt tells the model to use only the page text, and the quality method below measures the result. |
+| Why still look at extractive methods? | They are the fair comparison. If the model does not beat "copy the first three sentences" on a measure, that must be reported. The method below includes Lead-3 and TextRank for this reason. |
+
+## What this changed in the project
+
+- The split-and-merge design was chosen earlier for a practical reason, the model's input limit. This study shows that it is a recognized method (Wu and others, 2021).
+- The project now has a written way to measure summary quality, a fixed sample of public articles, two extractive baselines, and a script that repeats the whole measurement.
+- The report states plainly that the models are used as they are. They were not trained or tuned by the project.
+- The same sample and the same scoring were used for the cloud version (mid-semester) and the in-browser version (final semester), so the two results can be compared directly.
+
+## References for this chapter
+
+1. Hermann, K. M., Kočiský, T., Grefenstette, E., Espeholt, L., Kay, W., Suleyman, M., & Blunsom, P. (2015). Teaching machines to read and comprehend. *Advances in Neural Information Processing Systems 28*. arXiv:1506.03340.
+2. Mihalcea, R., & Tarau, P. (2004). TextRank: Bringing order into text. *Proceedings of EMNLP 2004*, pp. 404–411.
+3. Lin, C.-Y. (2004). ROUGE: A package for automatic evaluation of summaries. *Text Summarization Branches Out*, pp. 74–81.
+4. Rush, A. M., Chopra, S., & Weston, J. (2015). A neural attention model for abstractive sentence summarization. *Proceedings of EMNLP 2015*, pp. 379–389.
+5. Nallapati, R., Zhou, B., dos Santos, C., Gulçehre, Ç., & Xiang, B. (2016). Abstractive text summarization using sequence-to-sequence RNNs and beyond. *Proceedings of CoNLL 2016*, pp. 280–290.
+6. See, A., Liu, P. J., & Manning, C. D. (2017). Get to the point: Summarization with pointer-generator networks. *Proceedings of ACL 2017*, pp. 1073–1083.
+7. Narayan, S., Cohen, S. B., & Lapata, M. (2018). Don't give me the details, just the summary! Topic-aware convolutional neural networks for extreme summarization. *Proceedings of EMNLP 2018*, pp. 1797–1807.
+8. Liu, Y., & Lapata, M. (2019). Text summarization with pretrained encoders. *Proceedings of EMNLP-IJCNLP 2019*, pp. 3730–3740.
+9. Lewis, M., Liu, Y., Goyal, N., Ghazvininejad, M., Mohamed, A., Levy, O., Stoyanov, V., & Zettlemoyer, L. (2020). BART: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension. *Proceedings of ACL 2020*, pp. 7871–7880.
+10. Zhang, J., Zhao, Y., Saleh, M., & Liu, P. J. (2020). PEGASUS: Pre-training with extracted gap-sentences for abstractive summarization. *ICML 2020*. arXiv:1912.08777.
+11. Zhang, T., Kishore, V., Wu, F., Weinberger, K. Q., & Artzi, Y. (2020). BERTScore: Evaluating text generation with BERT. *ICLR 2020*. arXiv:1904.09675.
+12. Maynez, J., Narayan, S., Bohnet, B., & McDonald, R. (2020). On faithfulness and factuality in abstractive summarization. *Proceedings of ACL 2020*, pp. 1906–1919.
+13. Wu, J., Ouyang, L., Ziegler, D. M., Stiennon, N., Lowe, R., Leike, J., & Christiano, P. (2021). Recursively summarizing books with human feedback. arXiv:2109.10862.
+14. Goyal, T., Li, J. J., & Durrett, G. (2022). News summarization and evaluation in the era of GPT-3. arXiv:2209.12356.
+15. Zhang, T., Ladhak, F., Durmus, E., Liang, P., McKeown, K., & Hashimoto, T. B. (2023). Benchmarking large language models for news summarization. arXiv:2301.13848.
+16. Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2023). Lost in the middle: How language models use long contexts. arXiv:2307.03172.
+
+## What this means in plain words
+
+There are two ways to make a summary: pick the best sentences, or write new ones. This project writes new ones with a ready-made model, so it needs a way to check that the summaries are good and that they do not invent facts. The next chapter sets out that check and reports what it found.
 
 
 <div style="page-break-after: always"></div>
@@ -3832,6 +3946,101 @@ On the Lighthouse page, the old small model took 616 seconds with the whole text
 
 <div style="page-break-after: always"></div>
 
+# Judging summary quality
+
+*Purpose: this chapter sets out how the quality of the summaries is measured, names the datasets, and reports the measurement for both builds, the cloud build of the mid-semester and the in-browser build of the final semester.*
+
+## Why this chapter exists
+
+The faculty asked for a way to measure summary quality with ROUGE and a meaning-based score such as BERTScore, and for the datasets to be named and documented (see the table in the previous chapter on the feedback). This chapter does that and reports what was measured. The scripts and every raw summary are in the `evaluation/` folder of the repository, so the numbers can be repeated and checked.
+
+## The datasets
+
+| Dataset | Split | What it is | Reference summary | Sample used |
+|---|---|---|---|---|
+| CNN/DailyMail 3.0.0 (Hermann and others, 2015; See and others, 2017) | test | News articles | The publisher's bullet-point highlights, about 52 words | 100 articles of at most 6,000 characters, and 20 articles longer than 6,000 characters |
+| XSum (Narayan and others, 2018) | test | BBC news articles | One abstractive sentence, about 21 words | 100 articles of at most 6,000 characters |
+
+Both are public research datasets, taken from Hugging Face (`abisee/cnn_dailymail` and `EdinburghNLP/xsum`). The sample is drawn with a fixed random seed (42), and the list of article ids is saved in `evaluation/sample_ids.json`, so anyone can draw the same 220 articles again. The article texts themselves are not stored in the repository. The 20 long articles exist so that the system has to cut the text into several parts and merge them, which short articles never need.
+
+These datasets were chosen because they come with summaries written by people, which web pages do not. They are news, not the web pages the extension is made for. That is the main limit of this evaluation and it is repeated at the end of the chapter.
+
+## What was compared
+
+| System | What it is |
+|---|---|
+| Lead-3 | Extractive. The first three sentences of the article. |
+| TextRank | Extractive. The three most central sentences, ranked by a graph of shared words. |
+| Cloud build | The mid-semester extension as it shipped: its own splitting, merging and prompt, with the cloud model `gemini-3.5-flash-lite`. |
+| In-browser build | The final-semester extension: its own splitting, merging and prompt, with Llama 3.2 1B (4-bit) running on the graphics card. Answers are kept short, as they are on built-in graphics, and the whole article is read. |
+
+Both pipelines and prompts are the shipped ones. Nothing was tuned on these articles. The in-browser run used the real model in a hidden Chromium on the RTX 3050 laptop and took a few seconds per article.
+
+## The measures
+
+- **ROUGE-1, ROUGE-2 and ROUGE-Lsum** (Lin, 2004), reported as F1 with word stemming. They count shared single words, shared word pairs, and the longest shared run of words, sentence by sentence. List dashes and line breaks are removed from every summary first, so only the words are compared.
+- **Length.** ROUGE rewards longer summaries, so the average words per summary and the summary's share of the article are shown next to every score.
+- **Confidence interval.** Every score is the average over the articles, with a 95 percent interval in brackets, found by resampling the articles 2,000 times. When two intervals overlap, the two systems are not clearly different.
+- **BERTScore** (Zhang and others, 2020) is the planned meaning-based measure. It was **not run**. The standard setting uses the `roberta-large` model, which is a download of about 1.4 GB, and that download has not been approved yet. The script `evaluation/score.py` already contains it and runs it as soon as the model is available. Until then this chapter reports ROUGE only and says so.
+- **Spot check of facts.** Neither ROUGE nor BERTScore checks whether a statement is true. A small number of summaries were therefore read against their articles by hand. This is a reading by the project, not a rating by independent people.
+
+## Results
+
+All 220 articles were summarized by both builds, with no failures. The scores are on a 0 to 100 scale.
+
+**CNN/DailyMail, 100 articles** (reference summaries average 52 words)
+
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
+|---|---|---|---|---|---|
+| Lead-3 (extractive) | 40.1 [38.1, 42.4] | 17.5 [15.5, 19.6] | 35.8 [33.6, 38.1] | 75 | 15% |
+| TextRank (extractive) | 33.1 [30.9, 35.5] | 12.6 [10.8, 14.5] | 29.4 [27.1, 31.7] | 99 | 19% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 32.4 [30.8, 33.9] | 13.5 [12.2, 14.8] | 30.1 [28.6, 31.5] | 151 | 30% |
+| In-browser build, Llama 3.2 1B (abstractive) | 36.0 [34.2, 38.0] | 12.7 [11.2, 14.4] | 32.7 [30.9, 34.7] | 46 | 9% |
+
+**CNN/DailyMail, 20 long articles** (reference summaries average 66 words)
+
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
+|---|---|---|---|---|---|
+| Lead-3 (extractive) | 34.6 [29.5, 39.3] | 12.8 [8.8, 17.2] | 30.1 [25.2, 34.8] | 80 | 6% |
+| TextRank (extractive) | 32.6 [28.8, 36.3] | 10.8 [7.4, 14.7] | 28.0 [24.6, 31.7] | 127 | 10% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.0 [28.6, 37.5] | 12.1 [9.3, 15.0] | 29.4 [25.4, 33.5] | 156 | 12% |
+| In-browser build, Llama 3.2 1B (abstractive) | 33.2 [28.7, 38.0] | 9.7 [6.5, 13.3] | 30.1 [26.1, 34.4] | 83 | 7% |
+
+**XSum, 100 articles** (reference summaries average 21 words)
+
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
+|---|---|---|---|---|---|
+| Lead-3 (extractive) | 18.4 [17.0, 19.8] | 2.6 [2.0, 3.4] | 14.6 [13.4, 15.6] | 59 | 27% |
+| TextRank (extractive) | 16.3 [15.1, 17.4] | 2.8 [2.3, 3.4] | 13.2 [12.2, 14.2] | 91 | 36% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 15.7 [14.7, 16.8] | 4.5 [3.9, 5.2] | 13.4 [12.5, 14.4] | 137 | 54% |
+| In-browser build, Llama 3.2 1B (abstractive) | 21.0 [19.4, 22.7] | 4.0 [2.9, 5.1] | 16.6 [15.3, 18.0] | 43 | 18% |
+
+The raw summaries are in `evaluation/outputs/`, and the full table is in `evaluation/results/RESULTS.md`.
+
+## How to read the results
+
+- **Length changes the scores.** The in-browser build writes short answers (43 to 83 words), close to the reference length. The cloud build writes an overview with bullet points of 137 to 156 words. ROUGE F1 favours the length that is close to the reference, so most of the gap between the two builds comes from how long each one writes, not from one model understanding the page better. The two builds are not a like-for-like test of the two models.
+- **Copying the first three sentences is hard to beat on news.** On CNN/DailyMail Lead-3 has the highest ROUGE-1 (40.1) and ROUGE-2 (17.5). The in-browser build comes next on ROUGE-1 (36.0) and is clearly above the cloud build (32.4), where the intervals do not overlap.
+- **On XSum the abstractive builds do better where it counts.** The XSum reference is one sentence in new words. The in-browser build has the highest ROUGE-1 (21.0) and ROUGE-Lsum (16.6). Both abstractive builds have a higher ROUGE-2 (4.0 and 4.5) than the extractive baselines (2.6 and 2.8). Intervals on ROUGE-1 for the in-browser build and Lead-3 overlap a little, so that gap is small.
+- **Long articles.** For the 20 long articles all intervals overlap. Both builds cut these articles into parts (the cloud build 1 or 2, the in-browser build 2) and merged the summaries without failure.
+- **Facts.** Seven summaries were read against their articles: four from the in-browser build (two XSum, two CNN/DailyMail) and three from the cloud build. All three cloud summaries were supported by the article. Of the four in-browser summaries, two were correct, one was correct but vague (it called the person "the actress" without naming her and repeated itself), and one slightly garbled a detail (it said a husband's holiday was delayed, when the holiday was the couple's). This shows the risk that the study describes for abstractive summaries. It is too small a sample to give a rate.
+
+## Limits of this evaluation
+
+- The articles are news. A web page of documentation, a blog post or a product page is different, and the scores may not carry over. A small set of real pages with references written by the student is prepared (`evaluation/webpages/`) but not yet filled in.
+- One reference summary is one person's version. A correct summary in other words scores low on ROUGE.
+- BERTScore has not been run yet.
+- 100 articles per set, 20 for the long articles, is a small sample. The intervals show how much the averages could move.
+- The models are used as they are. Nothing was trained or tuned on these articles. Fine-tuned research systems reach a ROUGE-1 of about 44 on CNN/DailyMail, but they were trained on that dataset, so those figures are not a fair comparison.
+- The fact check covers a handful of summaries and is not a measurement.
+
+## What this means in plain words
+
+On news articles, the in-browser model writes short summaries whose word overlap with the human summaries is close to that of "the first three sentences", and above it on the one-sentence XSum references. The cloud model writes longer overviews that score lower on word overlap because of their length. Neither build is shown to be better than the other, because they write different lengths in different formats. The meaning-based score and a test on real web pages are still to be done.
+
+
+<div style="page-break-after: always"></div>
+
 # Problems and solutions
 
 This chapter tells the problems met while building Version 2. The sources are kept narrow on purpose. The stories come from the rows of the development log dated 21 October 2026, which are the Version 2 rows, and from the first browser test run, `docs/test-runs/run-1.md`. The rows dated 20 October 2026 belong to Version 1 and are not repeated here.
@@ -4335,6 +4544,8 @@ The list below holds the only external sources used in this part of the report. 
 8. **SmolLM2 model card (360M Instruct).** https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct. The description of the 360 million parameter model that the project uses as its fallback and on integrated graphics. [accessed: insert date]
 
 9. **Playwright.** https://playwright.dev. The browser automation tool that runs the browser tests and the real-model script. [accessed: insert date]
+
+The sixteen references of the summarization study (datasets, extractive and abstractive methods, ROUGE and BERTScore) are listed at the end of the chapter "Summarization study and the faculty feedback".
 
 
 <div style="page-break-after: always"></div>

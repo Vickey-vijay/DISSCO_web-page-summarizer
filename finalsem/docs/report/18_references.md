@@ -19,3 +19,5 @@ The list below holds the only external sources used in this part of the report. 
 8. **SmolLM2 model card (360M Instruct).** https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct. The description of the 360 million parameter model that the project uses as its fallback and on integrated graphics. [accessed: insert date]
 
 9. **Playwright.** https://playwright.dev. The browser automation tool that runs the browser tests and the real-model script. [accessed: insert date]
+
+The sixteen references of the summarization study (datasets, extractive and abstractive methods, ROUGE and BERTScore) are listed at the end of the chapter "Summarization study and the faculty feedback".

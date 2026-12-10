@@ -15,3 +15,5 @@
 7. Meta. (2024). *Llama 3.2: Revolutionizing edge AI and vision with open, customizable models*. Meta AI blog, 25 September 2024. https://ai.meta.com/blog/llama-3-2-connect-2024-vision-edge-mobile-devices/. This announces the 1B and 3B text models built for devices like laptops and phones, which is the size class tested for Version 2.
 
 8. Chrome for Developers. (2025). *Summarize with built-in AI* (Summarizer API). Google. https://developer.chrome.com/docs/ai/summarizer-api. This is Chrome's own on-device summarizing interface, and its hardware, storage and language limits are part of the comparison in the project.
+
+The sixteen references of the summarization study (datasets, extractive and abstractive methods, ROUGE and BERTScore) are listed at the end of the chapter "Summarization study and the faculty feedback".

@@ -47,6 +47,10 @@ V1 covers Google Chrome on a desktop computer, loaded from the project folder wi
 
 The following are out of scope for V1: other browsers, PDF files, video pages, anything beyond summarizing the open page, a model that runs on the user's computer, use without a network, a history of summaries, export, other languages, and a cancel button. A running summary can only finish, fail, or be replaced when the reader presses Summarize on a different page.
 
+## Faculty feedback on the abstract
+
+The abstract was evaluated on 6 December 2026 and accepted with the grade Fair. The faculty asked for a literature study on summarization, a written method for measuring summary quality, and documented datasets. The chapter "Summarization study and the faculty feedback" holds the study, and the chapter "Judging summary quality" holds the method, the datasets and the measured results.
+
 ## How to read this report
 
 The chapters after this one cover the background and the existing tools, the requirements and how each was checked, the system design, and the technology choices. Technical terms are explained the first time they appear. Each technical section ends with a short paragraph headed "What this means in plain words". Numbers come from measured test runs and live runs. Where a number was not measured, the report says [to be measured]. Student details are left as placeholders.

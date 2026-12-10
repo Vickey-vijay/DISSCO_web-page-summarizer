@@ -63,9 +63,11 @@ def boot_ci(values, n=2000, seed=7):
 
 def main():
     refs = {}
+    art_words = {}
     for line in (HERE / "data" / "samples.jsonl").read_text(encoding="utf-8").splitlines():
         r = json.loads(line)
         refs[(r["set"], r["id"])] = r["reference"]
+        art_words[(r["set"], r["id"])] = len(r["article"].split())
 
     scorer = rouge_scorer.RougeScorer(["rouge1", "rouge2", "rougeLsum"], use_stemmer=True)
     recs = []  # one row per (system, article)
@@ -91,7 +93,7 @@ def main():
             recs.append({
                 "system": key, "set": o["set"], "id": o["id"],
                 "rouge1": s["rouge1"].fmeasure, "rouge2": s["rouge2"].fmeasure, "rougeLsum": s["rougeLsum"].fmeasure,
-                "words": len(clean(o["summary"]).split()), "ref_words": len(clean(refs[k]).split()),
+                "words": len(clean(o["summary"]).split()), "art_words": art_words[k], "ref_words": len(clean(refs[k]).split()),
                 "pred": clean(o["summary"]), "ref": clean(refs[k]),
             })
     df = pd.DataFrame(recs)
@@ -115,7 +117,7 @@ def main():
             sub = df[(df.system == key) & (df.set == sk)]
             if sub.empty:
                 continue
-            row = {"n": int(len(sub)), "failed": failed.get((key, sk), 0), "words": float(sub.words.mean()), "ref_words": float(sub.ref_words.mean())}
+            row = {"n": int(len(sub)), "failed": failed.get((key, sk), 0), "words": float(sub.words.mean()), "compression": float((sub.words / sub.art_words).mean()), "ref_words": float(sub.ref_words.mean())}
             for m in metrics:
                 lo, hi = boot_ci(sub[m])
                 row[m] = {"mean": float(sub[m].mean()), "lo": lo, "hi": hi}
@@ -129,14 +131,14 @@ def main():
     for sk, sl in SETS:
         if sk not in table:
             continue
-        md += [f"## {sl}", "", "| System | n (failed) | " + " | ".join(names[m] for m in metrics) + " | Words (reference " + f"{next(iter(table[sk].values()))['ref_words']:.0f}) |",
-               "|---|---|" + "---|" * len(metrics) + "---|"]
+        md += [f"## {sl}", "", "| System | n (failed) | " + " | ".join(names[m] for m in metrics) + " | Words (reference " + f"{next(iter(table[sk].values()))['ref_words']:.0f}) | Summary length as share of article |",
+               "|---|---|" + "---|" * len(metrics) + "---|---|"]
         for key, label in SYSTEMS:
             if key not in table[sk]:
                 continue
             r = table[sk][key]
             cells = [f"{100 * r[m]['mean']:.1f} [{100 * r[m]['lo']:.1f}, {100 * r[m]['hi']:.1f}]" for m in metrics]
-            md.append(f"| {label} | {r['n']} ({r['failed']}) | " + " | ".join(cells) + f" | {r['words']:.0f} |")
+            md.append(f"| {label} | {r['n']} ({r['failed']}) | " + " | ".join(cells) + f" | {r['words']:.0f} | {100 * r['compression']:.0f}% |")
         md.append("")
     (RES / "RESULTS.md").write_text("\n".join(md), encoding="utf-8")
     print("\n".join(md))
