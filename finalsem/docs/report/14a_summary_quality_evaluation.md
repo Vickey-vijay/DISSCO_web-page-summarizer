@@ -33,7 +33,7 @@ Both pipelines and prompts are the shipped ones. Nothing was tuned on these arti
 - **ROUGE-1, ROUGE-2 and ROUGE-Lsum** (Lin, 2004), reported as F1 with word stemming. They count shared single words, shared word pairs, and the longest shared run of words, sentence by sentence. List dashes and line breaks are removed from every summary first, so only the words are compared.
 - **Length.** ROUGE rewards longer summaries, so the average words per summary and the summary's share of the article are shown next to every score.
 - **Confidence interval.** Every score is the average over the articles, with a 95 percent interval in brackets, found by resampling the articles 2,000 times. When two intervals overlap, the two systems are not clearly different.
-- **BERTScore** (Zhang and others, 2020) is the planned meaning-based measure. It was **not run**. The standard setting uses the `roberta-large` model, which is a download of about 1.4 GB, and that download has not been approved yet. The script `evaluation/score.py` already contains it and runs it as soon as the model is available. Until then this chapter reports ROUGE only and says so.
+- **BERTScore** (Zhang and others, 2020), F1, with the `roberta-large` model in English, rescaled with its baseline so that unrelated text scores near 0. It compares the meaning of words through a language model, so a correct rewording is not punished as much as by ROUGE.
 - **Spot check of facts.** Neither ROUGE nor BERTScore checks whether a statement is true. A small number of summaries were therefore read against their articles by hand. This is a reading by the project, not a rating by independent people.
 
 ## Results
@@ -42,30 +42,30 @@ All 220 articles were summarized by both builds, with no failures. The scores ar
 
 **CNN/DailyMail, 100 articles** (reference summaries average 52 words)
 
-| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
-|---|---|---|---|---|---|
-| Lead-3 (extractive) | 40.1 [38.1, 42.4] | 17.5 [15.5, 19.6] | 35.8 [33.6, 38.1] | 75 | 15% |
-| TextRank (extractive) | 33.1 [30.9, 35.5] | 12.6 [10.8, 14.5] | 29.4 [27.1, 31.7] | 99 | 19% |
-| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 32.4 [30.8, 33.9] | 13.5 [12.2, 14.8] | 30.1 [28.6, 31.5] | 151 | 30% |
-| In-browser build, Llama 3.2 1B (abstractive) | 36.0 [34.2, 38.0] | 12.7 [11.2, 14.4] | 32.7 [30.9, 34.7] | 46 | 9% |
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of article |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 40.1 [38.1, 42.4] | 17.5 [15.5, 19.6] | 35.8 [33.6, 38.1] | 24.9 [22.4, 27.5] | 75 | 15% |
+| TextRank (extractive) | 33.1 [30.9, 35.5] | 12.6 [10.8, 14.5] | 29.4 [27.1, 31.7] | 18.8 [16.3, 21.3] | 99 | 19% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 32.4 [30.8, 33.9] | 13.5 [12.2, 14.8] | 30.1 [28.6, 31.5] | 20.9 [19.0, 22.9] | 151 | 30% |
+| In-browser build, Llama 3.2 1B (abstractive) | 36.0 [34.2, 38.0] | 12.7 [11.2, 14.4] | 32.7 [30.9, 34.7] | 26.2 [23.9, 28.6] | 46 | 9% |
 
 **CNN/DailyMail, 20 long articles** (reference summaries average 66 words)
 
-| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
-|---|---|---|---|---|---|
-| Lead-3 (extractive) | 34.6 [29.5, 39.3] | 12.8 [8.8, 17.2] | 30.1 [25.2, 34.8] | 80 | 6% |
-| TextRank (extractive) | 32.6 [28.8, 36.3] | 10.8 [7.4, 14.7] | 28.0 [24.6, 31.7] | 127 | 10% |
-| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.0 [28.6, 37.5] | 12.1 [9.3, 15.0] | 29.4 [25.4, 33.5] | 156 | 12% |
-| In-browser build, Llama 3.2 1B (abstractive) | 33.2 [28.7, 38.0] | 9.7 [6.5, 13.3] | 30.1 [26.1, 34.4] | 83 | 7% |
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of article |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 34.6 [29.5, 39.3] | 12.8 [8.8, 17.2] | 30.1 [25.2, 34.8] | 16.5 [10.7, 22.2] | 80 | 6% |
+| TextRank (extractive) | 32.6 [28.8, 36.3] | 10.8 [7.4, 14.7] | 28.0 [24.6, 31.7] | 14.1 [9.5, 19.0] | 127 | 10% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.0 [28.6, 37.5] | 12.1 [9.3, 15.0] | 29.4 [25.4, 33.5] | 17.8 [13.8, 22.0] | 156 | 12% |
+| In-browser build, Llama 3.2 1B (abstractive) | 33.2 [28.7, 38.0] | 9.7 [6.5, 13.3] | 30.1 [26.1, 34.4] | 18.2 [13.2, 23.2] | 83 | 7% |
 
 **XSum, 100 articles** (reference summaries average 21 words)
 
-| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
-|---|---|---|---|---|---|
-| Lead-3 (extractive) | 18.4 [17.0, 19.8] | 2.6 [2.0, 3.4] | 14.6 [13.4, 15.6] | 59 | 27% |
-| TextRank (extractive) | 16.3 [15.1, 17.4] | 2.8 [2.3, 3.4] | 13.2 [12.2, 14.2] | 91 | 36% |
-| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 15.7 [14.7, 16.8] | 4.5 [3.9, 5.2] | 13.4 [12.5, 14.4] | 137 | 54% |
-| In-browser build, Llama 3.2 1B (abstractive) | 21.0 [19.4, 22.7] | 4.0 [2.9, 5.1] | 16.6 [15.3, 18.0] | 43 | 18% |
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of article |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 18.4 [17.0, 19.8] | 2.6 [2.0, 3.4] | 14.6 [13.4, 15.6] | 16.7 [14.8, 18.5] | 59 | 27% |
+| TextRank (extractive) | 16.3 [15.1, 17.4] | 2.8 [2.3, 3.4] | 13.2 [12.2, 14.2] | 12.3 [10.7, 13.9] | 91 | 36% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 15.7 [14.7, 16.8] | 4.5 [3.9, 5.2] | 13.4 [12.5, 14.4] | 14.5 [12.5, 16.4] | 137 | 54% |
+| In-browser build, Llama 3.2 1B (abstractive) | 21.0 [19.4, 22.7] | 4.0 [2.9, 5.1] | 16.6 [15.3, 18.0] | 22.6 [20.5, 24.6] | 43 | 18% |
 
 The raw summaries are in `evaluation/outputs/`, and the full table is in `evaluation/results/RESULTS.md`.
 
@@ -74,6 +74,7 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 - **Length changes the scores.** The in-browser build writes short answers (43 to 83 words), close to the reference length. The cloud build writes an overview with bullet points of 137 to 156 words. ROUGE F1 favours the length that is close to the reference, so most of the gap between the two builds comes from how long each one writes, not from one model understanding the page better. The two builds are not a like-for-like test of the two models.
 - **Copying the first three sentences is hard to beat on news.** On CNN/DailyMail Lead-3 has the highest ROUGE-1 (40.1) and ROUGE-2 (17.5). The in-browser build comes next on ROUGE-1 (36.0) and is clearly above the cloud build (32.4), where the intervals do not overlap.
 - **On XSum the abstractive builds do better where it counts.** The XSum reference is one sentence in new words. The in-browser build has the highest ROUGE-1 (21.0) and ROUGE-Lsum (16.6). Both abstractive builds have a higher ROUGE-2 (4.0 and 4.5) than the extractive baselines (2.6 and 2.8). Intervals on ROUGE-1 for the in-browser build and Lead-3 overlap a little, so that gap is small.
+- **Meaning (BERTScore).** On CNN/DailyMail the in-browser build has the highest value (26.2), but its interval overlaps with Lead-3 (24.9), so the two are not clearly different; it is clearly above the cloud build (20.9). On XSum it is clearly the highest (22.6, against 16.7 for Lead-3 and 14.5 for the cloud build). BERTScore values are rescaled and look low; they are for comparing systems, not a percentage of correctness.
 - **Long articles.** For the 20 long articles all intervals overlap. Both builds cut these articles into parts (the cloud build 1 or 2, the in-browser build 2) and merged the summaries without failure.
 - **Facts.** Seven summaries were read against their articles: four from the in-browser build (two XSum, two CNN/DailyMail) and three from the cloud build. All three cloud summaries were supported by the article. Of the four in-browser summaries, two were correct, one was correct but vague (it called the person "the actress" without naming her and repeated itself), and one slightly garbled a detail (it said a husband's holiday was delayed, when the holiday was the couple's). This shows the risk that the study describes for abstractive summaries. It is too small a sample to give a rate.
 
@@ -81,11 +82,11 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 
 - The articles are news. A web page of documentation, a blog post or a product page is different, and the scores may not carry over. A small set of real pages with references written by the student is prepared (`evaluation/webpages/`) but not yet filled in.
 - One reference summary is one person's version. A correct summary in other words scores low on ROUGE.
-- BERTScore has not been run yet.
+- BERTScore compares meaning, but it does not check facts, and it is also affected by summary length.
 - 100 articles per set, 20 for the long articles, is a small sample. The intervals show how much the averages could move.
 - The models are used as they are. Nothing was trained or tuned on these articles. Fine-tuned research systems reach a ROUGE-1 of about 44 on CNN/DailyMail, but they were trained on that dataset, so those figures are not a fair comparison.
 - The fact check covers a handful of summaries and is not a measurement.
 
 ## What this means in plain words
 
-On news articles, the in-browser model writes short summaries whose word overlap with the human summaries is close to that of "the first three sentences", and above it on the one-sentence XSum references. The cloud model writes longer overviews that score lower on word overlap because of their length. Neither build is shown to be better than the other, because they write different lengths in different formats. The meaning-based score and a test on real web pages are still to be done.
+On news articles, the in-browser model's short summaries score about the same as "the first three sentences" on CNN/DailyMail and clearly higher on the one-sentence XSum references, on both ROUGE and BERTScore. The cloud model writes longer overviews that score lower because of their length. Neither build is shown to be the better model, because they write different lengths in different formats. A test on real web pages is still to be done.

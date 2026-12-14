@@ -250,7 +250,7 @@ The abstract was evaluated on 6 December 2026. It was accepted by the faculty wi
 | Faculty comment | What was done | Where in this report |
 |---|---|---|
 | Literature study | A study of summarization basics, extractive methods (Lead-3, TextRank), abstractive methods (neural models, BART, PEGASUS, large language models used by instruction), long texts, and the measures ROUGE and BERTScore. It states where this project sits: abstractive, with a ready-made model used by instruction, and the page cut into parts and merged. 16 references. | Chapter "Summarization study and the faculty feedback" |
-| Evaluation methodology | ROUGE-1, ROUGE-2 and ROUGE-Lsum as F1 with stemming, summary length, a 95 percent bootstrap interval on every average, and a hand check of facts on a small sample. BERTScore is part of the method and the script is written. | Chapter "Judging summary quality" |
+| Evaluation methodology | ROUGE-1, ROUGE-2 and ROUGE-Lsum as F1 with stemming, summary length, a 95 percent bootstrap interval on every average, and a hand check of facts on a small sample. BERTScore with the `roberta-large` model measures closeness of meaning. | Chapter "Judging summary quality" |
 | Datasets | Two public datasets, sampled with a fixed seed so the sample can be drawn again. | Table below and the same chapter |
 
 ### The datasets
@@ -262,21 +262,21 @@ The abstract was evaluated on 6 December 2026. It was accepted by the faculty wi
 
 ### What was measured on the cloud build
 
-The cloud build of this report was run, with its shipped prompt and settings, on all 220 articles. Nothing failed. The two extractive baselines were scored on the same articles. Scores are ROUGE F1 on a 0 to 100 scale.
+The cloud build of this report was run, with its shipped prompt and settings, on all 220 articles. Nothing failed. The two extractive baselines were scored on the same articles. Scores are ROUGE F1 and BERTScore F1 on a 0 to 100 scale. BERTScore (`roberta-large`, rescaled) compares meaning rather than exact words; its values look low and are for comparing systems.
 
-| Set (n) | System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words |
-|---|---|---|---|---|---|
-| CNN/DailyMail (100) | Lead-3 (extractive) | 40.1 | 17.5 | 35.8 | 75 |
-| CNN/DailyMail (100) | TextRank (extractive) | 33.1 | 12.6 | 29.4 | 99 |
-| CNN/DailyMail (100) | Cloud build, Gemini (abstractive) | 32.4 | 13.5 | 30.1 | 151 |
-| CNN/DailyMail, long (20) | Lead-3 (extractive) | 34.6 | 12.8 | 30.1 | 80 |
-| CNN/DailyMail, long (20) | TextRank (extractive) | 32.6 | 10.8 | 28.0 | 127 |
-| CNN/DailyMail, long (20) | Cloud build, Gemini (abstractive) | 33.0 | 12.1 | 29.4 | 156 |
-| XSum (100) | Lead-3 (extractive) | 18.4 | 2.6 | 14.6 | 59 |
-| XSum (100) | TextRank (extractive) | 16.3 | 2.8 | 13.2 | 91 |
-| XSum (100) | Cloud build, Gemini (abstractive) | 15.7 | 4.5 | 13.4 | 137 |
+| Set (n) | System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words |
+|---|---|---|---|---|---|---|
+| CNN/DailyMail (100) | Lead-3 (extractive) | 40.1 | 17.5 | 35.8 | 24.9 | 75 |
+| CNN/DailyMail (100) | TextRank (extractive) | 33.1 | 12.6 | 29.4 | 18.8 | 99 |
+| CNN/DailyMail (100) | Cloud build, Gemini (abstractive) | 32.4 | 13.5 | 30.1 | 20.9 | 151 |
+| CNN/DailyMail, long (20) | Lead-3 (extractive) | 34.6 | 12.8 | 30.1 | 16.5 | 80 |
+| CNN/DailyMail, long (20) | TextRank (extractive) | 32.6 | 10.8 | 28.0 | 14.1 | 127 |
+| CNN/DailyMail, long (20) | Cloud build, Gemini (abstractive) | 33.0 | 12.1 | 29.4 | 17.8 | 156 |
+| XSum (100) | Lead-3 (extractive) | 18.4 | 2.6 | 14.6 | 16.7 | 59 |
+| XSum (100) | TextRank (extractive) | 16.3 | 2.8 | 13.2 | 12.3 | 91 |
+| XSum (100) | Cloud build, Gemini (abstractive) | 15.7 | 4.5 | 13.4 | 14.5 | 137 |
 
-- Copying the first three sentences scores highest on news word overlap (ROUGE-1 40.1 on CNN/DailyMail).
+- Copying the first three sentences scores higher than the cloud build on news (ROUGE-1 40.1 and BERTScore 24.9 on CNN/DailyMail, against 32.4 and 20.9).
 - The cloud build writes about three times as many words as the reference summaries, because it gives an overview with bullet points. ROUGE penalizes the extra length, so these scores say little about how good its content is.
 - On XSum, whose reference is one sentence in new words, the cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3).
 - Three cloud summaries were read against their articles by hand, and all statements in them were supported. Three is too few to give a rate.
@@ -284,7 +284,7 @@ The cloud build of this report was run, with its shipped prompt and settings, on
 
 ## What is still planned
 
-- **BERTScore.** It needs the `roberta-large` model, a download of about 1.4 GB, which has not been done. Until it is, no BERTScore figure is given in this report.
+- **A larger check of facts.** Neither ROUGE nor BERTScore checks whether a statement is true, so more summaries need to be read against their articles.
 - **A test on real web pages.** A template for 20 saved pages with reference summaries written by the student is ready and empty. Until it is filled, the quality figures come from news only.
 - **The in-browser build** will be measured with the same sample and the same scoring for the final semester.
 
@@ -1238,7 +1238,7 @@ Merging all the part summaries in one request could exceed the part size on a lo
 
 This part sends the prompt to Google's Gemini API, reads the answer, and handles each way a request can fail. Gemini is a language model hosted by Google that writes the summary. The extension only sends text and receives text. Nothing runs on the reader's computer.
 
-Many things can go wrong: the key may be wrong, the free quota may be used up, the service may be busy, the network may drop, or the answer may be empty. Each failure becomes one short code with one plain message, and some failures are retried first. The model is `gemini-3.5-flash-lite` (`midsem/project/src/core/config.js`). Chapter 5 explains how it was chosen.
+Many things can go wrong: the key may be wrong, the free quota may be used up, the service may be busy, the network may drop, or the answer may be empty. Each failure becomes one short code with one plain message, and some failures are retried first. The model is `gemini-3.5-flash-lite` (`midsem/project/src/core/config.js`). Chapter 7 explains how it was chosen.
 
 ## One request in plain words
 
@@ -1680,7 +1680,7 @@ Before you start, the client needs a Windows computer with Google Chrome 116 or 
 setup.bat writes each check to setup.log in the project folder. It runs four steps.
 
 1. **Finds Chrome** in the usual install folders, then in the Windows registry, the settings database. It saves the path for run.bat. If Chrome is missing, it says where to download it and stops.
-2. **Checks the version.** Chrome records its version in the registry. Version 116 or newer passes. If the version cannot be read, the script continues with a note. The project files do not record why 116 was chosen. The check is split into subroutines, which are named blocks the script jumps to. Chapter 13 explains why.
+2. **Checks the version.** Chrome records its version in the registry. Version 116 or newer passes. If the version cannot be read, the script continues with a note. The project files do not record why 116 was chosen. The check is split into subroutines, which are named blocks the script jumps to. Chapter 16 explains why.
 
 Source: `midsem/project/setup.bat`, lines 135 to 143.
 
@@ -1755,7 +1755,7 @@ Three things are not covered. The clipboard step is not tested, because the test
 
 ## The manual smoke test in real Chrome
 
-The automated browser tests (chapter 12) cannot click the toolbar icon, and they add an extra permission for the test server. So they do not prove that the unmodified extension installs and works in real Chrome. The file `midsem/docs/MANUAL_SMOKE_TEST.md` sets out 11 steps for that. The person runs it on the developer laptop, and again on the client's laptop before the viva.
+The automated browser tests (chapter 14) cannot click the toolbar icon, and they add an extra permission for the test server. So they do not prove that the unmodified extension installs and works in real Chrome. The file `midsem/docs/MANUAL_SMOKE_TEST.md` sets out 11 steps for that. The person runs it on the developer laptop, and again on the client's laptop before the viva.
 
 Table: The manual smoke test, step by step
 
@@ -1815,9 +1815,9 @@ The project was tested at five levels. Each level catches a different kind of mi
 
 - **Unit tests** check small pieces of code one at a time. The network is replaced by a fake, so no request leaves the computer.
 - **Browser scenarios** run the whole extension in a Chromium browser. Chromium is the open-source browser that Chrome is built from. A tool called Playwright drives it from a script. The real Gemini service is replaced by a mock, which is a stand-in server that gives fixed answers.
-- **Setup checks** are ten checks that run the two batch files on copies of the project. Chapter 11 lists them.
+- **Setup checks** are ten checks that run the two batch files on copies of the project. Chapter 13 lists them.
 - **Live runs** send a few real pages to the real Gemini service, using the developer's own key.
-- **The manual smoke test** is done by hand in real Chrome. Chapter 11 describes it.
+- **The manual smoke test** is done by hand in real Chrome. Chapter 13 describes it.
 
 The numbers in this chapter come from the files in `midsem/docs/test-runs/`, from the test source, and from the project log, DEVLOG.md.
 
@@ -1844,7 +1844,7 @@ The evidence files record three runs. Run 1 recorded 56 passing unit tests, and 
 
 The scenarios load the extension into Playwright's Chromium and open the popup in a small window, because a test cannot click the toolbar icon. Six fixture pages (saved copies of web pages) are served locally. The mock Gemini server answers each request and records it. A scenario passes when the popup shows the expected text and the mock received the expected requests.
 
-The test copy of the manifest adds one extra permission, for the local test server. The permission that Chrome grants when a user clicks the toolbar icon, called activeTab, is therefore not tested by these scenarios. Chapter 14 returns to this point.
+The test copy of the manifest adds one extra permission, for the local test server. The permission that Chrome grants when a user clicks the toolbar icon, called activeTab, is therefore not tested by these scenarios. Chapter 17 returns to this point.
 
 Table: The 28 browser scenarios and their results in run 1 and run 2
 
@@ -2089,7 +2089,7 @@ The pipeline and prompt were not changed for this test, and nothing was tuned on
 - **ROUGE-1, ROUGE-2 and ROUGE-Lsum** (Lin, 2004), reported as F1 with word stemming. They count shared single words, shared word pairs, and the longest shared run of words, sentence by sentence. List dashes and line breaks are removed from every summary first, so only the words are compared.
 - **Length.** ROUGE rewards longer summaries, so the average words per summary and the summary's share of the article are shown next to every score.
 - **Confidence interval.** Every score is the average over the articles, with a 95 percent interval in brackets, found by resampling the articles 2,000 times. When two intervals overlap, the two systems are not clearly different.
-- **BERTScore** (Zhang and others, 2020) is the planned meaning-based measure. It was **not run**. The standard setting uses the `roberta-large` model, which is a download of about 1.4 GB, and that download has not been approved yet. The script `evaluation/score.py` already contains it and runs it as soon as the model is available. Until then this chapter reports ROUGE only and says so.
+- **BERTScore** (Zhang and others, 2020), F1, with the `roberta-large` model in English, rescaled with its baseline so that unrelated text scores near 0. It compares the meaning of words through a language model, so a correct rewording is not punished as much as by ROUGE.
 - **Spot check of facts.** Neither ROUGE nor BERTScore checks whether a statement is true. A small number of summaries were therefore read against their articles by hand. This is a reading by the project, not a rating by independent people.
 
 ## Results
@@ -2098,27 +2098,27 @@ All 220 articles were summarized by the cloud build, with no failures. The score
 
 **CNN/DailyMail, 100 articles** (reference summaries average 52 words)
 
-| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
-|---|---|---|---|---|---|
-| Lead-3 (extractive) | 40.1 [38.1, 42.4] | 17.5 [15.5, 19.6] | 35.8 [33.6, 38.1] | 75 | 15% |
-| TextRank (extractive) | 33.1 [30.9, 35.5] | 12.6 [10.8, 14.5] | 29.4 [27.1, 31.7] | 99 | 19% |
-| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 32.4 [30.8, 33.9] | 13.5 [12.2, 14.8] | 30.1 [28.6, 31.5] | 151 | 30% |
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of article |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 40.1 [38.1, 42.4] | 17.5 [15.5, 19.6] | 35.8 [33.6, 38.1] | 24.9 [22.4, 27.5] | 75 | 15% |
+| TextRank (extractive) | 33.1 [30.9, 35.5] | 12.6 [10.8, 14.5] | 29.4 [27.1, 31.7] | 18.8 [16.3, 21.3] | 99 | 19% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 32.4 [30.8, 33.9] | 13.5 [12.2, 14.8] | 30.1 [28.6, 31.5] | 20.9 [19.0, 22.9] | 151 | 30% |
 
 **CNN/DailyMail, 20 long articles** (reference summaries average 66 words)
 
-| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
-|---|---|---|---|---|---|
-| Lead-3 (extractive) | 34.6 [29.5, 39.3] | 12.8 [8.8, 17.2] | 30.1 [25.2, 34.8] | 80 | 6% |
-| TextRank (extractive) | 32.6 [28.8, 36.3] | 10.8 [7.4, 14.7] | 28.0 [24.6, 31.7] | 127 | 10% |
-| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.0 [28.6, 37.5] | 12.1 [9.3, 15.0] | 29.4 [25.4, 33.5] | 156 | 12% |
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of article |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 34.6 [29.5, 39.3] | 12.8 [8.8, 17.2] | 30.1 [25.2, 34.8] | 16.5 [10.7, 22.2] | 80 | 6% |
+| TextRank (extractive) | 32.6 [28.8, 36.3] | 10.8 [7.4, 14.7] | 28.0 [24.6, 31.7] | 14.1 [9.5, 19.0] | 127 | 10% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.0 [28.6, 37.5] | 12.1 [9.3, 15.0] | 29.4 [25.4, 33.5] | 17.8 [13.8, 22.0] | 156 | 12% |
 
 **XSum, 100 articles** (reference summaries average 21 words)
 
-| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words | Summary as share of article |
-|---|---|---|---|---|---|
-| Lead-3 (extractive) | 18.4 [17.0, 19.8] | 2.6 [2.0, 3.4] | 14.6 [13.4, 15.6] | 59 | 27% |
-| TextRank (extractive) | 16.3 [15.1, 17.4] | 2.8 [2.3, 3.4] | 13.2 [12.2, 14.2] | 91 | 36% |
-| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 15.7 [14.7, 16.8] | 4.5 [3.9, 5.2] | 13.4 [12.5, 14.4] | 137 | 54% |
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of article |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 18.4 [17.0, 19.8] | 2.6 [2.0, 3.4] | 14.6 [13.4, 15.6] | 16.7 [14.8, 18.5] | 59 | 27% |
+| TextRank (extractive) | 16.3 [15.1, 17.4] | 2.8 [2.3, 3.4] | 13.2 [12.2, 14.2] | 12.3 [10.7, 13.9] | 91 | 36% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 15.7 [14.7, 16.8] | 4.5 [3.9, 5.2] | 13.4 [12.5, 14.4] | 14.5 [12.5, 16.4] | 137 | 54% |
 
 The raw summaries are in `evaluation/outputs/`, and the full table is in `evaluation/results/RESULTS.md`.
 
@@ -2127,6 +2127,7 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 - **The cloud build writes much more than the reference.** It averages 137 to 156 words, about three times the 52 words of a CNN/DailyMail reference and six times the 21 words of an XSum reference. It was built to give a readable overview with bullet points, not a three-line abstract. ROUGE F1 drops when a summary is much longer than the reference, so the low-looking scores mostly show this difference in length and format and say little about how good the content is.
 - **Copying the first three sentences is hard to beat on news.** On CNN/DailyMail, Lead-3 has the highest ROUGE-1 (40.1) and ROUGE-2 (17.5). News puts the key facts first, which suits this method. The cloud build is lower on ROUGE-1 (32.4) and about equal on ROUGE-2 with TextRank (13.5 against 12.6).
 - **On XSum the abstractive summary has the edge on word pairs.** The XSum reference is one sentence in new words, so copying sentences cannot match it. The cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3), while its ROUGE-1 is lower because of its length.
+- **Meaning (BERTScore).** On CNN/DailyMail the cloud build scores 20.9, below Lead-3 (24.9) and above TextRank (18.8). On XSum it scores 14.5, below Lead-3 (16.7). So the meaning-based score agrees with ROUGE: the longer overview does not match the short references better. BERTScore values are rescaled and look low; they are for comparing systems, not a percentage of correctness.
 - **Long articles.** For the 20 long articles the intervals are wide and overlap, so no system is clearly better. The cloud build used 1 or 2 parts for these articles and merged them without failure.
 - **Facts.** Three cloud summaries (one XSum article and two CNN/DailyMail articles) were read against their articles. All statements in them were supported by the article. Three is too few to say how often the cloud model gets a fact wrong, and the published research says it does happen (Maynez and others, 2020).
 
@@ -2134,14 +2135,14 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 
 - The articles are news. A web page of documentation, a blog post or a product page is different, and the scores may not carry over. A small set of real pages with references written by the student is prepared (`evaluation/webpages/`) but not yet filled in.
 - One reference summary is one person's version. A correct summary in other words scores low on ROUGE.
-- BERTScore has not been run yet.
+- BERTScore compares meaning, but it does not check facts, and it is also affected by summary length.
 - 100 articles per set, 20 for the long articles, is a small sample. The intervals show how much the averages could move.
 - The models are used as they are. Nothing was trained or tuned on these articles. Fine-tuned research systems reach a ROUGE-1 of about 44 on CNN/DailyMail, but they were trained on that dataset, so those figures are not a fair comparison.
 - The fact check covers a handful of summaries and is not a measurement.
 
 ## What this means in plain words
 
-The project now has a written, repeatable way to measure summary quality, two public datasets with the sample documented, and a first result. The result says that on news a simple "first three sentences" summary scores well on word overlap, and that the cloud build writes longer, more readable summaries than the references, which lowers its ROUGE score. A meaning-based score and a test on real web pages are the next steps.
+The project now has a written, repeatable way to measure summary quality, two public datasets with the sample documented, and a first result with both ROUGE and BERTScore. On news, a simple "first three sentences" summary scores higher than the cloud build on both measures, partly because the cloud build writes much longer summaries than the references. A test on real web pages is the next step.
 
 
 <div style="page-break-after: always"></div>
@@ -2214,7 +2215,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 **Root cause.** The Chrome version was set and compared inside one parenthesised block, a group of commands wrapped in brackets. A batch file reads the whole block first, so the variable was still empty.
 
-**What was done.** The checks moved into subroutines that use goto. Chapter 11 shows the routine.
+**What was done.** The checks moved into subroutines that use goto. Chapter 13 shows the routine.
 
 **What was learned.** A variable set inside a block cannot be read again in that block. Run the script for real, because reading it looked fine.
 

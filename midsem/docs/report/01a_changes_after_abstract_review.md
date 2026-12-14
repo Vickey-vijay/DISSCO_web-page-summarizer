@@ -15,7 +15,7 @@ The abstract was evaluated on 6 December 2026. It was accepted by the faculty wi
 | Faculty comment | What was done | Where in this report |
 |---|---|---|
 | Literature study | A study of summarization basics, extractive methods (Lead-3, TextRank), abstractive methods (neural models, BART, PEGASUS, large language models used by instruction), long texts, and the measures ROUGE and BERTScore. It states where this project sits: abstractive, with a ready-made model used by instruction, and the page cut into parts and merged. 16 references. | Chapter "Summarization study and the faculty feedback" |
-| Evaluation methodology | ROUGE-1, ROUGE-2 and ROUGE-Lsum as F1 with stemming, summary length, a 95 percent bootstrap interval on every average, and a hand check of facts on a small sample. BERTScore is part of the method and the script is written. | Chapter "Judging summary quality" |
+| Evaluation methodology | ROUGE-1, ROUGE-2 and ROUGE-Lsum as F1 with stemming, summary length, a 95 percent bootstrap interval on every average, and a hand check of facts on a small sample. BERTScore with the `roberta-large` model measures closeness of meaning. | Chapter "Judging summary quality" |
 | Datasets | Two public datasets, sampled with a fixed seed so the sample can be drawn again. | Table below and the same chapter |
 
 ### The datasets
@@ -27,21 +27,21 @@ The abstract was evaluated on 6 December 2026. It was accepted by the faculty wi
 
 ### What was measured on the cloud build
 
-The cloud build of this report was run, with its shipped prompt and settings, on all 220 articles. Nothing failed. The two extractive baselines were scored on the same articles. Scores are ROUGE F1 on a 0 to 100 scale.
+The cloud build of this report was run, with its shipped prompt and settings, on all 220 articles. Nothing failed. The two extractive baselines were scored on the same articles. Scores are ROUGE F1 and BERTScore F1 on a 0 to 100 scale. BERTScore (`roberta-large`, rescaled) compares meaning rather than exact words; its values look low and are for comparing systems.
 
-| Set (n) | System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words |
-|---|---|---|---|---|---|
-| CNN/DailyMail (100) | Lead-3 (extractive) | 40.1 | 17.5 | 35.8 | 75 |
-| CNN/DailyMail (100) | TextRank (extractive) | 33.1 | 12.6 | 29.4 | 99 |
-| CNN/DailyMail (100) | Cloud build, Gemini (abstractive) | 32.4 | 13.5 | 30.1 | 151 |
-| CNN/DailyMail, long (20) | Lead-3 (extractive) | 34.6 | 12.8 | 30.1 | 80 |
-| CNN/DailyMail, long (20) | TextRank (extractive) | 32.6 | 10.8 | 28.0 | 127 |
-| CNN/DailyMail, long (20) | Cloud build, Gemini (abstractive) | 33.0 | 12.1 | 29.4 | 156 |
-| XSum (100) | Lead-3 (extractive) | 18.4 | 2.6 | 14.6 | 59 |
-| XSum (100) | TextRank (extractive) | 16.3 | 2.8 | 13.2 | 91 |
-| XSum (100) | Cloud build, Gemini (abstractive) | 15.7 | 4.5 | 13.4 | 137 |
+| Set (n) | System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words |
+|---|---|---|---|---|---|---|
+| CNN/DailyMail (100) | Lead-3 (extractive) | 40.1 | 17.5 | 35.8 | 24.9 | 75 |
+| CNN/DailyMail (100) | TextRank (extractive) | 33.1 | 12.6 | 29.4 | 18.8 | 99 |
+| CNN/DailyMail (100) | Cloud build, Gemini (abstractive) | 32.4 | 13.5 | 30.1 | 20.9 | 151 |
+| CNN/DailyMail, long (20) | Lead-3 (extractive) | 34.6 | 12.8 | 30.1 | 16.5 | 80 |
+| CNN/DailyMail, long (20) | TextRank (extractive) | 32.6 | 10.8 | 28.0 | 14.1 | 127 |
+| CNN/DailyMail, long (20) | Cloud build, Gemini (abstractive) | 33.0 | 12.1 | 29.4 | 17.8 | 156 |
+| XSum (100) | Lead-3 (extractive) | 18.4 | 2.6 | 14.6 | 16.7 | 59 |
+| XSum (100) | TextRank (extractive) | 16.3 | 2.8 | 13.2 | 12.3 | 91 |
+| XSum (100) | Cloud build, Gemini (abstractive) | 15.7 | 4.5 | 13.4 | 14.5 | 137 |
 
-- Copying the first three sentences scores highest on news word overlap (ROUGE-1 40.1 on CNN/DailyMail).
+- Copying the first three sentences scores higher than the cloud build on news (ROUGE-1 40.1 and BERTScore 24.9 on CNN/DailyMail, against 32.4 and 20.9).
 - The cloud build writes about three times as many words as the reference summaries, because it gives an overview with bullet points. ROUGE penalizes the extra length, so these scores say little about how good its content is.
 - On XSum, whose reference is one sentence in new words, the cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3).
 - Three cloud summaries were read against their articles by hand, and all statements in them were supported. Three is too few to give a rate.
@@ -49,7 +49,7 @@ The cloud build of this report was run, with its shipped prompt and settings, on
 
 ## What is still planned
 
-- **BERTScore.** It needs the `roberta-large` model, a download of about 1.4 GB, which has not been done. Until it is, no BERTScore figure is given in this report.
+- **A larger check of facts.** Neither ROUGE nor BERTScore checks whether a statement is true, so more summaries need to be read against their articles.
 - **A test on real web pages.** A template for 20 saved pages with reference summaries written by the student is ready and empty. Until it is filled, the quality figures come from news only.
 - **The in-browser build** will be measured with the same sample and the same scoring for the final semester.
 

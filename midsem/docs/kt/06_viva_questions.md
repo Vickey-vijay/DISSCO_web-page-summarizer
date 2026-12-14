@@ -164,7 +164,7 @@ No. The project uses ready-made models as they are, Gemini in this build. It doe
 
 **How do you measure whether a summary is good?**
 
-Against reference summaries written by people, with ROUGE-1, ROUGE-2 and ROUGE-Lsum, which count shared words, word pairs and the longest shared run of words. The length of every summary is shown next to the score, because ROUGE favours the length of the reference. A meaning-based score, BERTScore, is planned and its script is ready, but it has not been run because it needs a download of a large model. A few summaries were also read against their articles by hand to check the facts.
+Against reference summaries written by people, with ROUGE-1, ROUGE-2 and ROUGE-Lsum, which count shared words, word pairs and the longest shared run of words. The length of every summary is shown next to the score, because ROUGE favours the length of the reference. BERTScore, with the `roberta-large` model, is measured too: it compares the meaning of words, so a correct rewording is not punished as much. A few summaries were also read against their articles by hand to check the facts.
 
 **Which datasets did you use and why?**
 
@@ -172,7 +172,7 @@ CNN/DailyMail 3.0.0 and XSum, both test splits, both public. CNN/DailyMail has n
 
 **What are the results?**
 
-On CNN/DailyMail, Lead-3 has the highest ROUGE-1 (40.1), then TextRank (33.1) and the cloud build (32.4). On XSum the cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3). The cloud build writes about three times as many words as the reference (151 against 52 on CNN/DailyMail), which lowers its ROUGE, so the scores say little about the quality of its content.
+On CNN/DailyMail, Lead-3 has the highest ROUGE-1 (40.1), then TextRank (33.1) and the cloud build (32.4). On XSum the cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3). The cloud build writes about three times as many words as the reference (151 against 52 on CNN/DailyMail), which lowers its ROUGE, so the scores say little about the quality of its content. On BERTScore, which compares meaning, the cloud build scores 20.9 on CNN/DailyMail against 24.9 for Lead-3, and 14.5 on XSum against 16.7.
 
 **Lead-3 scored higher than your model on news. Does that mean the project is worse?**
 
@@ -184,4 +184,4 @@ Yes, abstractive models can state things that the text does not say (Maynez and 
 
 **What are the limits of your evaluation?**
 
-The datasets are news and not web pages. Reference summaries are one person's version. BERTScore has not been run yet. The samples are small, so the confidence intervals are wide. The models are used as they are, so the scores cannot be compared with fine-tuned research systems. A set of real web pages with references written by the student is prepared but not filled in.
+The datasets are news and not web pages. Reference summaries are one person's version. Neither ROUGE nor BERTScore checks facts, and both are affected by summary length. The samples are small, so the confidence intervals are wide. The models are used as they are, so the scores cannot be compared with fine-tuned research systems. A set of real web pages with references written by the student is prepared but not filled in.

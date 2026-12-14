@@ -12,7 +12,7 @@ Abstract evaluated on 6 December 2026. Result: accepted by the faculty, grade Fa
 | Faculty point | Response | Where |
 |---|---|---|
 | Literature study, extractive versus abstractive | A sourced study of summarization fundamentals, both families, long-text handling, evaluation measures, and where this project sits (abstractive, a ready-made model used by instruction, split and merge for long pages). 16 references, details checked against the publishers' pages. | `midsem/docs/report/02a_summarization_study.md`, `finalsem/docs/report/02a_summarization_study.md` |
-| Evaluation methodology | ROUGE-1, ROUGE-2, ROUGE-Lsum (F1, stemming), summary length and share of the article, 95 percent bootstrap intervals, a hand check of facts on a sample. BERTScore (roberta-large, rescaled) is scripted but not run. | `evaluation/METHOD.md`, `evaluation/score.py`, chapter "Judging summary quality" in both reports |
+| Evaluation methodology | ROUGE-1, ROUGE-2, ROUGE-Lsum (F1, stemming), summary length and share of the article, 95 percent bootstrap intervals, a hand check of facts on a sample. BERTScore (roberta-large, rescaled) run on the same summaries. | `evaluation/METHOD.md`, `evaluation/score.py`, chapter "Judging summary quality" in both reports |
 | Datasets | CNN/DailyMail 3.0.0 and XSum, test splits, 100 articles each plus 20 long CNN/DailyMail articles, fixed seed 42, ids saved. Real web pages with student-written references: template ready, not filled. | `evaluation/make_samples.py`, `evaluation/sample_ids.json`, `evaluation/webpages/` |
 
 ## Dataset table
@@ -22,31 +22,31 @@ Abstract evaluated on 6 December 2026. Result: accepted by the faculty, grade Fa
 | CNN/DailyMail 3.0.0 | Hugging Face `abisee/cnn_dailymail` (Hermann et al. 2015; See et al. 2017) | test | News | Publisher highlights, about 52 words | 100 plus 20 long | Standard benchmark, suits comparison with extractive methods |
 | XSum | Hugging Face `EdinburghNLP/xsum` (Narayan et al. 2018) | test | BBC news | One abstractive sentence, about 21 words | 100 | Tests writing in new words |
 
-## Results so far (ROUGE F1, 0 to 100, means; intervals are in `evaluation/results/RESULTS.md`)
+## Results so far (ROUGE F1 and BERTScore F1, 0 to 100, means; intervals are in `evaluation/results/RESULTS.md`)
 
-| Set | System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | Words |
-|---|---|---|---|---|---|
-| CNN/DailyMail (100) | Lead-3 | 40.1 | 17.5 | 35.8 | 75 |
-| CNN/DailyMail (100) | TextRank | 33.1 | 12.6 | 29.4 | 99 |
-| CNN/DailyMail (100) | Cloud build (Gemini) | 32.4 | 13.5 | 30.1 | 151 |
-| CNN/DailyMail (100) | In-browser build (Llama 3.2 1B) | 36.0 | 12.7 | 32.7 | 46 |
-| CNN/DailyMail long (20) | Lead-3 | 34.6 | 12.8 | 30.1 | 80 |
-| CNN/DailyMail long (20) | TextRank | 32.6 | 10.8 | 28.0 | 127 |
-| CNN/DailyMail long (20) | Cloud build (Gemini) | 33.0 | 12.1 | 29.4 | 156 |
-| CNN/DailyMail long (20) | In-browser build (Llama 3.2 1B) | 33.2 | 9.7 | 30.1 | 83 |
-| XSum (100) | Lead-3 | 18.4 | 2.6 | 14.6 | 59 |
-| XSum (100) | TextRank | 16.3 | 2.8 | 13.2 | 91 |
-| XSum (100) | Cloud build (Gemini) | 15.7 | 4.5 | 13.4 | 137 |
-| XSum (100) | In-browser build (Llama 3.2 1B) | 21.0 | 4.0 | 16.6 | 43 |
+| Set | System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words |
+|---|---|---|---|---|---|---|
+| CNN/DailyMail (100) | Lead-3 | 40.1 | 17.5 | 35.8 | 24.9 | 75 |
+| CNN/DailyMail (100) | TextRank | 33.1 | 12.6 | 29.4 | 18.8 | 99 |
+| CNN/DailyMail (100) | Cloud build (Gemini) | 32.4 | 13.5 | 30.1 | 20.9 | 151 |
+| CNN/DailyMail (100) | In-browser build (Llama 3.2 1B) | 36.0 | 12.7 | 32.7 | 26.2 | 46 |
+| CNN/DailyMail long (20) | Lead-3 | 34.6 | 12.8 | 30.1 | 16.5 | 80 |
+| CNN/DailyMail long (20) | TextRank | 32.6 | 10.8 | 28.0 | 14.1 | 127 |
+| CNN/DailyMail long (20) | Cloud build (Gemini) | 33.0 | 12.1 | 29.4 | 17.8 | 156 |
+| CNN/DailyMail long (20) | In-browser build (Llama 3.2 1B) | 33.2 | 9.7 | 30.1 | 18.2 | 83 |
+| XSum (100) | Lead-3 | 18.4 | 2.6 | 14.6 | 16.7 | 59 |
+| XSum (100) | TextRank | 16.3 | 2.8 | 13.2 | 12.3 | 91 |
+| XSum (100) | Cloud build (Gemini) | 15.7 | 4.5 | 13.4 | 14.5 | 137 |
+| XSum (100) | In-browser build (Llama 3.2 1B) | 21.0 | 4.0 | 16.6 | 22.6 | 43 |
 
 - No system failed on any article (220 of 220 for both builds).
 - The cloud build writes about three times the reference length, which lowers its ROUGE. The in-browser build writes short answers. The two builds are not a like-for-like test of the models.
+- BERTScore: the in-browser build is highest on XSum (22.6 against 16.7 for Lead-3 and 14.5 for the cloud build). On CNN/DailyMail it (26.2) is not clearly different from Lead-3 (24.9), and both are above the cloud build (20.9).
 - Lead-3 is the strongest on CNN/DailyMail word overlap. On XSum the in-browser build is highest on ROUGE-1 and both abstractive builds are higher than the extractive baselines on ROUGE-2.
 - Facts: seven summaries were read against their articles by the project. Five were fully supported, one was vague, one slightly garbled a detail. Too few for a rate.
 
 ## Still planned
 
-- **BERTScore.** Needs the `roberta-large` model (about 1.4 GB). Not downloaded because the download is not approved yet. Run `python evaluation/score.py` once it is.
 - **Real web pages.** 20 saved pages, references written by the student before any model summary is read, hand ratings of coverage and faithfulness (`evaluation/webpages/`).
 - **A larger reading of facts** by people, since ROUGE and BERTScore do not check truth.
 
@@ -56,4 +56,4 @@ Abstract evaluated on 6 December 2026. Result: accepted by the faculty, grade Fa
 2. The project is abstractive and uses ready-made models. It does not train them.
 3. On news, copying the first three sentences is hard to beat on word overlap. Say it before the panel does.
 4. Length changes ROUGE. That is why length is printed beside every score.
-5. What is not done is stated: BERTScore, real web pages, a larger fact check.
+5. What is not done is stated: real web pages and a larger fact check.

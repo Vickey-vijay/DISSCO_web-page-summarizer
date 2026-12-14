@@ -36,7 +36,7 @@ PROGRESS = {
             "Chose the cloud model by measurement and cut a typical request from about 12 s to about 4 s.",
         ]),
         ("Response to the abstract review (6 December 2026)", [
-            "Added a summarization literature study, an evaluation method with ROUGE, the two public datasets, and a first ROUGE measurement of the cloud build on 220 articles.",
+            "Added a summarization literature study, an evaluation method with ROUGE, the two public datasets, and a first ROUGE and BERTScore measurement of the cloud build on 220 articles.",
         ]),
         ("Testing and delivery", [
             "Unit tests, automated browser tests in a visible Chromium window, live runs on real pages, and a real-Chrome manual check list.",
@@ -50,7 +50,7 @@ PROGRESS = {
             "Make summaries work with no network after the first download.",
         ]),
         ("Quality measurement still to do", [
-            "Run BERTScore (needs a 1.4 GB model download) and test on a set of real web pages with references written by the student.",
+            "Test on a set of real web pages with references written by the student.",
         ]),
         ("Comparison and final documents", [
             "Measure speed, summary quality and memory for the cloud and local engines on the same pages.",
