@@ -20,7 +20,9 @@ if (!key) throw new Error('The Gemini_API variable is not set.');
 const settings = { ...DEFAULTS, apiKey: key };
 const engine = createGeminiEngine(settings);
 
-const rows = readFileSync(path.join(here, 'data', 'samples.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+// the dataset articles, then the web pages (make_web_samples.mjs); finished ones are skipped
+const rows = ['samples.jsonl', 'web_pages.jsonl'].map((f) => path.join(here, 'data', f)).filter(existsSync)
+  .flatMap((f) => readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l)));
 const limit = Number(process.argv[2]) || rows.length;
 mkdirSync(path.join(here, 'outputs'), { recursive: true });
 const out = path.join(here, 'outputs', 'cloud.jsonl');
@@ -35,7 +37,7 @@ for (const row of rows.slice(0, limit)) {
   let rec;
   try {
     const r = await runPipeline({
-      extract: async () => ({ title: '', url: '', text: row.article, method: 'dataset' }),
+      extract: async () => ({ title: row.title ?? '', url: '', text: row.article, method: 'dataset' }),
       engine,
       settings,
     });

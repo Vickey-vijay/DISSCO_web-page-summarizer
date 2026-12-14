@@ -18,7 +18,9 @@ const limit = Number(process.argv[2]) || Infinity;
 const modelId = process.argv[3] || 'Llama-3.2-1B-Instruct-q4f16_1-MLC';
 const tag = process.argv[4] || 'local-llama';
 
-const rows = readFileSync(path.join(here, 'data', 'samples.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+// the dataset articles, then the web pages (make_web_samples.mjs); finished ones are skipped
+const rows = ['samples.jsonl', 'web_pages.jsonl'].map((f) => path.join(here, 'data', f)).filter(existsSync)
+  .flatMap((f) => readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l)));
 mkdirSync(path.join(here, 'outputs'), { recursive: true });
 const out = path.join(here, 'outputs', `${tag}.jsonl`);
 const done = new Set(existsSync(out) ? readFileSync(out, 'utf8').trim().split('\n').filter(Boolean).map((l) => { const r = JSON.parse(l); return r.error ? '' : `${r.set}/${r.id}`; }) : []);
@@ -62,7 +64,7 @@ for (const row of rows) {
   const t0 = Date.now();
   let rec;
   const attempt = async () => {
-    const r = await ext.run(async ({ text }) => {
+    const r = await ext.run(async ({ text, title }) => {
       const E = window.__E;
       const M = window.__M;
       const S = { ...M.DEFAULTS, readBudgetIntegrated: 0, readBudgetOther: 0 };
@@ -85,9 +87,9 @@ for (const row of rows) {
           return generate(M.buildMergePrompt({ title, parts, brief }), S.briefTokensMerge);
         },
       };
-      const res = await M.runPipeline({ extract: async () => ({ title: '', url: '', text, method: 'dataset' }), engine, settings: S });
+      const res = await M.runPipeline({ extract: async () => ({ title, url: '', text, method: 'dataset' }), engine, settings: S });
       return { summary: res.summary, parts: res.stats.chunks, calls: res.stats.apiCalls };
-    }, { text: row.article });
+    }, { text: row.article, title: row.title ?? '' });
     return { set: row.set, id: row.id, summary: r.summary, parts: r.parts, calls: r.calls, seconds: (Date.now() - t0) / 1000 };
   };
   try {

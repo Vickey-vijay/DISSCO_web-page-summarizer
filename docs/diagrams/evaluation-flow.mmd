@@ -1,0 +1,7 @@
+flowchart LR
+P[Web page] --> S[Extension writes a summary]
+P --> R[Reference summary: the model answer]
+S --> C{Compare the two}
+R --> C
+C --> A[ROUGE: same words?]
+C --> B[BERTScore: same meaning?]

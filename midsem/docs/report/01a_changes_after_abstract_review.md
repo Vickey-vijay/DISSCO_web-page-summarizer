@@ -45,12 +45,12 @@ The cloud build of this report was run, with its shipped prompt and settings, on
 - The cloud build writes about three times as many words as the reference summaries, because it gives an overview with bullet points. ROUGE penalizes the extra length, so these scores say little about how good its content is.
 - On XSum, whose reference is one sentence in new words, the cloud build has the highest ROUGE-2 (4.5 against 2.6 for Lead-3).
 - Three cloud summaries were read against their articles by hand, and all statements in them were supported. Three is too few to give a rate.
-- Limits: the articles are news, not web pages; one reference is one person's version; the samples are small, and the intervals in the chapter "Judging summary quality" show how much the averages could move.
+- Limits: the two datasets are news; the web-page set is small and its references were prepared with an AI language model; the intervals in the chapter "Judging summary quality" show how much the averages could move.
 
 ## What is still planned
 
 - **A larger check of facts.** Neither ROUGE nor BERTScore checks whether a statement is true, so more summaries need to be read against their articles.
-- **A test on real web pages.** A template for 20 saved pages with reference summaries written by the student is ready and empty. Until it is filled, the quality figures come from news only.
+- **Human-rated web pages.** 20 real web pages were tested, with references and ratings prepared with an AI language model. A rating by people is still to be done.
 - **The in-browser build** will be measured with the same sample and the same scoring for the final semester.
 
 ## What changed in the project because of the review

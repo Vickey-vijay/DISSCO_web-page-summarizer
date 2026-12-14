@@ -15,7 +15,7 @@ The faculty asked for a way to measure summary quality with ROUGE and a meaning-
 
 Both are public research datasets, taken from Hugging Face (`abisee/cnn_dailymail` and `EdinburghNLP/xsum`). The sample is drawn with a fixed random seed (42), and the list of article ids is saved in `evaluation/sample_ids.json`, so anyone can draw the same 220 articles again. The article texts themselves are not stored in the repository. The 20 long articles exist so that the system has to cut the text into several parts and merge them, which short articles never need.
 
-These datasets were chosen because they come with summaries written by people, which web pages do not. They are news, not the web pages the extension is made for. That is the main limit of this evaluation and it is repeated at the end of the chapter.
+These datasets were chosen because they come with summaries written by people, which web pages do not. They are news, not the web pages the extension is made for. For that reason a set of real web pages was added; it is reported further down.
 
 ## What was compared
 
@@ -74,9 +74,33 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 - **Long articles.** For the 20 long articles the intervals are wide and overlap, so no system is clearly better. The cloud build used 1 or 2 parts for these articles and merged them without failure.
 - **Facts.** Three cloud summaries (one XSum article and two CNN/DailyMail articles) were read against their articles. All statements in them were supported by the article. Three is too few to say how often the cloud model gets a fact wrong, and the published research says it does happen (Maynez and others, 2020).
 
+## Test on real web pages
+
+The datasets above are news. The extension is used on other pages, so 20 real pages were also tested: developer and product documentation, a book chapter, tutorials, encyclopedia and science articles, essays and blog posts, health and ocean fact sheets, and help and product pages. They run from about 1,500 to 28,000 characters, and more than half are longer than 6,000. Pages that showed a bot check or gave almost no text were left out. The text was read from each page with the extension's own page reader, and the addresses and date are listed in `evaluation/webpages/pages.csv`.
+
+**How the reference summaries were made.** No ready-made references exist for these pages. They were prepared with a general-purpose AI language model, different from the models being evaluated, from the full page text. Each is 2 to 4 sentences (56 words on average) and uses only what the page says. They were written and saved in the repository before either build summarized the pages. No person wrote them by hand, so they are weaker evidence than the publisher-written references of the two datasets, and they may favour summaries written in a similar style.
+
+**How coverage and faithfulness were rated.** The same AI model also read each model summary against its page and gave two marks from 1 to 5: coverage (are the main points there?) and faithfulness (does it say only what the page says?). The build names were hidden and the order shuffled, but the format often shows which build wrote a summary, so the rating was not fully blind. It is not a rating by independent people. A reason for every mark below 4 is in `pages.csv`.
+
+**Web pages, 20 pages** (reference summaries average 56 words)
+
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of page |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 31.8 [27.2, 36.3] | 8.3 [5.1, 11.7] | 27.0 [22.6, 31.5] | 15.4 [9.7, 20.6] | 64 | 7% |
+| TextRank (extractive) | 25.5 [20.6, 30.6] | 5.8 [3.3, 8.7] | 20.4 [16.3, 24.7] | 2.2 [-6.9, 11.0] | 178 | 15% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.5 [30.8, 36.4] | 10.4 [8.5, 12.6] | 28.8 [25.8, 32.1] | 20.3 [17.1, 23.4] | 150 | 16% |
+
+| Rating, mean of 20 pages (1 to 5) | Coverage | Faithfulness | Summaries rated 4 or 5 for faithfulness |
+|---|---|---|---|
+| Cloud build | 4.5 | 4.8 | 20 of 20 |
+
+- On ROUGE and BERTScore the cloud build has a higher average than Lead-3, but the intervals overlap, so the two are not clearly different. It is above TextRank.
+- TextRank does badly here. It picks long stretches of page text, such as code and lists, and averages 178 words.
+- In the reading, no cloud summary was found to say anything seriously wrong. The lower marks were for points left out.
+
 ## Limits of this evaluation
 
-- The articles are news. A web page of documentation, a blog post or a product page is different, and the scores may not carry over. A small set of real pages with references written by the student is prepared (`evaluation/webpages/`) but not yet filled in.
+- The two large sets are news. The web-page set is small (20 pages), and its references and ratings were prepared with an AI language model and not by independent people.
 - One reference summary is one person's version. A correct summary in other words scores low on ROUGE.
 - BERTScore compares meaning, but it does not check facts, and it is also affected by summary length.
 - 100 articles per set, 20 for the long articles, is a small sample. The intervals show how much the averages could move.
@@ -85,4 +109,4 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 
 ## What this means in plain words
 
-The project now has a written, repeatable way to measure summary quality, two public datasets with the sample documented, and a first result with both ROUGE and BERTScore. On news, a simple "first three sentences" summary scores higher than the cloud build on both measures, partly because the cloud build writes much longer summaries than the references. A test on real web pages is the next step.
+The project has a written, repeatable way to measure summary quality, two public datasets with the sample documented, and a set of 20 real web pages. On news, a simple "first three sentences" summary scores higher than the cloud build on both measures, partly because the cloud build writes much longer summaries than the references. On real web pages the cloud build is not clearly different from it on the automatic scores, and in the reading it covered the pages well and stayed faithful.

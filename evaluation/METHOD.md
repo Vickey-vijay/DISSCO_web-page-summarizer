@@ -14,6 +14,10 @@ This folder answers the faculty's feedback on the abstract (6 December 2026): de
 - The 20 long CNN/DailyMail articles exist to make the system cut the text into several parts and merge them, which short articles never do.
 - News is not the same as web pages. These sets were chosen because they have human-written reference summaries, which web pages do not. This is a limit, listed below.
 
+## Web pages
+
+20 real pages (`webpages/pages.csv`), text read with the extension's own page reader (`make_web_samples.mjs`, saved to `data/web_pages.jsonl`). Reference summaries of 2 to 4 sentences were prepared with a general-purpose AI language model, different from the evaluated models, and saved before either build summarized the pages. The same model rated coverage and faithfulness from 1 to 5 with build names hidden and order shuffled (not fully blind, because the formats differ).
+
 ## Systems compared
 
 | System | What it is | How it was run |
@@ -39,12 +43,13 @@ The pipelines and prompts are the shipped ones. Nothing was tuned on these artic
 - The reference summaries are one person's version. Another correct summary of the same article would score differently.
 - Fine-tuned research models reach ROUGE-1 near 44 on CNN/DailyMail. Those models were trained on this dataset. The systems here are used as they are, so the numbers are not comparable with them.
 - 100 articles per set is a small sample, which is why the intervals are shown.
-- No human rating was made in this evaluation.
+- No human rating was made in this evaluation. The web-page ratings were made by an AI language model.
 
 ## Repeat it
 
 ```
 python evaluation/make_samples.py            draw the sample (downloads the two datasets)
+node evaluation/make_web_samples.mjs         read the 20 web pages (pages may have changed since)
 node evaluation/run_cloud.mjs                cloud build (needs the Gemini key in the Gemini_API variable)
 node evaluation/run_local.mjs                in-browser build, Llama 3.2 1B
 python evaluation/baselines.py               Lead-3 and TextRank

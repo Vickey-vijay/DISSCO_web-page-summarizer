@@ -20,6 +20,7 @@ It is written for Jeffy, the client, who has to explain the project at the viva.
 - **Day 4.** Read chapter 04. Say each decision aloud in one sentence, then check it against the chapter.
 - **Day 5.** Learn the glossary. Explain five terms from memory.
 - **Day 6.** Answer the questions in chapter 06 out loud. Cover the answers and try again.
+- **Before the faculty review.** Read chapter 07 and practise its questions.
 - **Day 7.** Run the demo from chapter 03 twice, from start to finish, without notes.
 
 ## The one-sentence summary
@@ -36,6 +37,7 @@ Page Summarizer is a Chrome extension that copies the main text of the page you 
 | `04_decisions_in_your_words.md` | Eleven big decisions, the reasons, the trade-offs and a sentence to say | Day 4 |
 | `05_glossary.md` | Every technical term, in one or two plain sentences | Day 5 |
 | `06_viva_questions.md` | Forty-two likely questions, grouped by topic, with answers | Day 6 |
+| `07_evaluation_explained.md` | How the summaries are scored (ROUGE, BERTScore, reference summaries, your results), in simple words | Before anything about evaluation |
 
 ## Three things to check before the viva
 

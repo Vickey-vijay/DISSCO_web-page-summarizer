@@ -28,3 +28,12 @@ Scores are F1 on a 0 to 100 scale (BERTScore is rescaled with its baseline, so u
 | TextRank (extractive) | 100 (0) | 16.3 [15.1, 17.4] | 2.8 [2.3, 3.4] | 13.2 [12.2, 14.2] | 12.3 [10.7, 13.9] | 91 | 36% |
 | Cloud build: Gemini 3.5 Flash-Lite (abstractive) | 100 (0) | 15.7 [14.7, 16.8] | 4.5 [3.9, 5.2] | 13.4 [12.5, 14.4] | 14.5 [12.5, 16.4] | 137 | 54% |
 | In-browser build: Llama 3.2 1B (abstractive) | 100 (0) | 21.0 [19.4, 22.7] | 4.0 [2.9, 5.1] | 16.6 [15.3, 18.0] | 22.6 [20.5, 24.6] | 43 | 18% |
+
+## Real web pages, 20 pages
+
+| System | n (failed) | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words (reference 56) | Summary length as share of article |
+|---|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 20 (0) | 31.8 [27.2, 36.3] | 8.3 [5.1, 11.7] | 27.0 [22.6, 31.5] | 15.4 [9.7, 20.6] | 64 | 7% |
+| TextRank (extractive) | 20 (0) | 25.5 [20.6, 30.6] | 5.8 [3.3, 8.7] | 20.4 [16.3, 24.7] | 2.2 [-6.9, 11.0] | 178 | 15% |
+| Cloud build: Gemini 3.5 Flash-Lite (abstractive) | 20 (0) | 33.5 [30.8, 36.4] | 10.4 [8.5, 12.6] | 28.8 [25.8, 32.1] | 20.3 [17.1, 23.4] | 150 | 16% |
+| In-browser build: Llama 3.2 1B (abstractive) | 20 (0) | 35.6 [32.2, 39.3] | 9.6 [7.0, 12.4] | 31.0 [28.0, 34.3] | 27.1 [23.9, 30.7] | 74 | 7% |

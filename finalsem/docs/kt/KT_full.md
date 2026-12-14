@@ -1230,13 +1230,21 @@ On CNN/DailyMail, Lead-3 has the highest ROUGE-1 (40.1), then the in-browser bui
 
 **Lead-3 scored higher than your model on news. Does that mean the project is worse?**
 
-On word overlap with news highlights, yes, and the report says so. News puts the key facts first, so copying the first sentences works well on it. The extension is meant for any web page, where the first sentences are often menus, introductions or advertising. The comparison also depends on length: the cloud build writes an overview with bullet points, which ROUGE penalizes against a short reference. A test on real web pages is the next step and is prepared.
+On word overlap with news highlights, yes, and the report says so. News puts the key facts first, so copying the first sentences works well on it. The extension is meant for any web page, where the first sentences are often menus, introductions or advertising. The comparison also depends on length: the cloud build writes an overview with bullet points, which ROUGE penalizes against a short reference. A test on 20 real web pages is also reported.
 
 **Can the model make up facts? What do you do about it?**
 
 Yes, abstractive models can state things that the text does not say (Maynez and others, 2020). The prompt tells the model to use only the page text, and the summaries were checked by reading a sample against their articles: seven were read, five were fully supported, one was vague and one slightly garbled a detail. That is too few to give a rate. ROUGE and BERTScore do not check facts, so a larger reading by people is listed as future work.
 
+**Did you test it on real web pages? Who wrote the reference summaries?**
+
+Yes, on 20 real pages. The references were prepared with a general-purpose AI language model, different from the models being tested, and saved before either build summarized the pages. No person wrote them by hand, and the report says so. The cloud build scores 33.5 on ROUGE-1 and 20.3 on BERTScore, the in-browser build 35.6 and 27.1, and Lead-3 31.8 and 15.4. In the reading, the cloud build was rated 4.8 out of 5 for faithfulness and the in-browser build 3.1.
+
+**The in-browser build scores higher. Is it the better one?**
+
+No. It made a serious error on 7 of 20 pages in the reading. Its short answers match a short reference well, but the scores do not check whether a statement is true. Its advantage is that the page text stays on the computer.
+
 **What are the limits of your evaluation?**
 
-The datasets are news and not web pages. Reference summaries are one person's version. Neither ROUGE nor BERTScore checks facts, and both are affected by summary length. The samples are small, so the confidence intervals are wide. The models are used as they are, so the scores cannot be compared with fine-tuned research systems. A set of real web pages with references written by the student is prepared but not filled in.
+The two large datasets are news. The web-page set has only 20 pages, and its references and ratings were prepared with an AI language model, not by people. Neither ROUGE nor BERTScore checks facts, and both are affected by summary length. The models are used as they are, so the scores cannot be compared with fine-tuned research systems.
 

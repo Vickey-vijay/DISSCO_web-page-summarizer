@@ -33,7 +33,7 @@ PLAN = {
     "kt": [
         "00_read_me_first.md", "01_how_it_works.md", "02_module_by_module.md",
         "03_how_to_run_and_demo.md", "04_decisions_in_your_words.md", "05_glossary.md",
-        "06_viva_questions.md",
+        "06_viva_questions.md", "07_evaluation_explained.md",
     ],
 }
 COMBINED = {"report": "MidSem_Report_full.md", "kt": "KT_full.md"}

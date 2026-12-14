@@ -15,7 +15,7 @@ The faculty asked for a way to measure summary quality with ROUGE and a meaning-
 
 Both are public research datasets, taken from Hugging Face (`abisee/cnn_dailymail` and `EdinburghNLP/xsum`). The sample is drawn with a fixed random seed (42), and the list of article ids is saved in `evaluation/sample_ids.json`, so anyone can draw the same 220 articles again. The article texts themselves are not stored in the repository. The 20 long articles exist so that the system has to cut the text into several parts and merge them, which short articles never need.
 
-These datasets were chosen because they come with summaries written by people, which web pages do not. They are news, not the web pages the extension is made for. That is the main limit of this evaluation and it is repeated at the end of the chapter.
+These datasets were chosen because they come with summaries written by people, which web pages do not. They are news, not the web pages the extension is made for. For that reason a set of real web pages was added; it is reported further down.
 
 ## What was compared
 
@@ -78,9 +78,38 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 - **Long articles.** For the 20 long articles all intervals overlap. Both builds cut these articles into parts (the cloud build 1 or 2, the in-browser build 2) and merged the summaries without failure.
 - **Facts.** Seven summaries were read against their articles: four from the in-browser build (two XSum, two CNN/DailyMail) and three from the cloud build. All three cloud summaries were supported by the article. Of the four in-browser summaries, two were correct, one was correct but vague (it called the person "the actress" without naming her and repeated itself), and one slightly garbled a detail (it said a husband's holiday was delayed, when the holiday was the couple's). This shows the risk that the study describes for abstractive summaries. It is too small a sample to give a rate.
 
+## Test on real web pages
+
+The datasets above are news. The extension is used on other pages, so 20 real pages were also tested: developer and product documentation, a book chapter, tutorials, encyclopedia and science articles, essays and blog posts, health and ocean fact sheets, and help and product pages. They run from about 1,500 to 28,000 characters, and more than half are longer than 6,000. Pages that showed a bot check or gave almost no text were left out. The text was read from each page with the extension's own page reader, and the addresses and date are listed in `evaluation/webpages/pages.csv`.
+
+**How the reference summaries were made.** No ready-made references exist for these pages. They were prepared with a general-purpose AI language model, different from the models being evaluated, from the full page text. Each is 2 to 4 sentences (56 words on average) and uses only what the page says. They were written and saved in the repository before either build summarized the pages. No person wrote them by hand, so they are weaker evidence than the publisher-written references of the two datasets, and they may favour summaries written in a similar style.
+
+**How coverage and faithfulness were rated.** The same AI model also read each model summary against its page and gave two marks from 1 to 5: coverage (are the main points there?) and faithfulness (does it say only what the page says?). The build names were hidden and the order shuffled, but the format often shows which build wrote a summary, so the rating was not fully blind. It is not a rating by independent people. A reason for every mark below 4 is in `pages.csv`.
+
+**Web pages, 20 pages** (reference summaries average 56 words)
+
+| System | ROUGE-1 | ROUGE-2 | ROUGE-Lsum | BERTScore | Words | Share of page |
+|---|---|---|---|---|---|---|
+| Lead-3 (extractive) | 31.8 [27.2, 36.3] | 8.3 [5.1, 11.7] | 27.0 [22.6, 31.5] | 15.4 [9.7, 20.6] | 64 | 7% |
+| TextRank (extractive) | 25.5 [20.6, 30.6] | 5.8 [3.3, 8.7] | 20.4 [16.3, 24.7] | 2.2 [-6.9, 11.0] | 178 | 15% |
+| Cloud build, Gemini 3.5 Flash-Lite (abstractive) | 33.5 [30.8, 36.4] | 10.4 [8.5, 12.6] | 28.8 [25.8, 32.1] | 20.3 [17.1, 23.4] | 150 | 16% |
+| In-browser build, Llama 3.2 1B (abstractive) | 35.6 [32.2, 39.3] | 9.6 [7.0, 12.4] | 31.0 [28.0, 34.3] | 27.1 [23.9, 30.7] | 74 | 7% |
+
+| Rating, mean of 20 pages (1 to 5) | Coverage | Faithfulness | Rated 4 or 5 for faithfulness | Rated 1 or 2 for faithfulness |
+|---|---|---|---|---|
+| Cloud build | 4.5 | 4.8 | 20 of 20 | 0 of 20 |
+| In-browser build | 2.7 | 3.1 | 8 of 20 | 7 of 20 |
+
+- On BERTScore the in-browser build is highest (27.1), above the cloud build (20.3) and Lead-3 (15.4). The gap to the cloud build is narrow. On ROUGE-1 its interval overlaps with the cloud build and Lead-3, so no clear difference.
+- The reading says the opposite of what the scores suggest. The cloud build was rated far higher for both coverage and faithfulness.
+- Seven in-browser summaries contained a serious error. For example, one said the page's point did not apply to programming languages, which the page argues it does; another said a refactoring had greatly improved the code, although the page concludes it was a mistake.
+- So a short summary can match a reference well in words and meaning and still state something false. The automatic scores must not be read as a measure of truth.
+- The in-browser build read each whole page here. On built-in graphics the shipped extension shortens very long pages, so its results on the longest pages could differ there.
+- TextRank does badly here. It picks long stretches of page text, such as code and lists, and averages 178 words.
+
 ## Limits of this evaluation
 
-- The articles are news. A web page of documentation, a blog post or a product page is different, and the scores may not carry over. A small set of real pages with references written by the student is prepared (`evaluation/webpages/`) but not yet filled in.
+- The two large sets are news. The web-page set is small (20 pages), and its references and ratings were prepared with an AI language model and not by independent people.
 - One reference summary is one person's version. A correct summary in other words scores low on ROUGE.
 - BERTScore compares meaning, but it does not check facts, and it is also affected by summary length.
 - 100 articles per set, 20 for the long articles, is a small sample. The intervals show how much the averages could move.
@@ -89,4 +118,4 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 
 ## What this means in plain words
 
-On news articles, the in-browser model's short summaries score about the same as "the first three sentences" on CNN/DailyMail and clearly higher on the one-sentence XSum references, on both ROUGE and BERTScore. The cloud model writes longer overviews that score lower because of their length. Neither build is shown to be the better model, because they write different lengths in different formats. A test on real web pages is still to be done.
+On news articles, the in-browser model's short summaries score about the same as "the first three sentences" on CNN/DailyMail and clearly higher on the one-sentence XSum references. On real web pages it also has the highest BERTScore, but reading the summaries shows it makes serious errors on about one page in three, while the cloud build did not. The cloud build is the more reliable of the two for content; the in-browser build's advantage is that the page text stays on the computer.

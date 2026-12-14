@@ -34,7 +34,7 @@ SYSTEMS = [
     ("local-llama", "In-browser build: Llama 3.2 1B (abstractive)"),
     ("local-smollm", "In-browser Fast option: SmolLM2 360M (abstractive)"),
 ]
-SETS = [("cnn_dm", "CNN/DailyMail, 100 articles"), ("cnn_dm_long", "CNN/DailyMail, 20 long articles (over 6,000 characters)"), ("xsum", "XSum, 100 articles")]
+SETS = [("cnn_dm", "CNN/DailyMail, 100 articles"), ("cnn_dm_long", "CNN/DailyMail, 20 long articles (over 6,000 characters)"), ("xsum", "XSum, 100 articles"), ("web", "Real web pages, 20 pages")]
 
 
 def split_sentences(text):
@@ -64,7 +64,11 @@ def boot_ci(values, n=2000, seed=7):
 def main():
     refs = {}
     art_words = {}
-    for line in (HERE / "data" / "samples.jsonl").read_text(encoding="utf-8").splitlines():
+    lines = []
+    for name in ("samples.jsonl", "web_pages.jsonl"):
+        if (HERE / "data" / name).exists():
+            lines += [l for l in (HERE / "data" / name).read_text(encoding="utf-8").split("\n") if l.strip()]
+    for line in lines:
         r = json.loads(line)
         refs[(r["set"], r["id"])] = r["reference"]
         art_words[(r["set"], r["id"])] = len(r["article"].split())

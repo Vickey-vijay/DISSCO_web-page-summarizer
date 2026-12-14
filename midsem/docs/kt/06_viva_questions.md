@@ -176,12 +176,16 @@ On CNN/DailyMail, Lead-3 has the highest ROUGE-1 (40.1), then TextRank (33.1) an
 
 **Lead-3 scored higher than your model on news. Does that mean the project is worse?**
 
-On word overlap with news highlights, yes, and the report says so. News puts the key facts first, so copying the first sentences works well on it. The extension is meant for any web page, where the first sentences are often menus, introductions or advertising. The comparison also depends on length: the cloud build writes an overview with bullet points, which ROUGE penalizes against a short reference. A test on real web pages is the next step and is prepared.
+On word overlap with news highlights, yes, and the report says so. News puts the key facts first, so copying the first sentences works well on it. The extension is meant for any web page, where the first sentences are often menus, introductions or advertising. The comparison also depends on length: the cloud build writes an overview with bullet points, which ROUGE penalizes against a short reference. A test on 20 real web pages is also reported.
 
 **Can the model make up facts? What do you do about it?**
 
 Yes, abstractive models can state things that the text does not say (Maynez and others, 2020). The prompt tells the model to use only the page text, and the summaries were checked by reading a sample against their articles: three were read and all were supported. That is too few to give a rate. ROUGE and BERTScore do not check facts, so a larger reading by people is listed as future work.
 
+**Did you test it on real web pages? Who wrote the reference summaries?**
+
+Yes, on 20 real pages. The references were prepared with a general-purpose AI language model, different from the models being tested, and saved before either build summarized the pages. No person wrote them by hand, and the report says so. The cloud build scores 33.5 on ROUGE-1 and 20.3 on BERTScore, against 31.8 and 15.4 for Lead-3; the intervals overlap. In the reading it was rated 4.5 out of 5 for coverage and 4.8 for faithfulness, and those ratings also came from the AI model.
+
 **What are the limits of your evaluation?**
 
-The datasets are news and not web pages. Reference summaries are one person's version. Neither ROUGE nor BERTScore checks facts, and both are affected by summary length. The samples are small, so the confidence intervals are wide. The models are used as they are, so the scores cannot be compared with fine-tuned research systems. A set of real web pages with references written by the student is prepared but not filled in.
+The two large datasets are news. The web-page set has only 20 pages, and its references and ratings were prepared with an AI language model, not by people. Neither ROUGE nor BERTScore checks facts, and both are affected by summary length. The models are used as they are, so the scores cannot be compared with fine-tuned research systems.

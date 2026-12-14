@@ -1,19 +1,19 @@
-# Own test set of web pages (planned, not yet filled)
+# Own test set of web pages
 
-News datasets are not web pages, so the evaluation also needs a small set of the pages this extension is really used on: documentation, articles, blog posts, product and help pages.
+News datasets are not web pages, so the evaluation also has a small set of pages of the kind the extension is used on: documentation, articles, blog posts, fact sheets, help and product pages.
 
-## Protocol
+## How it was built
 
-1. Choose 20 pages of different kinds and lengths (at least 5 longer than 6,000 characters). Save the URL, the date, and the page text the extension reads (`node finalsem/project/scripts/dump-page-text.mjs <url>`).
-2. The student writes a reference summary of each page, in 2 to 4 sentences, **before** any model summary is generated or read. Use only what the page says. Note the date written in `pages.csv`.
-3. Run both builds on the saved page text, then score with `evaluation/score.py` exactly as for the datasets.
-4. Rate each model summary by hand from 1 to 5 for **coverage** (are the main points there?) and **faithfulness** (does it say anything the page does not say?). Write a one-line reason for every rating below 4.
+1. 20 pages of different kinds and lengths (more than half longer than 6,000 characters). Pages that showed a bot check or gave almost no text were left out.
+2. `node evaluation/make_web_samples.mjs` reads each page with the extension's own page reader into `evaluation/data/` (not stored in git).
+3. A reference summary of each page, 2 to 4 sentences, was prepared with a general-purpose AI language model, different from the evaluated models, and saved **before** any evaluated model summarized the pages. No person wrote them by hand.
+4. Both builds ran on the page text, then `evaluation/score.py` scored them like the datasets.
+5. The same AI model rated each summary from 1 to 5 for **coverage** and **faithfulness**, with build names hidden and order shuffled. The formats differ, so this was not fully blind.
 
 ## Files
 
-- `pages.csv` is the template: one row per page, with empty columns for the reference summary and the two ratings.
-- The reference summaries and ratings are written by the student. They are not generated.
+- `pages.csv`: one row per page with the address, date, reference summary, the ratings and a reason for every rating below 4.
 
-## Status
+## Limits
 
-Not started. Until it is, the report states that the quality numbers come from news datasets only.
+Small set; references and ratings are not from independent people.

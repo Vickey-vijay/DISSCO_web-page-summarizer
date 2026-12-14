@@ -50,7 +50,8 @@ def textrank(sents, k=3, d=0.85, iters=50):
 
 
 def main():
-    rows = [json.loads(l) for l in (HERE / "data" / "samples.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    files = [HERE / "data" / name for name in ("samples.jsonl", "web_pages.jsonl")]
+    rows = [json.loads(l) for f in files if f.exists() for l in f.read_text(encoding="utf-8").split("\n") if l.strip()]
     (HERE / "outputs").mkdir(exist_ok=True)
     with open(HERE / "outputs" / "lead3.jsonl", "w", encoding="utf-8") as f3, open(HERE / "outputs" / "textrank.jsonl", "w", encoding="utf-8") as ft:
         for r in rows:
