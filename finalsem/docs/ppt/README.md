@@ -6,11 +6,11 @@ The slides for the Version 2 presentation, built from a JSON spec with the share
 
 | File | What it is |
 |---|---|
-| `final_deck.json` | The spec: 24 slides, layouts, text and speaker notes. Edit this to change the deck. |
+| `final_deck.json` | The spec: 26 slides, layouts, text and speaker notes. Edit this to change the deck. |
 | `build_final_deck.py` | Builds the `.pptx`. Imports `finalsem/docs/build/build_deck.py` (not copied, not edited) and adds one layout, `pair`, for two pictures side by side. |
 | `FinalSem_Deck.pptx` | The deck, built from `final_deck.json`. |
 | `export_previews.py` | Renders every slide to `preview/slide_NN.png` with PowerPoint, hidden (`WithWindow=False`). Uses `export_slides_png` from `midsem/docs/build/word_tools.py`, imported and not edited. |
-| `preview/slide_01.png` to `slide_24.png` | One picture per slide, 1600 x 900 px, from the current `.pptx`. |
+| `preview/slide_01.png` to `slide_26.png` | One picture per slide, 1600 x 900 px, from the current `.pptx`. |
 
 ## Rebuild (Windows PowerShell)
 
@@ -22,7 +22,7 @@ python build_final_deck.py final_deck.json FinalSem_Deck.pptx
 python export_previews.py "C:\Users\Vicke\OneDrive\Desktop\Python\COH_11\Jeffy\finalsem\docs\ppt\FinalSem_Deck.pptx" "C:\Users\Vicke\OneDrive\Desktop\Python\COH_11\Jeffy\finalsem\docs\ppt\preview"
 ```
 
-The export step deletes the old `preview` folder and writes 24 new PNGs. It quits PowerPoint in a `finally` block. Check that no `POWERPNT` process is left running afterwards.
+The export step deletes the old `preview` folder and writes 26 new PNGs. It quits PowerPoint in a `finally` block. Check that no `POWERPNT` process is left running afterwards.
 
 ## Pictures
 

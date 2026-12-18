@@ -640,6 +640,113 @@
     },
     {
       "layout": "table",
+      "title": "Summary quality: ROUGE and BERTScore on 220 news articles",
+      "header": [
+        "System (CNN/DailyMail, 100 articles)",
+        "ROUGE-1",
+        "ROUGE-2",
+        "BERTScore",
+        "Words"
+      ],
+      "rows": [
+        [
+          "Lead-3 (first three sentences)",
+          "40.1",
+          "17.5",
+          "24.9",
+          "75"
+        ],
+        [
+          "TextRank (extractive)",
+          "33.1",
+          "12.6",
+          "18.8",
+          "99"
+        ],
+        [
+          "Cloud build (Gemini)",
+          "32.4",
+          "13.5",
+          "20.9",
+          "151"
+        ],
+        [
+          "In-browser build (Llama 3.2 1B)",
+          "36.0",
+          "12.7",
+          "26.2",
+          "46"
+        ],
+        [
+          "XSum, 100 articles: in-browser build",
+          "21.0",
+          "4.0",
+          "22.6",
+          "43"
+        ],
+        [
+          "XSum: cloud build",
+          "15.7",
+          "4.5",
+          "14.5",
+          "137"
+        ]
+      ],
+      "col_widths": [
+        5.2,
+        1.6,
+        1.6,
+        1.8,
+        1.4
+      ],
+      "caption": "Scores 0 to 100, 220 articles from two public datasets, fixed seed. Length moves ROUGE: the in-browser build writes short answers close to the reference length.",
+      "notes": "The faculty asked how summary quality is measured. I used two public datasets, CNN/DailyMail and XSum, 220 articles with a fixed random seed, and scored ROUGE and BERTScore with 95 percent intervals. On CNN/DailyMail the first three sentences are hard to beat. The in-browser build is clearly above the cloud build on ROUGE-1 and BERTScore there, and highest on XSum. Much of that gap is length: the in-browser build writes 43 to 83 words, the cloud build 137 to 156. Neither score checks whether a statement is true."
+    },
+    {
+      "layout": "table",
+      "title": "Real web pages: scores say one thing, reading says another",
+      "header": [
+        "Measure (20 real pages)",
+        "Cloud build",
+        "In-browser build"
+      ],
+      "rows": [
+        [
+          "ROUGE-1",
+          "33.5",
+          "35.6"
+        ],
+        [
+          "BERTScore",
+          "20.3",
+          "27.1"
+        ],
+        [
+          "Coverage, rated 1 to 5",
+          "4.5",
+          "2.7"
+        ],
+        [
+          "Faithfulness, rated 1 to 5",
+          "4.8",
+          "3.1"
+        ],
+        [
+          "Faithfulness rated 1 or 2",
+          "0 of 20",
+          "7 of 20"
+        ]
+      ],
+      "col_widths": [
+        5.4,
+        3.0,
+        3.4
+      ],
+      "caption": "The reference summaries and the ratings were prepared with a general-purpose language model, not by people or by the client. Weaker evidence than the dataset references.",
+      "notes": "This is the test on 20 real pages, the kind the extension is used on. The in-browser build has the better word and meaning scores, but when the summaries are read against the pages, seven of the in-browser summaries contain a serious error and none of the cloud ones do. So the automatic scores must not be read as a measure of truth. The references and ratings were not written by people; the report says so."
+    },
+    {
+      "layout": "table",
       "title": "Problems met and how they were fixed",
       "header": [
         "Problem",
@@ -682,12 +789,12 @@
       "layout": "bullets",
       "title": "What is not done or not verified",
       "bullets": [
-        "Client's laptop: details known (Iris Xe, 16 GB, Chrome 156), but never run there.",
-        "Visible window checked on the developer laptop (118.7, 101.7, 116.7 s); not on the client's.",
+        "Client's laptop (Iris Xe, 16 GB, Chrome 156): details known, never run there; speeds are from the developer laptop.",
         "setup.bat --gpu: tested only on a test registry key; not needed on the client's laptop.",
         "A shortened summary covers about a fifth of a long page; the whole page takes 5 to 12 minutes.",
         "English only. Small-model slips. Another engine (Transformers.js) was not tried.",
-        "Cutting a long part in half is tested with the pretend model only."
+        "Cutting a long part in half is tested with the pretend model only.",
+        "Web-page references and ratings were made with a language model, not by people; no human rating of summaries yet."
       ],
       "notes": "Some things are not finished, and I want to be exact about them. The client's laptop details are known, but I have not run the extension on it, so its real speed is not measured. Most of my speed numbers come from a hidden test browser on the developer laptop. I also timed a visible window, three runs in a row, and it was about ten percent quicker, but nothing was timed on the client's laptop. A shortened summary rests on about a fifth of a long page, and reading the whole page takes five to twelve minutes on this kind of chip. The model is small and made for English. I did not try a different engine, because a stronger model advised me to measure in a visible window first. Cutting a too-long part in half is covered by unit tests and the pretend model, because no real part overflowed the window."
     },
