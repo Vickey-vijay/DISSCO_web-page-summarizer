@@ -2,7 +2,7 @@
 
 export const DEFAULTS = Object.freeze({
   // Cloud model id, chosen by measurement in M4 (docs/test-runs/model-bench.json,
-  // quota-probe.json, DEVLOG.md). The bigger gemini-3.8-flash allows only 20 free requests a day
+  // quota-probe.json). The bigger gemini-3.8-flash allows only 20 free requests a day
   // and took about 12 s per request; this one answers in about 1 to 2 s and allows 15 per minute.
   model: 'gemini-3.5-flash-lite',
   thinkingLevel: 'low',

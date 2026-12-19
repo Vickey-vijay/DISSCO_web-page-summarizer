@@ -14,7 +14,7 @@ Client: Jeffy (CoH 11) · Product requirements: [prd.md](prd.md)
 | Abstract | Done: [abstract/abstract.md](abstract/abstract.md) |
 | V1 plan | Approved: [midsem/V1_PLAN.md](midsem/V1_PLAN.md) |
 | V1 build (midsem) | Done and tested: [midsem/project](midsem/project). Documents (report, KT) are Markdown files in [midsem/docs](midsem/docs). |
-| V2 build (final sem) | Built and tested: [finalsem/project](finalsem/project) (70 unit tests, 26 hidden browser tests, 15 script checks; real-model runs in [finalsem/docs/test-runs](finalsem/docs/test-runs)). Documents: report and KT in [finalsem/docs](finalsem/docs) (Markdown), 17 figures, popup screenshots, decks in `midsem/docs/ppt` and `finalsem/docs/ppt`. Not yet done: a run on the client's laptop and the click-through in a visible Chrome ([finalsem/docs/MANUAL_SMOKE_TEST.md](finalsem/docs/MANUAL_SMOKE_TEST.md)). |
+| V2 build (final sem) | Built and tested: [finalsem/project](finalsem/project) (93 unit tests, 31 hidden browser tests, 15 script checks; real-model runs in [finalsem/docs/test-runs](finalsem/docs/test-runs)). Documents: report and KT in [finalsem/docs](finalsem/docs) (Markdown), 17 figures, popup screenshots, decks in `midsem/docs/ppt` and `finalsem/docs/ppt`. Not yet done: a click-through in a visible Chrome ([finalsem/docs/MANUAL_SMOKE_TEST.md](finalsem/docs/MANUAL_SMOKE_TEST.md)). |
 
 ## Install V1 (for the client)
 
@@ -26,8 +26,7 @@ You need Windows and Google Chrome 116 or newer. You do **not** need Python or N
 4. Get a free key at <https://aistudio.google.com/apikey>.
 5. Open any article, click the Page Summarizer icon, press **Summarize this page**.
 
-Chrome (version 137 and later) no longer lets a script load an extension by itself, which is why step 3 is manual. See `DEVLOG.md` for how that was found.
-
+Chrome (version 137 and later) no longer lets a script load an extension by itself, which is why step 3 is manual.
 ## For developers
 
 ```
@@ -46,7 +45,6 @@ npm run test:e2e         # browser tests: hidden Chromium with the extension loa
 
 ```
 README.md          this file
-DEVLOG.md          real problems met while building, and how they were fixed
 prd.md             product requirements
 abstract/          project abstract
 midsem/

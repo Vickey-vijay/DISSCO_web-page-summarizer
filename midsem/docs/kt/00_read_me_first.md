@@ -6,7 +6,7 @@ This is the knowledge transfer (KT) guide for Page Summarizer, Version 1. Its pu
 
 Version 1 is the version that is built now. It is a Chrome extension that sends the text of the page you are reading to Google's Gemini service, using your own free key, and shows a summary in a popup. Version 2, which would run a model in the browser, is planned and is not covered here.
 
-Every statement in this guide comes from the files in the project, the planning documents, the test reports and the live measurements. Where a number is not in the repository, the guide says `[to be measured]`. It does not guess.
+Every statement in this guide comes from the files in the project, the planning documents, the test reports and the live measurements. Where a number is not in the repository, the guide says so. It does not guess.
 
 ## Who it is for
 
@@ -42,5 +42,5 @@ Page Summarizer is a Chrome extension that copies the main text of the page you 
 ## Three things to check before the viva
 
 1. **The real-Chrome install check has no results yet.** `docs/MANUAL_SMOKE_TEST.md` describes the steps, but its results column is empty. Run the steps yourself and record what you see.
-2. **The newest test report is older than the test files.** Run `npm test` and `npm run test:e2e` in `midsem/project`, then write down the results. Chapter 06 explains why.
+2. **Repeat the test run before the viva.** Run `npm test` and `npm run test:e2e` in `midsem/project`, then write down the results.
 3. **Two messages in the manual test document are out of date.** The popup now says "Paste your Gemini key in the Key box", not "Add your key in Options first". Use the wording the popup shows.

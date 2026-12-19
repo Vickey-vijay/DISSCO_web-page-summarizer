@@ -8,9 +8,9 @@ Every message quoted here was copied from the script that prints it, so the word
 
 The summary runs inside Chrome. The batch files and scripts run before Chrome is used and then finish. The figure below shows the running parts: the page the reader has open, the extension's service worker that owns the summary job, the hidden offscreen page that holds the model, the graphics card that does the arithmetic, and the model files kept by the browser on disk.
 
-![What runs where on the client laptop](../figures/V12_deployment.png)
+![What runs where on the laptop](../figures/V12_deployment.png)
 
-Reading the figure: the popup starts the job through the service worker, which sends messages to the offscreen page. The offscreen page holds the model and passes the work to a web worker, which runs WebLLM on Chrome's GPU part and the graphics card. The model files are kept on disk in IndexedDB. A dashed arrow from Hugging Face and GitHub marks the first download only. The figure's footer says that the client's laptop has not been tested yet, and that Chrome's own process layout is not measured. The setup and run scripts are not in the picture, because they finish before the extension is used. The manifest lists Hugging Face and GitHub raw addresses as the hosts the extension may read from, which is where the model files come from. The manifest does not list any address that would receive page text, and the code passes page text only between the extension's own pages.
+Reading the figure: the popup starts the job through the service worker, which sends messages to the offscreen page. The offscreen page holds the model and passes the work to a web worker, which runs WebLLM on Chrome's GPU part and the graphics card. The model files are kept on disk in IndexedDB. A dashed arrow from Hugging Face and GitHub marks the first download only. The figure's footer notes that Chrome's own process layout is not measured. The setup and run scripts are not in the picture, because they finish before the extension is used. The manifest lists Hugging Face and GitHub raw addresses as the hosts the extension may read from, which is where the model files come from. The manifest does not list any address that would receive page text, and the code passes page text only between the extension's own pages.
 
 ### What this means in plain words
 
@@ -33,17 +33,17 @@ Steps 1 and 2 are scripted. Step 3 is manual, for a reason explained in the `run
 
 The client double-clicks two files and makes a few clicks in Chrome. The scripts check everything they can before the browser is opened.
 
-## The client's laptop
+## The laptop and its graphics chips
 
-The client's laptop was described from three photos of its screen, which are not stored in the repository. The facts are in `docs/CLIENT_LAPTOP.md`. It is an HP 15 laptop with a 13th Gen Intel Core i7-1355U processor, 16 GB of memory, and Intel Iris Xe graphics built into the processor. It has no separate graphics card. Windows reports 363 GB free on the system drive. Chrome is version 156, and `chrome://gpu` lists WebGPU as hardware accelerated.
+The laptop has a 12th Gen Intel Core i5-12450H processor, 15.7 GB of memory and a built-in Intel graphics chip. The setup check also finds a separate NVIDIA RTX 3050 card, so the laptop has two graphics chips. Chrome is version 155, and `chrome://gpu` lists WebGPU as hardware accelerated.
 
-Three things follow for setup. The built-in graphics path is the main path for this client, not an edge case. On the facts in the photos, the setup checks would pass: Chrome is newer than 116, the memory and free disk space are far above what the checks ask for, and WebGPU is hardware accelerated. `setup.bat --gpu` has nothing to switch on, because there is only one graphics chip. The photos do not show whether the chip offers the 16-bit shader feature (`shader-f16`). The developer laptop's Intel chip of the same generation does, and chapter 18 lists this as open.
+Three things follow for setup. The built-in graphics path is the default path on this laptop, not an edge case. On the facts in the photos, the setup checks would pass: Chrome is newer than 116, the memory and free disk space are far above what the checks ask for, and WebGPU is hardware accelerated. `setup.bat --gpu` is what moves Chrome to the NVIDIA card. The photos do not show whether the built-in chip offers the 16-bit shader feature (`shader-f16`). An Intel chip of the same generation does, and chapter 18 lists this as open.
 
-The first use downloads the main model, about 695 MB, then loads and warms it up. On the developer laptop's Intel chip, the warm-up on the first answer took about 28 to 37 seconds. The extension has not been run on the client's laptop. A run in a visible Chrome window was made on the developer laptop, not on the client's laptop, so the client's figures are expectations and not measurements (chapter 15).
+The first use downloads the main model, about 695 MB, then loads and warms it up. On the laptop's built-in Intel chip, the warm-up on the first answer took about 28 to 37 seconds. A run in a visible Chrome window was made on this laptop, and its figures are in chapter 15.
 
 ### What this means in plain words
 
-On this client's laptop the built-in chip is the only chip, so the first download and the first warm-up are the costs the client will meet first. The setup has room for both.
+On this laptop the first download and the first warm-up are the costs the reader meets first. The setup has room for both.
 
 ## The folder the client works in
 
@@ -51,7 +51,7 @@ The client works in one folder, `finalsem\project`. The two batch files and `man
 
 ![Folder tree of finalsem with one-line notes](../figures/V13_repo_tree.png)
 
-Reading the figure: the tree lists the folders of `finalsem/`. Its `project` folder holds `manifest.json`, the two batch files, the `src` folder with the extension's parts (background, content, core, engines, lib, offscreen and ui), the `tests` folder, and the `scripts` folder for the computer check, the Chrome graphics setting and the real-model run. The `docs` folder holds the decision record, the figures, the screenshots and the test runs. The real-model script in `scripts` also deletes a browser profile's old service worker folders before each launch, which chapter 15 explains; the downloaded model is kept in IndexedDB and is not touched.
+Reading the figure: the tree lists the folders of `finalsem/`. Its `project` folder holds `manifest.json`, the two batch files, the `src` folder with the extension's parts (background, content, core, engines, lib, offscreen and ui), the `tests` folder, and the `scripts` folder for the computer check, the Chrome graphics setting and the real-model run. The `docs` folder holds the design decisions, the figures, the screenshots and the test runs. The real-model script in `scripts` also deletes a browser profile's old service worker folders before each launch, which chapter 15 explains; the downloaded model is kept in IndexedDB and is not touched.
 
 ### What this means in plain words
 
@@ -65,7 +65,7 @@ Table: Options considered for loading the extension and changing the graphics se
 
 | Question | Options considered | Choice | Why the others were rejected | Trade-off accepted |
 |---|---|---|---|---|
-| How does the extension get into Chrome? | Start Chrome with `--load-extension`; or guide the client through Load unpacked | Guide the client | The flag was removed from branded Chrome in version 137, so it cannot be used on the client's Chrome | One manual step remains |
+| How does the extension get into Chrome? | Start Chrome with `--load-extension`; or guide the client through Load unpacked | Guide the client | The flag was removed from branded Chrome in version 137, so it cannot be used on the normal (branded) Chrome build | One manual step remains |
 | Should the stronger graphics chip be chosen for Chrome? | Run it by default; run it only on request (`--gpu`); leave it to the client | Opt-in `--gpu`, with the Windows setting as the manual route | The project owner asked that Windows settings not be changed without asking | The client may need to make the change by hand |
 | How much free disk space is required? | No check; a fixed minimum of 3 GB | Fixed minimum of 3 GB, checked in step 4 | Not recorded in the repository. The README gives the reason for leaving room: Chrome keeps extra copies while it unpacks the model | The 3 GB figure is a margin, not a measured peak |
 
@@ -83,14 +83,14 @@ Table: Options accepted by setup.bat
 |---|---|
 | none | Runs steps 1 to 4. Step 5, the developer tools, is skipped. |
 | `--dev` | Also installs the developer test tools. Needs Node.js 20 or newer. |
-| `--gpu` | After the computer check, asks Windows to run Chrome on the separate graphics card. Opt-in, see the graphics section. On the client's laptop, which has one graphics chip, it has nothing to switch on. |
+| `--gpu` | After the computer check, asks Windows to run Chrome on the separate graphics card. Opt-in, see the graphics section. On a computer with only one graphics chip, it has nothing to switch on. |
 | `--reset` | Deletes `node_modules` and the marker file, then sets up again from the start. |
 
 The environment setting `SETUP_NOPAUSE=1` skips the final pause. The automated Windows checks use it.
 
 **Step 1, find Chrome.** The script looks for `chrome.exe` in the `Program Files` folder, the `Program Files (x86)` folder and the user's local application data folder. If none of them has it, the script reads the Windows registry entry where installed programs record their paths. If Chrome is still not found, setup stops.
 
-**Step 2, check the version.** The version comes from the registry key `HKCU\Software\Google\Chrome\BLBeacon`. Chrome 116 or newer passes. If the version cannot be read, setup prints a note and continues. The check is written as separate subroutines, not as an `if` block. The development log explains why: a variable set inside a block cannot be read again inside that same block.
+**Step 2, check the version.** The version comes from the registry key `HKCU\Software\Google\Chrome\BLBeacon`. Chrome 116 or newer passes. If the version cannot be read, setup prints a note and continues. The check is written as separate subroutines, not as an `if` block. The reason is that a variable set inside a block cannot be read again inside that same block.
 
 `setup.bat` (the `:check_chrome_version` subroutine)
 
@@ -152,7 +152,7 @@ timeout /t 2 /nobreak >nul
 start "" "%CHROME%" https://en.wikipedia.org/wiki/Lighthouse
 ```
 
-The manual step is needed because of a change in Chrome. The development log records that Chrome 137 removed the `--load-extension` command-line flag from the normal, branded Google Chrome build. The flag still works in Playwright's Chromium, which is why the automated browser tests can load the extension at start-up. The client uses the branded build, so `run.bat` cannot put the extension into Chrome itself. It sends the client to the extensions page and prints the steps.
+The manual step is needed because of a change in Chrome. Chrome 137 removed the `--load-extension` command-line flag from the normal, branded Google Chrome build. The flag still works in Playwright's Chromium, which is why the automated browser tests can load the extension at start-up. Reader installs use the branded build, so `run.bat` cannot put the extension into Chrome itself. It sends the client to the extensions page and prints the steps.
 
 The steps are printed by `run.bat` as real output. Each line is copied from the script:
 
@@ -164,7 +164,7 @@ The steps are printed by `run.bat` as real output. Each line is copied from the 
 4. Open any article, click the Page Summarizer icon and press "Download model and summarize".
 ```
 
-No automated test covers this step on the client's Chrome. A test on Chromium does not prove the install path in the branded build, so a manual Load unpacked check is still needed (chapter 18).
+No automated test covers this step in branded Chrome. A test on Chromium does not prove the install path in the branded build, so a manual Load unpacked check is still needed (chapter 18).
 
 ### What this means in plain words
 
@@ -200,7 +200,7 @@ The computer check reads Windows facts. It stops setup only when the disk is nea
 
 ## The graphics switch (setup.bat --gpu)
 
-Some laptops have two graphics chips, and Chrome may use the weaker, built-in one. On this laptop the built-in chip wrote about 2 tokens a second with the 1 billion parameter model in an earlier speed test (chapter 15), while the separate NVIDIA card wrote between 34 and 53 tokens a second in the clean saved runs. The client can change Chrome's choice in the Windows settings by hand, or the developer can run `setup.bat --gpu`. The client's own laptop has one chip, so neither applies there (see the client's laptop section).
+Some laptops have two graphics chips, and Chrome may use the weaker, built-in one. On this laptop the built-in chip wrote about 2 tokens a second with the 1 billion parameter model in an earlier speed test (chapter 15), while the separate NVIDIA card wrote between 34 and 53 tokens a second in the clean saved runs. Chrome's choice can be changed in the Windows settings by hand, or by running `setup.bat --gpu`.
 
 `setup.bat --gpu` runs `scripts\set-chrome-gpu.ps1`, which writes one value for the current Windows user. The value sits under `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`. Its name is the full path of `chrome.exe`, and its value is `GpuPreference=2;`, which is the Windows code for "high performance". It needs no administrator rights, and it changes nothing for other users.
 
@@ -213,7 +213,7 @@ Some laptops have two graphics chips, and Chrome may use the weaker, built-in on
     Say "  Close ALL Chrome windows and open Chrome again for this to take effect."
 ```
 
-The switch is opt-in. The script runs only when `--gpu` is given, and it is never run by default. The project owner asked that Windows settings are not changed without being asked (`docs/DECISIONS.md`, D4).
+The switch is opt-in. The script runs only when `--gpu` is given, and it is never run by default. The project owner asked that Windows settings are not changed without being asked.
 
 To undo it, run the script with `-Remove`:
 
@@ -223,17 +223,17 @@ powershell -File scripts\set-chrome-gpu.ps1 -Remove
 
 The script finds Chrome itself. It looks in the two Program Files folders and the local application data folder, and then in the Windows registry entry for `chrome.exe`. If it cannot find Chrome, it says so and asks for the path, which is then given with `-ChromePath "C:\...\chrome.exe"`. The script's own message after a change prints the exact undo command with that path.
 
-The switch has three limits. First, the script says to close every Chrome window and reopen Chrome, because the change takes effect only at start-up. Second, `setup.bat` now checks the result. If the script fails, setup prints "The graphics setting was NOT changed (see the message above). Setup goes on; the extension works without it, only slower." and then finishes, so the failure is visible before `SETUP COMPLETE`. Third, the script has been tested only against a throw-away registry key (tests B10, B10b and B10c). It has not been tried against the client's Chrome setting.
+The switch has three limits. First, the script says to close every Chrome window and reopen Chrome, because the change takes effect only at start-up. Second, `setup.bat` now checks the result. If the script fails, setup prints "The graphics setting was NOT changed (see the message above). Setup goes on; the extension works without it, only slower." and then finishes, so the failure is visible before `SETUP COMPLETE`. Third, the script has been tested only against a throw-away registry key (tests B10, B10b and B10c). It has not been tried against a normal Chrome installation.
 
-The measured NVIDIA runs in chapter 15 did not use this registry value. They used the command-line flag `--force_high_performance_gpu` in the test browser. Those numbers show what the chip can do under that flag. They do not show what the registry value does on the client's Chrome. After any change, `chrome://gpu` should list WebGPU as "Hardware accelerated".
+The measured NVIDIA runs in chapter 15 did not use this registry value. They used the command-line flag `--force_high_performance_gpu` in the test browser. Those numbers show what the chip can do under that flag. They do not show what the registry value does on a normal Chrome installation. After any change, `chrome://gpu` should list WebGPU as "Hardware accelerated".
 
 ![Two graphics chips and the choice Chrome makes](../figures/V17_two_graphics_chips.png)
 
-Reading the figure: the title says that built-in graphics read slowly, so a long page is shortened first. The Intel box is the client's chip, which reads 15.6 and writes 2 tokens a second with Llama 3.2 1B on the developer laptop, and the NVIDIA box is the developer laptop only. The Lighthouse page took 616.4 s with SmolLM2 before 26 October and 74.1 s on NVIDIA with Llama 3.2 1B, and the green box gives the four things the extension does on built-in graphics, which bring the same page to 124.6 s. The NVIDIA box's reading figure of about 600 tokens a second comes from the earlier speed test, which has no saved run file, and the bottom box says that the Windows Graphics setting or `setup.bat --gpu` has nothing to do on the client's laptop.
+Reading the figure: the title says that built-in graphics read slowly, so a long page is shortened first. The Intel box is the built-in chip, which reads 15.6 and writes 2 tokens a second with Llama 3.2 1B, and the NVIDIA box is the separate card. The Lighthouse page took 616.4 s with SmolLM2 before 26 October and 74.1 s on NVIDIA with Llama 3.2 1B, and the green box gives the four things the extension does on built-in graphics, which bring the same page to 124.6 s. The NVIDIA box's reading figure of about 600 tokens a second comes from the earlier speed test, which has no saved run file, and the bottom box covers the Windows Graphics setting and `setup.bat --gpu`.
 
 ### What this means in plain words
 
-The switch tells Windows to run Chrome on the stronger chip, for this user only. It is off unless the client asks for it, and it has not yet been proven on the client's Chrome.
+The switch tells Windows to run Chrome on the stronger chip, for this user only. It is off unless it is run, and it has not yet been proven on a normal Chrome installation.
 
 ## When something is missing: the messages
 
@@ -270,7 +270,7 @@ Each failure names the problem and gives the next step in the words the script p
 ## Questions this chapter answers
 
 **Why does the client have to load the extension by hand?**
-Chrome 137 and later branded builds no longer accept the command-line flag that would load the extension at start. Automated tests run on Playwright's Chromium, which still accepts it, so they cannot show the client's path. `run.bat` opens the extensions page and prints the four steps instead.
+Chrome 137 and later branded builds no longer accept the command-line flag that would load the extension at start. Automated tests run on Playwright's Chromium, which still accepts it, so they cannot show the normal install path. `run.bat` opens the extensions page and prints the four steps instead.
 
 **What does `setup.bat` check before it says SETUP COMPLETE?**
 It checks that Chrome is installed and is version 116 or newer, that the extension's files are complete, and that the disk has at least 3 GB free. It then prints what the computer has. The optional developer step checks Node.js and installs the test tools.

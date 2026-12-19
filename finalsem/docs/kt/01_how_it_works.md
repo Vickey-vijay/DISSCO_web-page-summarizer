@@ -11,7 +11,7 @@ This chapter names the file that does each step, so you can find the code when a
 - **The offscreen page** is a hidden page that Chrome lets an extension open for a heavy task. It holds the loaded model and has no window.
 - **The web worker** is a second background thread, started by the offscreen page. The model's heavy work runs there.
 - **WebLLM** is the open-source library, copied into the project as one file (`src/lib/web-llm.js`), that loads the model and runs it.
-- **The graphics card** does the arithmetic, reached through WebGPU. On the developer's laptop and on the client's, the card is built into the processor.
+- **The graphics card** does the arithmetic, reached through WebGPU. On built-in graphics, the card is part of the processor.
 - **Storage** holds three kinds of data: the job record (session storage, cleared when the browser closes), the settings and the Quality choice (local storage), and the model files (IndexedDB, which stays).
 
 ![Layers of Version 2: the popup and service worker at the top, the offscreen page and its web worker holding WebLLM, WebGPU on the graphics card at the bottom, and the three stores beside them](../figures/V02_layers.png)
@@ -43,7 +43,7 @@ The clean first-use run on the NVIDIA card (`v2-local-nvidia-cold-first-attempt.
 
 Reading the figure: the long box is the download, from 0.5 s to 158.8 s, and it is most of the wait. The load, the warm-up and the summary follow in order. The footnote says that a "Loading 0%" line at 5.1 s, during the download, is not drawn, because the repository does not explain it.
 
-On built-in graphics the first use is longer. The saved run on the developer's Intel chip (`v2-local-intel-better.md`, made on 26 October) took 200.6 s for the short fixture, including the 695 MB download (118 s), the load into the card (121.4 s) and a warm-up of about 28 s. The writing speed was 2 tokens a second.
+On built-in graphics the first use is longer. The saved run on the laptop's built-in Intel chip (`v2-local-intel-better.md`, made on 26 October) took 200.6 s for the short fixture, including the 695 MB download (118 s), the load into the card (121.4 s) and a warm-up of about 28 s. The writing speed was 2 tokens a second.
 
 ## Later use: the model is already stored
 
@@ -103,14 +103,14 @@ Caption: pretend model, not the real one. The popup shows a summary with three n
 
 A language model is a large set of numbers, called weights. Llama 3.2 1B stores about one billion of them, in 4-bit form, in files of about 695 MB. An answer is made one token at a time. Each token has two phases.
 
-- **Prefill (reading).** The model takes in the whole prompt. On built-in graphics this is slow. The benchmark on the developer's Intel chip measured 15.6 tokens a second for Llama 3.2 1B, and it found that reading takes about 80 percent of the time of one part.
+- **Prefill (reading).** The model takes in the whole prompt. On built-in graphics this is slow. The benchmark on the laptop's built-in Intel chip measured 15.6 tokens a second for Llama 3.2 1B, and it found that reading takes about 80 percent of the time of one part.
 - **Decode (writing).** The model writes one token at a time, and each token needs another pass through the model. On the same chip Llama 3.2 1B wrote 2 tokens a second. On the NVIDIA card the saved clean runs wrote 34 to 53.
 
 The card runs small programs called shaders. Before the first answer, those programs must be compiled for the model. That is the warm-up, about 30 s on first use. Preloading, described above, moves that wait to the moment the popup opens.
 
 ![How the model writes: the prompt is read in one pass, then one token is written per step, with the measured speeds labelled](../figures/V15_how_a_model_writes.png)
 
-Reading the figure: the boxes run from the page text, to the prompt, to reading (prefill), to writing (decode), to the summary. Each small square is one token written. The panel at the bottom gives the saved clean NVIDIA values, 34 to 53 tokens a second, and labels the 63 tokens a second and 600 for reading as a speed test recorded in the DEVLOG that was not saved as a run file.
+Reading the figure: the boxes run from the page text, to the prompt, to reading (prefill), to writing (decode), to the summary. Each small square is one token written. The panel at the bottom gives the saved clean NVIDIA values, 34 to 53 tokens a second, and labels the 63 tokens a second and 600 for reading as a separate speed test.
 
 ## The numbers the team measured
 
@@ -123,7 +123,7 @@ The table lists the saved runs used in this chapter. The NVIDIA and Intel rows, 
 | Wikipedia Lighthouse, stored | NVIDIA RTX 3050 | Llama 3.2 1B | 74.1 | 7 parts, 8 requests | 34 |
 | Wikipedia Lighthouse, whole page, SmolLM2 default (before 26 October) | Intel built-in | SmolLM2 360M | 616.4 | 7 parts, 8 requests | 4 |
 | Wikipedia Lighthouse, shortened (26 October) | Intel built-in | Llama 3.2 1B | 124.6 | 1 part, 1 request, 21% read | 2 |
-| Wikipedia Lighthouse, visible window, developer laptop (28 October, three runs in a row) | Intel built-in | Llama 3.2 1B | 118.7, 101.7, 116.7 | 1 part, 1 request, 21% read | 2 |
+| Wikipedia Lighthouse, visible window, mains power (28 October, three runs in a row) | Intel built-in | Llama 3.2 1B | 118.7, 101.7, 116.7 | 1 part, 1 request, 21% read | 2 |
 | Long fixture, shortened (26 October) | Intel built-in | Llama 3.2 1B | 103.8 | 1 part, 1 request, 50% read | 2 |
 
 Reading the table: the Intel rows with Llama 3.2 1B are the new default. The 124.6 s run is about five times quicker than the whole-page SmolLM2 run, and its summaries were judged accurate. The popup's estimate for reading all of the Lighthouse text was 692 s, a rough guess from the measured speed. The earlier real run on the full text took 616 s with the small model.
@@ -136,22 +136,22 @@ Every failure becomes a code, defined in `src/core/errors.js`, with a plain mess
 
 ![Error codes with what causes them and the exact message, coloured by what the extension does next](../figures/V11_error_flow.png)
 
-Reading the figure: the yellow rows (GPU_MEMORY and MODEL_LOAD_FAILED) are retried once with SmolLM2 360M before the message is shown. The red rows stop the job and show their message. The grey rows are refused early or are not shown. CANCELLED is never shown. The TIMEOUT row now says 10 minutes, as the code does. The figure still has no CONTEXT_TOO_LONG row.
+Reading the figure: the yellow rows (GPU_MEMORY and MODEL_LOAD_FAILED) are retried once with SmolLM2 360M before the message is shown. The red rows stop the job and show their message. The grey rows are refused early or are not shown. CANCELLED is never shown. The TIMEOUT row says 10 minutes, as the code does.
 
 A job counts as dead after five minutes without an update, in both the service worker and the popup. If Chrome stops the service worker mid-job, the next start marks the old record as INTERRUPTED. If the tab moves to another page, the old job is aborted.
 
 ## What changed after review, and after the real Chrome
 
-The first code review found these faults, which are fixed. The DEVLOG rows dated 21 October tell the story.
+The first code review found these faults, which are fixed.
 
 - **A wrong label for a stored model.** Any WebLLM text containing "fetch" was shown as a download. A stored model is now always "loading".
 - **Copied markers.** A small model copied the page's start marker into its answer. `stripPageMarkers` removes the markers from every answer. The recorded Intel output and its screenshot were made before this fix.
 - **A silent fallback.** When the main model ran out of memory and the small model wrote the summary, nothing said so. Now a notice says it.
 - **Idle close during a message, and a stale limit.** The page could close during a running load, and a slow answer could look interrupted. The dead-job limit is now five minutes.
 
-The real Chrome then failed on 24 October. On the Wikipedia Lighthouse page, on the developer's Intel chip with SmolLM2, the popup said "Something went wrong inside the extension. Try again." with no reason. A hidden run failed with TIMEOUT, because one answer ran past 180 seconds. The DEVLOG row dated 2026-10-24 tells the story. The changes were a 10-minute answer limit, halving of a part that does not fit (CONTEXT_TOO_LONG), a heartbeat that refreshes running jobs, and the Technical detail line.
+The real Chrome then failed on 24 October. On the Wikipedia Lighthouse page, on the laptop's built-in Intel chip with SmolLM2, the popup said "Something went wrong inside the extension. Try again." with no reason. A hidden run failed with TIMEOUT, because one answer ran past 180 seconds. The changes were a 10-minute answer limit, halving of a part that does not fit (CONTEXT_TOO_LONG), a heartbeat that refreshes running jobs, and the Technical detail line.
 
-On 26 October the speed work changed the built-in path, which is the client's path. The changes are these.
+On 26 October the speed work changed the built-in path. The changes are these.
 
 - **The default model is Llama 3.2 1B on built-in graphics too.** The automatic switch to SmolLM2 is removed. SmolLM2 is used only when the person chooses Quality: Fast, after a memory or load failure of the main model, or on a computer that reports under 8 GB of memory.
 - **Long pages are shortened on built-in graphics**, with the notice and the "Read the whole page (slower)" button.

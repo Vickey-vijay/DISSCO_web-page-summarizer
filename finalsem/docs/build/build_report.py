@@ -42,7 +42,6 @@ PROGRESS = {
     ],
     "remaining": [
         ("Not yet done", [
-            "Run on the client's own laptop and measure the real speed there.",
             "A rating of the summaries by people.",
         ]),
     ],

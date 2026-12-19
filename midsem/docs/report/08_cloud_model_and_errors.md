@@ -143,11 +143,11 @@ A slow request is cut off after 25 seconds. An empty or blocked answer is report
 
 ## What went wrong while building it
 
-The timeout tests first showed four tests as cancelled. Two causes were found. The timer from `AbortSignal.timeout()` did not keep the test runner alive, and the fake fetch returned one response object that could only be read once. The engine now uses its own timer, cleared in a `finally` block, and the fake returns a copy each time (DEVLOG).
+The timeout tests first showed four tests as cancelled. Two causes were found. The timer from `AbortSignal.timeout()` did not keep the test runner alive, and the fake fetch returned one response object that could only be read once. The engine now uses its own timer, cleared in a `finally` block, and the fake returns a copy each time.
 
-The first model took 11.4 to 12.6 seconds per summary request, and one request returned HTTP 503. That was too close to the 25-second limit. The fix was the speed setting and a faster model (DEVLOG).
+The first model took 11.4 to 12.6 seconds per summary request, and one request returned HTTP 503. That was too close to the 25-second limit. The fix was the speed setting and a faster model.
 
-Every HTTP 403 was first reported as an invalid key. A 403 about the caller's location is now SERVICE_ERROR. Other 403 answers still give INVALID_KEY, so the fix is partial (DEVLOG; recorded as O4 in run 1).
+Every HTTP 403 was first reported as an invalid key. A 403 about the caller's location is now SERVICE_ERROR. Other 403 answers still give INVALID_KEY, so the fix is partial (recorded as O4 in run 1).
 
 ### What this means in plain words
 
@@ -157,7 +157,7 @@ Most real problems in the request path were about timing and wording, not logic.
 
 - `midsem/project/tests/unit/gemini.test.js`: 18 tests with a fake fetch, covering the header, retries, back-off, timeouts, empty and blocked answers, and caller aborts.
 - `midsem/project/tests/unit/fixes.test.js`: the 403 location case, the reading of wait times, and the quota case with no retries.
-- `midsem/project/tests/e2e/pipeline.test.js`: T04 (wrong key), T05 (busy twice, then success), T06 (busy every time), T07 (server error every time), T08 (timeout), T09 and T09b (empty and blocked answers), T14 (hostile output) and T24 (quota used up). The evidence files do not record a run of T24, so its result is [to be measured].
+- `midsem/project/tests/e2e/pipeline.test.js`: T04 (wrong key), T05 (busy twice, then success), T06 (busy every time), T07 (server error every time), T08 (timeout), T09 and T09b (empty and blocked answers), T14 (hostile output) and T24 (quota used up). The evidence files do not record a run of T24, so its result is not recorded here.
 - Live run L09, a wrong key on the real service, gave INVALID_KEY in 0.5 seconds. Live run L08 gave TOO_LONG with no request.
 
 ## Limitations
@@ -167,7 +167,7 @@ Most real problems in the request path were about timing and wording, not logic.
 - A 403 for a reason other than location is still reported as an invalid key.
 - The quota's time window is not recorded, so the 25-second rule cannot be checked against it.
 - Automated tests use a mock service. The live runs are single measurements, one row per case.
-- The faster model was not compared with the larger one for summary quality (DEVLOG).
+- The faster model was not compared with the larger one for summary quality.
 
 ## Questions this chapter answers
 

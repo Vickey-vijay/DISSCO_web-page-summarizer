@@ -188,7 +188,7 @@
         "The user clicks Load unpacked and selects the folder by hand."
       ],
       "caption": "Where things run: on the computer, except the Gemini service.",
-      "notes": "Setup is a checklist, not an installer. setup.bat finds Chrome, checks that it is version 116 or newer, and checks that the extension files are complete. run.bat opens the extensions page and copies the folder path. Chrome no longer lets a script load an extension by itself, so the user clicks Load unpacked and selects the folder. The setup check ended with SETUP COMPLETE on the developer laptop."
+      "notes": "Setup is a checklist, not an installer. setup.bat finds Chrome, checks that it is version 116 or newer, and checks that the extension files are complete. run.bat opens the extensions page and copies the folder path. Chrome no longer lets a script load an extension by itself, so the user clicks Load unpacked and selects the folder. The setup check ended with SETUP COMPLETE on the laptop."
     },
     {
       "layout": "stats",
@@ -230,7 +230,7 @@
         ["Free quota ran out during the live runs", "A long wait from the service now stops at once, with a message that says when to try again."]
       ],
       "col_widths": [3.8, 8.0],
-      "notes": "I met four real problems, and each one is written in the development log. The first was a Chrome change that removed the flag I wanted to use to load the extension. The second was a model that was too slow for the 25-second limit. The third was silent: table cells ran together, so the model read wrong numbers, while the popup looked normal. The fourth was the free quota running out during the live runs. Each one changed the design or added a test."
+      "notes": "I met four real problems, and each one is written down. The first was a Chrome change that removed the flag I wanted to use to load the extension. The second was a model that was too slow for the 25-second limit. The third was silent: table cells ran together, so the model read wrong numbers, while the popup looked normal. The fourth was the free quota running out during the live runs. Each one changed the design or added a test."
     },
     {
       "layout": "bullets",

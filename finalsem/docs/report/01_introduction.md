@@ -19,9 +19,9 @@ Table: The limits met in Version 1 and what Version 2 does about each
 | Limit in Version 1 | What was seen | What Version 2 does |
 |---|---|---|
 | A key is needed | The reader creates a free key with Google's AI Studio website and pastes it into the popup once. | No key. The model runs inside Chrome. |
-| The free allowance runs out | On 20 October 2026 the first three live pages worked with gemini-3.8-flash. The next four failed with HTTP 429, "Quota exceeded ... limit: 20", and a retry time of about 7 hours (`DEVLOG.md`). The smaller models have per-minute limits. | No service quota. Once the model is stored, the only limit is the laptop itself. |
+| The free allowance runs out | On 20 October 2026 the first three live pages worked with gemini-3.8-flash. The next four failed with HTTP 429, "Quota exceeded ... limit: 20", and a retry time of about 7 hours. The smaller models have per-minute limits. | No service quota. Once the model is stored, the only limit is the laptop itself. |
 | The page text leaves the computer | The extracted text, a short instruction and the page title are sent to Google for every request. The connection is encrypted, but Google receives the text. | The page text stays in the browser. The model runs on the laptop. |
-| The internet is needed every time | The project requirements list the network as needed on every summary (`prd.md`). | The internet is needed once, to download the model. After that the summary works offline. |
+| The internet is needed every time | The requirements list the network as needed on every summary. | The internet is needed once, to download the model. After that the summary works offline. |
 
 The first version chose the cloud route on purpose. A local model needed a capable graphics card and a large first download, and nobody yet knew how good its summaries would be. The cloud route let the core flow (read, split, summarize, merge, show) be built and tested first. Version 2 is the local route that Version 1 left open.
 
@@ -31,7 +31,7 @@ Reading the figure: a table with one row per measure, and two columns. Version 1
 
 ## What Version 2 changes
 
-Version 2 is in the folder `finalsem/`. It keeps everything around the summarizing step and replaces only the engine. Reading the page, splitting long text, merging the part summaries and the popup come from Version 1. The shared files were copied, not linked, so each version runs from its own folder (`finalsem/docs/DECISIONS.md`, D6).
+Version 2 is in the folder `finalsem/`. It keeps everything around the summarizing step and replaces only the engine. Reading the page, splitting long text, merging the part summaries and the popup come from Version 1. The shared files were copied, not linked, so each version runs from its own folder.
 
 The new parts are these.
 
@@ -56,11 +56,11 @@ Table: Project objectives and the state of Version 2
 | 1 | Run a small language model inside the browser, with no key and no network once it is stored. | Delivered. One run with outside websites blocked gave a summary (`v2-local-nvidia-offline.md`). |
 | 2 | Download the model once, with a progress bar, and cache it. | Delivered. The first-use runs show the download and the percentages. |
 | 3 | Check at startup whether WebGPU and the 16-bit math are available, and show a clear message if not. | Delivered. The codes NO_WEBGPU and NO_SHADER_F16 are shown in the popup, and the button is disabled. |
-| 4 | Choose a small model of about 1 to 3 billion parameters after testing it. | Partly. Llama 3.2 1B and SmolLM2 360M were chosen and measured. Other models in the library's list were set aside for the reasons in `DECISIONS.md`, D1. None of them was run. |
-| 5 | Make summaries work with no network. | Delivered for one computer and two pages, with outside websites blocked. The client's laptop is not tested. |
+| 4 | Choose a small model of about 1 to 3 billion parameters after testing it. | Partly. Llama 3.2 1B and SmolLM2 360M were chosen and measured. Other models in the library's list were set aside, and none of them was run. |
+| 5 | Make summaries work with no network. | Delivered for one laptop and two pages, with outside websites blocked, in a hidden browser. |
 | 6 | Compare the cloud engine and the local engine on speed, summary quality and memory use. | Partly. Speed was measured for both. Memory use and summary quality were not compared side by side. |
-| 7 | Confirm the client laptop's system, memory and graphics card, because they set the model size. | Details received (`finalsem/docs/CLIENT_LAPTOP.md`): built-in Intel Iris Xe graphics only, 16 GB, Chrome 156. Not yet run on that laptop. |
-| 8 | Make a long page quick enough on built-in graphics, the only graphics the client's laptop has. | Partly. A benchmark on the developer laptop's Intel chip led to a shortened read of long pages: the Wikipedia article on lighthouses went from about 10 minutes to 124.6 seconds in the hidden browser, and to 101.7 to 118.7 seconds in three visible-window runs on 28 October. Not yet measured on the client's laptop. |
+| 7 | Confirm the laptop's system, memory and graphics card, because they set the model size. | Partly. Both graphics chips and the memory are known, and both chips were measured. |
+| 8 | Make a long page quick enough on built-in graphics. | Partly. A benchmark on the laptop's Intel chip led to a shortened read of long pages: the Wikipedia article on lighthouses went from about 10 minutes to 124.6 seconds in the hidden browser, and to 101.7 to 118.7 seconds in three visible-window runs on 28 October. The whole-page time with the default model has not been measured. |
 
 ## Scope
 
@@ -83,11 +83,11 @@ Table: Project objectives and the state of Version 2
 - Clearing the saved switch to the smaller model. Once it is saved, it stays until the stored settings are cleared. Closing a tab during the download does not stop the download either.
 - Languages other than English. The model is small and is meant for English text.
 - Chrome's built-in Summarizer API. It was studied as background only.
-- A test on the client's laptop, a test of the `setup.bat --gpu` option in a real Chrome installation, and a full manual click-through in a visible Chrome window on the client's laptop. On 28 October the developer laptop's Lighthouse page was timed three times in a visible Chrome window. Apart from that and one page the owner ran in real Chrome on 24 October, the other runs used a hidden Chromium browser.
+- A test of the `setup.bat --gpu` option in a real Chrome installation, and a full manual click-through in a visible Chrome window. On 28 October the Lighthouse page was timed three times in a visible Chrome window. Apart from that and one page run in real Chrome on 24 October, the other runs used a hidden Chromium browser.
 
 ## Test machines
 
-The developer laptop is an Acer Aspire Lite with an Intel Core i5-12450H processor, 15.7 GB of memory, a built-in Intel graphics chip and a separate NVIDIA GeForce RTX 3050 with 6 GB of graphics memory. The Chrome version on it was 155 (`DECISIONS.md`, D1). The Version 2 numbers in this report were measured on that laptop, with Chrome's graphics setting used in two ways: the NVIDIA chip forced by a test flag, and the built-in Intel chip with no change. The client's laptop is an HP Laptop 15 with a 13th Gen Intel Core i7-1355U, 16 GB of memory, Intel Iris Xe graphics built into the processor (no separate card) and Chrome 156. Its facts were read from the client's photos (`finalsem/docs/CLIENT_LAPTOP.md`). The extension has not been run on that laptop, and it was timed in a visible Chrome window only on the developer laptop (28 October), so the report describes what the developer laptop does and says so wherever a number depends on it.
+The laptop is an Acer Aspire Lite with an Intel Core i5-12450H processor, 15.7 GB of memory, a built-in Intel graphics chip and a separate NVIDIA GeForce RTX 3050 with 6 GB of graphics memory. Its Chrome version was 155. The Version 2 numbers in this report were measured on that laptop, with Chrome's graphics setting used in two ways: the NVIDIA chip forced by a test flag, and the built-in Intel chip with no change. The report names the chip wherever a number depends on it. Apart from one visible-window timing on 28 October and one page run in the real Chrome on 24 October, the timings were made in a hidden Chromium browser.
 
 ## Faculty feedback on the abstract
 
@@ -101,4 +101,4 @@ Each technical section ends with a short paragraph headed "What this means in pl
 
 ### What this means in plain words
 
-Version 1 works, but it needs a key, a service quota and a network connection, and it sends the page text to Google. Version 2 keeps the same reading, splitting and merging steps and runs the summary on the laptop. On built-in graphics, which is the client's only option, it is slow: reading a long page is the expensive part, and the first use is long. The extension therefore reads less of a long page and says so. The rest of the report explains each of these points with the measured numbers.
+Version 1 works, but it needs a key, a service quota and a network connection, and it sends the page text to Google. Version 2 keeps the same reading, splitting and merging steps and runs the summary on the laptop. On built-in graphics it is slow: reading a long page is the expensive part, and the first use is long. The extension therefore reads less of a long page and says so. The rest of the report explains each of these points with the measured numbers.

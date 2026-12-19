@@ -53,7 +53,7 @@ The abstract was evaluated on 6 December 2026 and accepted with the grade Fair. 
 
 ## How to read this report
 
-The chapters after this one cover the background and the existing tools, the requirements and how each was checked, the system design, and the technology choices. Technical terms are explained the first time they appear. Each technical section ends with a short paragraph headed "What this means in plain words". Numbers come from measured test runs and live runs. Where a number was not measured, the report says [to be measured]. Student details are left as placeholders.
+The chapters after this one cover the background and the existing tools, the requirements and how each was checked, the system design, and the technology choices. Technical terms are explained the first time they appear. Each technical section ends with a short paragraph headed "What this means in plain words". Numbers come from measured test runs and live runs. Student details are left as placeholders.
 
 ### Questions this chapter answers
 

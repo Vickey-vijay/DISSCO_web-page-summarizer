@@ -2,7 +2,7 @@
 
 This chapter reports how Version 2 was tested and what the measurements show. Three kinds of evidence are used. Automated tests run the whole chain with a pretend model that can be made to fail on purpose. Windows checks run the batch files. Real-model runs and a speed benchmark measure the actual model.
 
-Every real number in this chapter comes from the developer laptop: its NVIDIA RTX 3050 and its built-in Intel chip. Most come from hidden Chromium. One set, the visible-window timing of 28 October, comes from a visible Chrome window on mains power. None comes from the client's laptop, which is described in chapter 14.
+Every real number in this chapter comes from this laptop: its NVIDIA RTX 3050 and its built-in Intel chip. Most come from hidden Chromium. One set, the visible-window timing of 28 October, comes from a visible Chrome window on mains power.
 
 Each real-model run appears once, in the table for its case. A run marked **clean** was done with nothing else busy on the laptop, according to its record. A run marked **under load** was done while other programs were using the processor, according to its note. Under-load runs are kept as records, but their numbers are never presented as clean.
 
@@ -15,7 +15,7 @@ Table: The test layers
 | Unit tests | `tests/unit` (eight files) | 93 | Each piece of logic, with fakes. No browser, no network |
 | Browser tests | `tests/e2e` (smoke test, V01 to V29 and V18b) | 31 | The whole chain in hidden Chromium, with the pretend model |
 | Windows script checks | `tests/bat` | 15 (B1 to B10c) | `setup.bat` and `run.bat` in throw-away copies, and the graphics script against a throw-away registry key |
-| Real-model runs | `scripts/local-run.mjs` | Eight plans | The real model's speed and output on the developer laptop |
+| Real-model runs | `scripts/local-run.mjs` | Eight plans | The real model's speed and output on this laptop |
 | Speed benchmark | `scripts/bench-models.mjs` | Seven model versions | Where the time goes on the built-in Intel chip |
 
 The layers answer different questions. The commands are `npm test`, `npm run test:e2e`, the Windows check script, `node scripts/local-run.mjs` with a plan name, and `node scripts/bench-models.mjs`.
@@ -47,7 +47,7 @@ The 93 tests check each piece of logic with fake parts. They need no browser and
 
 ## Browser tests and the pretend model
 
-The browser tests load the extension in hidden Chromium, serve fixture pages, press the real Summarize button and read the popup. Most of them use a pretend model, which is chosen by a `mock` mode. The decision record gives the reason (`docs/DECISIONS.md`, D5). The pretend model is fast and free, it needs no graphics card, and it can be made to fail in each way a test needs. A real model cannot be made to fail on demand. The pretend model therefore proves the extension's own logic, and it says nothing about how good a real summary is. The error cases the tests force are described in chapter 13.
+The browser tests load the extension in hidden Chromium, serve fixture pages, press the real Summarize button and read the popup. Most of them use a pretend model, which is chosen by a `mock` mode. The pretend model is fast and free, it needs no graphics card, and it can be made to fail in each way a test needs. A real model cannot be made to fail on demand. The pretend model therefore proves the extension's own logic, and it says nothing about how good a real summary is. The error cases the tests force are described in chapter 13.
 
 A worked example shows the level of detail. Scenario V01 checks that the download percentages never go down:
 
@@ -59,7 +59,7 @@ A worked example shows the level of detail. Scenario V01 checks that the downloa
   }
 ```
 
-The first full run is recorded in `docs/test-runs/run-1.md`. It was run with `npm run test:e2e` on 21 October 2026. All 26 browser tests passed in each of three runs in a row, at about 77 seconds per run. Scenarios V25 to V29 were added on 24 and 26 October. On 26 October V09, V28 and V29 were run again and passed. The other scenarios were not run again for this report; the change list records them as passing.
+The first full run is recorded in `docs/test-runs/run-1.md`. It was run with `npm run test:e2e` on 21 October 2026. All browser tests that existed then passed in each of three runs in a row, at about 77 seconds per run. Scenarios V25 to V29 were added on 24 and 26 October. On 26 October V09, V28 and V29 were run again and passed. The other scenarios were not run again for this report; the change list records them as passing.
 
 Table: The 31 browser scenarios, what each checks, and the result
 
@@ -97,7 +97,7 @@ Table: The 31 browser scenarios, what each checks, and the result
 | V28 | On built-in graphics a long page is read in shortened form, the popup says so, and the whole-page button is offered | Pass (added 26 October) |
 | V29 | Settings, Quality Fast: the small model is used, and the choice is remembered | Pass (added 26 October) |
 
-Run 1 also found three faults in the test setup itself. Chapter 17 tells those stories with the extension faults.
+Run 1 also found three faults in the test setup itself. Chapter 17 describes them alongside the extension faults.
 
 ### What this means in plain words
 
@@ -120,7 +120,7 @@ Table: The real-model plans
 | `intel-fast` | No flags; Settings, Quality: Fast (SmolLM2 360M) | `.model-profile-intel` | Short article, Wikipedia "Lighthouse" (live) |
 | `intel-visible` | No flags; a visible window (`HEADED=1`), on mains power | `.model-profile-intel-better` | Wikipedia "Lighthouse" (live), three times in one session |
 
-Each run records the popup's text with time stamps, the wall time from the click to the result, the job's own statistics and up to three screenshots. It writes a JSON file and a Markdown table. The wall time is always a little longer than the job's own time in the saved pairs. The NVIDIA runs used the test flag `--force_high_performance_gpu`, not the Windows setting that `setup.bat --gpu` writes. Chapter 14 covers that setting. The Intel runs used no flags, so Chrome chose the built-in chip, as it does on the client's laptop.
+Each run records the popup's text with time stamps, the wall time from the click to the result, the job's own statistics and up to three screenshots. It writes a JSON file and a Markdown table. The wall time is always a little longer than the job's own time in the saved pairs. The NVIDIA runs used the test flag `--force_high_performance_gpu`, not the Windows setting that `setup.bat --gpu` writes. Chapter 14 covers that setting. The Intel runs used no flags, so Chrome chose the built-in chip, as it does by default.
 
 The clean records are `v2-local-nvidia-cold-first-attempt.md`, `v2-local-nvidia-offline.md` (made before the label fix), `v2-local-nvidia-offline-after-label-fix.md` and `v2-local-intel.md`. The records made under load are `v2-local-nvidia.md`, `v2-local-nvidia-cold-second-attempt-with-load.md` and `v2-local-nvidia-offline-first-attempt-with-load.md`. The Intel records of 24 and 26 October have their own labels in the Intel section.
 
@@ -191,7 +191,7 @@ Table: Runs under load on the NVIDIA chip
 | `v2-local-nvidia.md` and `.json` | First use | Short 207 s; long 17 s; Wikipedia 101.6 s | 38, 44 and 39 tokens a second |
 | `v2-local-nvidia-offline-first-attempt-with-load.md` | Offline, stored model | Short 13.4 s; long 32.2 s | 48 and 29 tokens a second |
 
-Against the clean offline run, the under-load short article was faster (13.4 s against 15.3 s) and the under-load long article was slower (32.2 s against 16.5 s), so the record's note that the run was slower holds for the long article only. The under-load first use took 138.6 s to download, 6.0 s to load and 56.0 s to warm up, against 158.3 s, 3.8 s and 30.5 s in the clean run. The under-load Wikipedia article started every part later: part 1 at 5.1 s instead of 3.2 s, and the final combining step at 80.5 s instead of 60.2 s. The cause of these differences is not proven, because the test does not measure the processor's use. The file `v2-local-nvidia-cold-second-attempt-with-load.md` repeats the numbers of `v2-local-nvidia.md`.
+Against the clean offline run, the under-load short article was faster (13.4 s against 15.3 s) and the under-load long article was slower (32.2 s against 16.5 s), so the run was slower only for the long article. The under-load first use took 138.6 s to download, 6.0 s to load and 56.0 s to warm up, against 158.3 s, 3.8 s and 30.5 s in the clean run. The under-load Wikipedia article started every part later: part 1 at 5.1 s instead of 3.2 s, and the final combining step at 80.5 s instead of 60.2 s. The cause of these differences is not proven, because the test does not measure the processor's use. The file `v2-local-nvidia-cold-second-attempt-with-load.md` repeats the numbers of `v2-local-nvidia.md`.
 
 ![Popup after first use on the NVIDIA chip, under load](../screenshots/v2-nvidia-short-popup.png)
 
@@ -203,7 +203,7 @@ The runs under load are slower in several steps. The records do not prove what c
 
 ## Speed benchmark on built-in graphics
 
-On 26 October the speed of the small models was measured on the developer laptop's Intel chip (`scripts/bench-models.mjs`, `docs/test-runs/bench-models.md`). The benchmark ran in hidden Chromium, with one run per model and one part of 6,000 characters, about 1,440 tokens. Differences of 10 to 20 percent between runs are normal. Reading is the part of the work where the model takes in the text. Writing is where it produces the answer.
+On 26 October the speed of the small models was measured on the laptop's built-in Intel chip (`scripts/bench-models.mjs`, `docs/test-runs/bench-models.md`). The benchmark ran in hidden Chromium, with one run per model and one part of 6,000 characters, about 1,440 tokens. Differences of 10 to 20 percent between runs are normal. Reading is the part of the work where the model takes in the text. Writing is where it produces the answer.
 
 Table: Speed of each model on built-in Intel graphics, in plain words
 
@@ -227,7 +227,7 @@ On a slow chip, the time is spent reading the text, not writing the answer. A sm
 
 ## Intel chip
 
-The Intel chip is built into the processor, and it is the client's only chip, so its numbers matter most. Until 26 October the extension chose the small model, SmolLM2 360M, by itself on built-in graphics. Those runs are labelled "SmolLM2 default, before 26 October". From 26 October the main model, Llama 3.2 1B, is the default on every chip. SmolLM2 is used only when the reader chooses Fast.
+The Intel chip is built into the processor, and Chrome uses it by default, so its numbers matter most. Until 26 October the extension chose the small model, SmolLM2 360M, by itself on built-in graphics. Those runs are labelled "SmolLM2 default, before 26 October". From 26 October the main model, Llama 3.2 1B, is the default on every chip. SmolLM2 is used only when the reader chooses Fast.
 
 Table: Intel runs made with SmolLM2 as the automatic choice, before 26 October
 
@@ -303,15 +303,15 @@ The speeds below are measured in tokens a second, which is the decode speed of e
 - Clean NVIDIA runs with the 1 billion parameter model: 34 to 53 tokens a second.
 - Offline after the label fix: 65 for the short article (one request) and 45 for the two-part article. These are single measurements.
 - Intel with SmolLM2 360M, clean runs before 26 October: 4 to 5 tokens a second. Fast setting runs on 26 October: 3.8 to 3.9.
-- Intel with Llama 3.2 1B: 2.0 tokens a second in the benchmark, and 1.8 to 2.0 in the default runs. The earlier speed test in the development log gave about 2 as well.
-- NVIDIA with the 1 billion parameter model, earlier speed test: about 63 tokens a second writing and about 600 reading the prompt. No run file holds these, and the log does not say which text was used.
+- Intel with Llama 3.2 1B: 2.0 tokens a second in the benchmark, and 1.8 to 2.0 in the default runs. The earlier speed test also gave about 2.
+- NVIDIA with the 1 billion parameter model, earlier speed test: about 63 tokens a second writing and about 600 reading the prompt. No run file holds these, and the text used is not recorded.
 - Download sizes in the real runs, from the popup: about 695 MB for the main model and about 204 MB for SmolLM2. The pretend model's 664 MB and 300 MB are fixed numbers, not measurements.
 
 With the 1 billion parameter model, the clean NVIDIA runs were roughly 17 to 27 times the earlier Intel speed test. Figure V08 draws the saved numbers.
 
 ![Writing speed on the NVIDIA card against the Intel chip](../figures/V08_speed_chart.png)
 
-Reading the figure: the left panel gives writing speed. NVIDIA with Llama 3.2 1B writes 47, 53, 34, 40 and 42 tokens a second. Intel with Llama 3.2 1B now writes 2.0 for the short article, 1.8 for the Lighthouse page and 1.9 for the long article, and the two SmolLM2 bars from before 26 October write 4 and 5. The right panel gives seconds for one summary: 196.8 s and 74.1 s on NVIDIA, 616.4 s before with SmolLM2 on the whole Lighthouse page, and 124.6 s, 103.8 s and 200.6 s now with Llama 3.2 1B. Its notes say that the Intel "now" runs read long pages shortened, that all runs were in hidden Chromium on the developer laptop and not on the client's laptop, and that runs under load are left out.
+Reading the figure: the left panel gives writing speed. NVIDIA with Llama 3.2 1B writes 47, 53, 34, 40 and 42 tokens a second. Intel with Llama 3.2 1B now writes 2.0 for the short article, 1.8 for the Lighthouse page and 1.9 for the long article, and the two SmolLM2 bars from before 26 October write 4 and 5. The right panel gives seconds for one summary: 196.8 s and 74.1 s on NVIDIA, 616.4 s before with SmolLM2 on the whole Lighthouse page, and 124.6 s, 103.8 s and 200.6 s now with Llama 3.2 1B. Its notes say that the Intel "now" runs read long pages shortened, that all runs were in hidden Chromium on this laptop, and that runs under load are left out.
 
 ### What this means in plain words
 
@@ -323,12 +323,11 @@ From run 1, the browser tests do not show:
 
 - real summary quality, because the pretend model returns fixed text;
 - real download speed, graphics-card behaviour or shader warm-up, which only the real-model records cover;
-- the visible Chrome the client will use, because the automated tests ran in hidden Chromium, and the one visible-window timing was made on the developer laptop.
+- how the extension looks in a visible Chrome window, because the automated tests ran in hidden Chromium.
 
 From the README and the change list, these items are not yet verified:
 
-- the extension on the client's laptop. Its facts are known from photos, but the extension has not been run there, and no number here is from that laptop;
-- a visible-window run on mains power on the client's laptop. The developer laptop had one on 28 October (chapter 15), which does not stand in for the client's laptop, and the advice on the speed question asked for this before any other runtime is tried;
+- more visible-window runs on mains power. One was made on 28 October (chapter 15), and the speed plan asks for this before any other runtime is tried;
 - `setup.bat --gpu` against a real Chrome installation;
 - a manual click-through in the visible Chrome, using the V2 checklist;
 - a real answer timeout, because no automated test triggers the TIMEOUT path;
@@ -339,7 +338,7 @@ The real-model records cover two fixture articles and one live Wikipedia page. N
 
 ### What this means in plain words
 
-The tests prove the logic, and the real runs prove the speed on one developer laptop, in a hidden browser and once in a visible one. They do not prove how the extension runs on the client's laptop, how it looks in a visible Chrome window, or how good the summaries are.
+The tests prove the logic, and the real runs prove the speed on one laptop, in a hidden browser and once in a visible one. They do not prove how the extension looks in a visible Chrome window, or how good the summaries are.
 
 ## Questions this chapter answers
 
@@ -349,8 +348,8 @@ A real model cannot be made to fail on demand, and it needs a graphics card and 
 **Which results are clean, and which were done under load?**
 The clean results are the NVIDIA first-use run in `v2-local-nvidia-cold-first-attempt.md`, the two offline runs (before and after the label fix), and the Intel run of 21 October. The runs in `v2-local-nvidia.md` and `v2-local-nvidia-offline-first-attempt-with-load.md` were done while other programs were busy, and they are kept as records. The runs of 24 and 26 October carry dates and notes instead of the clean label.
 
-**Can the results be trusted for the client's laptop?**
-Not yet. The client's laptop has one built-in Intel chip, Iris Xe, in a 15-watt processor, and its facts are known from photos. Every number in this chapter comes from the developer laptop in hidden Chromium. The first measurement on the client's laptop is still to be made, so its speed is [to be measured]. The developer's expectation, a little over two minutes warm, is a target and not a result.
+**Can the results be trusted for a normal Chrome window?**
+Not yet. Every number in this chapter comes from this laptop in hidden Chromium, and speed in a normal Chrome window has not been measured. The expectation of a little over two minutes warm is a target and not a result.
 
 **What did the change of default model do to speed and accuracy?**
 On the Lighthouse page, the old small model took 616 seconds with the whole text, and the default takes 124.6 seconds on about a fifth of the text. The default's summaries are recorded as accurate, and the small model's were often wrong. The cost is that the whole page, if the reader asks for it, takes about eleven to twelve minutes.

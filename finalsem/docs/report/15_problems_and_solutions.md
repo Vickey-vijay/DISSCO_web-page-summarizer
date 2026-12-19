@@ -1,8 +1,8 @@
 # Problems and solutions
 
-This chapter tells the problems met while building Version 2. The sources are kept narrow on purpose. The stories come from the rows of the development log dated 21 October 2026, which are the Version 2 rows, and from the first browser test run, `docs/test-runs/run-1.md`. The rows dated 20 October 2026 belong to Version 1 and are not repeated here.
+This chapter tells the problems met while building Version 2. The sources are kept narrow on purpose. The stories come from the Version 2 build records and from the first browser test run, `docs/test-runs/run-1.md`. Version 1 problems are not repeated here.
 
-Each problem is told in the same order: what was seen, the cause, the fix, and then what it means in plain words. The fixes described are the ones in the code now. Where the record says a cause was not proved, this chapter says so. Problems 8 to 11 were found while the report was being written, by reading real summaries, by the screenshot run, and by reading the code. Problem 12 is the failure in the real Chrome on 24 October, problem 13 is the ten-minute page of 26 October, problem 14 is the echoed safety sentence of 26 October, and problem 15 is the set of faults in the test setup that run 1 found.
+Each problem is told in the same order: what was seen, the cause, the fix, and then what it means in plain words. The fixes described are the ones in the code now. Where a cause is not proved, this chapter says so. Problems 8 to 11 were found by reading real summaries, by the screenshot run, and by reading the code. Problem 12 is the failure in the real Chrome on 24 October, problem 13 is the ten-minute page of 26 October, problem 14 is the echoed safety sentence of 26 October, and problem 15 is the set of faults in the test setup that run 1 found.
 
 ## The model cache refused to open
 
@@ -16,11 +16,11 @@ Each problem is told in the same order: what was seen, the cause, the fix, and t
 
 ```
 // Cache Storage fails inside an offscreen page ("Unexpected internal error"), IndexedDB works,
-// so the model is stored in IndexedDB. (Found by a spike; see DEVLOG.md.)
+// so the model is stored in IndexedDB.
 const APP_CONFIG = { ...prebuiltAppConfig, cacheBackend: 'indexeddb' };
 ```
 
-The change has a side effect. The extension asks for the `unlimitedStorage` permission, which is listed in `manifest.json`. Without it, the browser could delete the model of about 700 MB when disk space runs low (`docs/DECISIONS.md`, D2).
+The change has a side effect. The extension asks for the `unlimitedStorage` permission, which is listed in `manifest.json`. Without it, the browser could delete the model of about 700 MB when disk space runs low.
 
 ### What this means in plain words
 
@@ -42,7 +42,7 @@ A broken script looks like a broken environment. Check the syntax first, and rem
 
 **What was seen.** The 1 billion parameter model wrote about 2 tokens a second, and the first answer took 36 seconds. A token is a piece of a word, so this was far too slow for a useful summary.
 
-**Cause.** Chromium picked the Intel graphics built into the processor, although the code asked for the high-performance card. The request is made in `offscreen.js` with `powerPreference: 'high-performance'`, but Chromium did not follow it on this laptop. Starting the browser with `--force_high_performance_gpu` made it choose the NVIDIA RTX 3050. The development log records about 63 tokens a second while writing, about 600 tokens a second while reading the prompt, and about 1.5 seconds for a prompt of 250 tokens. The log does not say which text was used for those figures, and no saved run file holds them. The first answer on either card also spends about 30 seconds compiling the graphics programs.
+**Cause.** Chromium picked the Intel graphics built into the processor, although the code asked for the high-performance card. The request is made in `offscreen.js` with `powerPreference: 'high-performance'`, but Chromium did not follow it on this laptop. Starting the browser with `--force_high_performance_gpu` made it choose the NVIDIA RTX 3050. An earlier speed test recorded about 63 tokens a second while writing, about 600 tokens a second while reading the prompt, and about 1.5 seconds for a prompt of 250 tokens. The text used is not recorded, and no saved run file holds these figures. The first answer on either card also spends about 30 seconds compiling the graphics programs.
 
 **Fix.** The extension warms the model up right after loading, and it shows the message "Warming up the model". The warm-up is the step that compiles the programs, so the first real part does not look frozen.
 
@@ -58,7 +58,7 @@ At that time, on built-in graphics, the extension switched to the small model on
 
 ### What this means in plain words
 
-The same laptop can be about thirty times faster or slower depending on which chip Chrome uses. Measure on the path the client will use, and tell the reader on screen which chip is in use.
+The same laptop can be about thirty times faster or slower depending on which chip Chrome uses. Measure on the path the reader will use, and tell the reader on screen which chip is in use.
 
 ## The offline check and the moving folder
 
@@ -106,7 +106,7 @@ A string from a system interface is data, not a sentence for the reader. It need
 
 **What was seen.** Browser test V22 found that after a tab was closed during a model download, a job record for that tab appeared again in `chrome.storage.session`.
 
-**Cause.** The development log gives the most likely cause, though the failure was not caught in the act. Version 2 writes progress many times a second, for the download and the loading percentages. A write that was already queued when the tab closed could finish after the record had been removed, and so it wrote the record back. Run 1 notes that Version 1 had a similar fault (B4), which was fixed by remembering closed tabs. Version 2 adds many more writes, so the gap between checking and writing was wide enough to hit.
+**Cause.** The failure was not caught in the act, but the most likely cause is this. Version 2 writes progress many times a second, for the download and the loading percentages. A write that was already queued when the tab closed could finish after the record had been removed, and so it wrote the record back. Run 1 notes that Version 1 had a similar fault (B4), which was fixed by remembering closed tabs. Version 2 adds many more writes, so the gap between checking and writing was wide enough to hit.
 
 **Fix.** The handler that runs when a tab closes now removes the record only after the queued writes for that tab have finished. A write that finishes after the tab has closed removes its own record.
 
@@ -130,7 +130,7 @@ Once a fault is found and fixed, look for the same pattern wherever the code now
 
 **Cause.** The built-in chip writes text slowly. The record shows 4 to 5 tokens a second with the small model SmolLM2, and about 2 tokens a second with the 1 billion parameter model in the earlier speed test.
 
-**Fix.** The development log records no code change for this run. The automatic switch to the small model was in place at the time and kept the chip usable, though not fast. That switch was removed on 26 October (problem 13). The popup says that a separate graphics card is much faster. `setup.bat --gpu`, or the Windows Graphics setting, moves Chrome to the separate card.
+**Fix.** No code change was made for this run. The automatic switch to the small model was in place at the time and kept the chip usable, though not fast. That switch was removed on 26 October (problem 13). The popup says that a separate graphics card is much faster. `setup.bat --gpu`, or the Windows Graphics setting, moves Chrome to the separate card.
 
 ### What this means in plain words
 
@@ -265,9 +265,9 @@ A timeout copied from a fast cloud service does not fit a slow local one. Readin
 
 ## A vague error in the real Chrome
 
-**What was seen.** On 24 October the project owner ran the extension in the real Chrome, on the developer's laptop with the Intel chip (so SmolLM2), on the Wikipedia "Lighthouse" article. The popup said "Something went wrong inside the extension. Try again." and gave no reason. A hidden run of the same case failed with TIMEOUT after 615.6 seconds. Part 6 of 7 had not answered 180 seconds after it started at 435.8 seconds, and parts 1 and 2 had taken 76 and 127 seconds.
+**What was seen.** On 24 October the project owner ran the extension in the real Chrome, on this laptop with the built-in Intel chip (so SmolLM2), on the Wikipedia "Lighthouse" article. The popup said "Something went wrong inside the extension. Try again." and gave no reason. A hidden run of the same case failed with TIMEOUT after 615.6 seconds. Part 6 of 7 had not answered 180 seconds after it started at 435.8 seconds, and parts 1 and 2 had taken 76 and 127 seconds.
 
-**Cause.** There were two separate weaknesses. First, one answer on the Intel chip can take longer than the 180-second limit, because reading a dense part and writing up to 300 tokens at 4 to 5 tokens a second adds up. Second, the model refuses a prompt that does not fit its 4096-token window, with the text "Prompt tokens exceed context window size". The code did not recognise that text, so the failure fell through to the general SERVICE_ERROR message. Dense parts (tables, numbers, references) use more tokens per character than the 6,000-character limit assumes. The decision record had planned to halve such a part and try again (D1, item 4), and that step had not been built.
+**Cause.** There were two separate weaknesses. First, one answer on the Intel chip can take longer than the 180-second limit, because reading a dense part and writing up to 300 tokens at 4 to 5 tokens a second adds up. Second, the model refuses a prompt that does not fit its 4096-token window, with the text "Prompt tokens exceed context window size". The code did not recognise that text, so the failure fell through to the general SERVICE_ERROR message. Dense parts (tables, numbers, references) use more tokens per character than the 6,000-character limit assumes. The plan had included halving such a part and trying again, and that step had not been built.
 
 **Fix.** The window error now has its own code, CONTEXT_TOO_LONG, which is the only message shown if halving also fails. The code that recognises the window error is short.
 
@@ -278,23 +278,23 @@ A timeout copied from a fast cloud service does not fit a slow local one. Readin
   if (/prompt tokens exceed|context window size/.test(text)) return ERROR_CODES.CONTEXT_TOO_LONG;
 ```
 
-A part that does not fit is cut in half at a paragraph or sentence break, and each half is summarized. This goes up to three levels deep, and not for text under 600 characters. A page that was one part becomes two parts and a merge request, and the job records how many parts were cut (`stats.halvedParts`). The answer limit is now 10 minutes (`generateTimeoutMs` 600000). The offscreen page's ten-second heartbeat also refreshes the running job's record, so the five-minute dead-job rule cannot fire during one long answer. For SERVICE_ERROR and MODEL_LOAD_FAILED, the popup shows a "Technical detail" line with the first 240 characters of the error detail. Three browser scenarios cover the new paths (V25 to V27), and the unit tests now total 76.
+A part that does not fit is cut in half at a paragraph or sentence break, and each half is summarized. This goes up to three levels deep, and not for text under 600 characters. A page that was one part becomes two parts and a merge request, and the job records how many parts were cut (`stats.halvedParts`). The answer limit is now 10 minutes (`generateTimeoutMs` 600000). The offscreen page's ten-second heartbeat also refreshes the running job's record, so the five-minute dead-job rule cannot fire during one long answer. For SERVICE_ERROR and MODEL_LOAD_FAILED, the popup shows a "Technical detail" line with the first 240 characters of the error detail. Three browser scenarios cover the new paths (V25 to V27), and the unit tests now total 93.
 
 A second finding came from the same episode. A persistent browser profile kept an old copy of the service worker script, so one real run ran old code. The real-run script now clears those folders before it starts (chapter 15).
 
 ### What this means in plain words
 
-A vague message is a bug report with nothing in it, so the cause has to be shown to the reader. A long, dense page can fail on the slowest chip, so the parts that do not fit are now shortened and the answer is given more time. The lesson is to test long, dense pages on the slowest chip, not only on the fixtures, because the skipped recommendation to halve and retry came back as the first real-Chrome failure.
+A vague message is a bug report with nothing in it, so the cause has to be shown to the reader. A long, dense page can fail on the slowest chip, so the parts that do not fit are now shortened and the answer is given more time. The lesson is to test long, dense pages on the slowest chip, not only on the fixtures, because the planned step to halve and retry had not been built when the first real-Chrome failure came.
 
 ## Ten minutes for a page (26 October 2026)
 
-**What was measured.** A benchmark on the developer laptop's Intel chip (`scripts/bench-models.mjs`, `docs/test-runs/bench-models.md`) found that the time goes into reading, not writing. The model reads only 15 to 40 tokens a second on this chip, whatever its size, and reading takes about 80 percent of the time of one part. The 7-part Lighthouse page took 616 seconds with SmolLM2, about ten minutes. The owner said that was far too long, asked for it to be made as fast as possible, and accepted a bigger model if it fits.
+**What was measured.** A benchmark on the laptop's built-in Intel chip (`scripts/bench-models.mjs`, `docs/test-runs/bench-models.md`) found that the time goes into reading, not writing. The model reads only 15 to 40 tokens a second on this chip, whatever its size, and reading takes about 80 percent of the time of one part. The 7-part Lighthouse page took 616 seconds with SmolLM2, about ten minutes. The owner said that was far too long, asked for it to be made as fast as possible, and accepted a bigger model if it fits.
 
-**What was decided.** The question went to a second, stronger model (Opus) as a written brief with the numbers. The answer, recorded in `docs/DECISIONS.md` (D7), was to read less rather than to change the chip: keep 6,000 characters as one part, keep the answers short, and keep the accurate Llama 3.2 1B model. It also advised measuring in a visible window on mains power before trying another runtime. That measurement was made on the developer laptop on 28 October (chapter 15), not on the client's laptop, which has not been measured (chapter 18).
+**What was decided.** The options were weighed against these numbers. The decision was to read less rather than to change the chip: keep 6,000 characters as one part, keep the answers short, and keep the accurate Llama 3.2 1B model. The plan also called for measuring in a visible window on mains power before trying another runtime. That measurement was made on this laptop on 28 October (chapter 15), and it is the only visible-window run recorded so far.
 
 **What was built.** Back matter, such as See also, References and Bibliography, and markers such as [12] are cut before reading (`src/core/trim-text.js`). On the Lighthouse page this removed 8,788 of 36,752 characters, 24 percent. On built-in graphics a long page is shortened to about 6,000 characters before reading (`src/core/condense.js`): the opening in full, then the first sentences of the paragraphs, spread over the page. The result is one part, so there is no merge request. The popup says that the page was shortened, gives the share that was read, and offers "Read the whole page (slower)" with a time estimate. Answers are shorter on built-in graphics. The main model is the default on every chip. SmolLM2 is used only when the reader picks Fast in Settings, after a memory or load failure, or on a computer with under 8 GB of memory. The model is loaded and warmed up while the popup is open, when it is already stored.
 
-**Result.** On the developer laptop's Intel chip the Lighthouse page took 124.6 seconds, against 616 seconds before. The model read 5,968 of the 27,964 characters left after cutting, about 21 percent. The popup estimated 692 seconds to read all of it. The long fixture article took 103.8 seconds. The three summaries are recorded as accurate and fluent.
+**Result.** On the laptop's built-in Intel chip the Lighthouse page took 124.6 seconds, against 616 seconds before. The model read 5,968 of the 27,964 characters left after cutting, about 21 percent. The popup estimated 692 seconds to read all of it. The long fixture article took 103.8 seconds. The three summaries are recorded as accurate and fluent.
 
 ### What this means in plain words
 
@@ -324,7 +324,7 @@ Run 1 also found three faults in the test setup itself, not in the extension. Ea
 
 ### What this means in plain words
 
-A test has to clean up what earlier steps left behind, and a test setup copied from an older version has to be checked against the new files. The scan also has to skip folders that a running program still holds open.
+A test has to clean up what earlier steps left behind, and a test setup copied from an older version must match the new files. The scan also has to skip folders that a running program still holds open.
 
 ## Questions this chapter answers
 

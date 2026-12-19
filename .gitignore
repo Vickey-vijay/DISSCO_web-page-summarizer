@@ -38,3 +38,6 @@ desktop.ini
 finalsem/project/.model-profile*/
 finalsem/project/.model-profile*-ext/
 evaluation/data/
+
+# Internal working notes: never delivered
+_internal_notes/

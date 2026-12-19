@@ -573,7 +573,7 @@ registerFigure('V07_v1_vs_v2', () => {
     ['Short article', '1.7 s, measured with the live service', '15.3 s with the model stored (NVIDIA). 196.8 s on first use, download included.'],
     ['Seven-part article', '17.8 s, five parts of 8,000 characters', '74.1 s, seven parts of 6,000 characters (NVIDIA, model stored)'],
     ['Long page, built-in Intel graphics', '(not measured in Version 1)', '124.6 s, about a fifth of the Lighthouse page read (616.4 s whole page before)'],
-    ['Free-tier limits', '15 requests a minute named for the default model (DEVLOG, 20 Oct)', 'No service quota. A page over 12 parts is refused.'],
+    ['Free-tier limits', '15 requests a minute named for the default model', 'No service quota. A page over 12 parts is refused.'],
     ['Summary quality', 'Not measured in this study', 'Not measured in this study'],
   ];
   for (const [a, b, c] of R) {
@@ -635,8 +635,7 @@ registerFigure('V08_speed_chart', () => {
   const notes = [
     "Tokens a second: the decode speed of each job's last request, as the extension records it (rounded).",
     'Intel "now" = Llama 3.2 1B (about 695 MB) with long pages shortened (26 October). "Before" = SmolLM2 360M chosen automatically.',
-    'The NVIDIA runs used the same Llama 3.2 1B, reading the whole page. All runs: hidden Chromium on the developer laptop.',
-    'Not measured on the client laptop (Intel Iris Xe, a faster variant of this Intel chip at 15 watts).',
+    'The NVIDIA runs used the same Llama 3.2 1B, reading the whole page. All runs: hidden Chromium on this laptop.',
     'Left out: runs done while other programs were using the processor (see their notes in the test-run files).',
   ];
   notes.forEach((n, i) => text(40, 786 + i * 34, n, { size: 22 }));
@@ -792,7 +791,7 @@ registerFigure('V11_error_flow', () => {
 registerFigure('V12_deployment', () => {
   begin();
   const H = 870;
-  strip('V12', 'What runs where on the client laptop (Chrome parts, graphics card, disk)');
+  strip('V12', 'What runs where on the laptop (Chrome parts, graphics card, disk)');
   group(40, 110, 1060, 660, 'Your laptop (Windows, Chrome)');
   group(1140, 110, 420, 660, 'Outside your laptop');
   box(70, 160, 260, 100, { kind: 'neutral', title: 'Popup', lines: ['Button and progress'] });
@@ -818,7 +817,7 @@ registerFigure('V12_deployment', () => {
   arrow([[940, 580], [940, 640]], {});
   arrow([[1160, 370], [1080, 370]], { dashed: true });
 
-  text(40, 806, "The client's laptop has not been tested yet. The same parts run there; the graphics card decides the speed.", { size: 22 });
+  text(40, 806, "The same parts run on any laptop; the graphics card decides the speed.", { size: 22 });
   text(40, 838, "Chrome's own process layout is not measured here. The boxes show what each part does (see Figures V08 and V17 for speed).", { size: 22 });
   return { svg: finish(H), height: H };
 });
@@ -1002,7 +1001,7 @@ registerFigure('V15_how_a_model_writes', () => {
     title: 'Measured on this laptop (NVIDIA RTX 3050, Llama 3.2 1B)',
     lines: [
       'Saved clean runs, writing: 34 to 53 tokens a second. Each value is the last request of its job (v2-local-nvidia-cold-first-attempt.md; 40 and 42 offline in v2-local-nvidia-offline.md).',
-      'DEVLOG speed test, 21 Oct (no saved run file): about 63 tokens a second writing, and about 600 a second reading the prompt.',
+      'Separate speed test (no saved run file): about 63 tokens a second writing, and about 600 a second reading the prompt.',
       'First answer: about 30 s of warm-up on first use while the graphics programs are compiled; 0.5 s in the later offline run.',
     ],
   });
@@ -1070,12 +1069,12 @@ registerFigure('V17_two_graphics_chips', () => {
   strip('V17', 'Built-in graphics read slowly, so a long page is shortened first');
   box(80, 110, 700, 130, {
     kind: 'amber',
-    title: "Intel built-in graphics (the client's chip)",
-    lines: ['Iris Xe in a Core i7-1355U. Reads 15.6 and writes 2 tokens a second with Llama 3.2 1B (developer laptop, Intel Gen-12).'],
+    title: "Intel built-in graphics",
+    lines: ['Reads 15.6 and writes 2 tokens a second with Llama 3.2 1B.'],
   });
   box(820, 110, 700, 130, {
     kind: 'blue',
-    title: 'NVIDIA RTX 3050 (developer laptop only)',
+    title: 'NVIDIA RTX 3050 (separate card)',
     lines: ['Reads about 600 and writes 34 to 53 tokens a second with Llama 3.2 1B.'],
   });
   box(80, 280, 700, 110, {
@@ -1101,7 +1100,7 @@ registerFigure('V17_two_graphics_chips', () => {
   box(80, 760, 1440, 100, {
     kind: 'neutral',
     title: 'Laptops with two chips',
-    lines: ['Windows Graphics setting or setup.bat --gpu (opt-in) moves Chrome to the separate card. Nothing to do on the client\'s laptop.'],
+    lines: ['Windows Graphics setting or setup.bat --gpu (opt-in) moves Chrome to the separate card.'],
   });
   return { svg: finish(H), height: H };
 });

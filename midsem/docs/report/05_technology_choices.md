@@ -15,7 +15,7 @@ Table: Language options compared
 
 **The choice.** Plain JavaScript, with ES modules (the import and export format that browsers and Node.js both read) and JSDoc comments, which describe parameter types in structured comments.
 
-**Why not TypeScript.** The setup script would have to run a compiler on the client's computer, and a compiler update could break the build. The project plan chose no build step, so setup stays simple.
+**Why not TypeScript.** The setup script would have to run a compiler on the user's computer, and a compiler update could break the build. Having no build step keeps setup simple.
 
 **Trade-off accepted.** The tests and careful reading must catch the type mistakes that a compiler would catch.
 
@@ -95,8 +95,7 @@ Table: Ways to call the cloud service
 
 **Why not the SDK.** The SDK needs a bundler, which adds a build step. A single endpoint is easy to replace with a fake server in the tests.
 
-**Trade-off accepted.** The project owns the retry and error logic, which means more code to maintain. A timeout helper that the platform provides did not keep the test runner alive, so a test ended early. The project replaced it with its own timer that the code clears itself. The development log records this as a lesson about test harnesses.
-
+**Trade-off accepted.** The project owns the retry and error logic, which means more code to maintain. A timeout helper that the platform provides did not keep the test runner alive, so a test ended early. The project replaced it with its own timer that the code clears itself.
 **What this means in plain words.** The extension calls Google directly with a standard web request. The project handles failures itself.
 
 ## Where the key is stored
@@ -112,7 +111,7 @@ Table: Key storage options compared
 
 **The choice.** chrome.storage.local. The popup and the Options page both say the key is kept in this browser only.
 
-**Why not sync.** The project plan records that sync would copy the key to the user's Google account. Typing the key for every summary was also rejected as too much friction.
+**Why not sync.** Sync would copy the key to the user's Google account. Typing the key for every summary was also rejected as too much friction.
 
 **Trade-off accepted.** The key is stored without encryption in the browser profile on disk. Anyone who can open that user account's profile could read it. The report states this as a limitation.
 
@@ -144,13 +143,13 @@ Table: Quota probe results, from the quota probe file
 | gemini-2.5-flash | 6 | Quota error naming a limit of 5 |
 | gemini-3.1-flash-lite | 3 | Service reply 503, "high demand" |
 
-The probe does not record the time window for each limit, so that window is [to be measured]. The first model recorded 16 successful requests against a named limit of 15, and the reason for that difference is [to be measured].
+The probe does not record the time window for each limit, so that window is not known. The first model recorded 16 successful requests against a named limit of 15, and the reason for that difference is not known.
 
 **The choice.** gemini-3.5-flash-lite with the thinking setting low. This is the default in the configuration file, and the live runs on real pages used it.
 
-**How the choice changed.** The first choice was gemini-3.8-flash with low thinking. The development log records that its default setting took about 11 to 13 seconds per request, too close to the 25-second limit for a page with several parts. Low thinking cut the typical time to about 3.9 seconds, but one run in three still took 12.5 seconds. The project owner then asked for cheap models, and the default became gemini-3.5-flash-lite. It was the fastest in the benchmark and had the highest named limit in the probe.
+**How the choice changed.** The first choice was gemini-3.8-flash with low thinking. Its default setting took about 11 to 13 seconds per request, too close to the 25-second limit for a page with several parts. Low thinking cut the typical time to about 3.9 seconds, but one run in three still took 12.5 seconds. The project owner then asked for cheap models, and the default became gemini-3.5-flash-lite. It was the fastest in the benchmark and had the highest named limit in the probe.
 
-**Why not the others.** The 3.8 model was slower and more variable. The 2.5 model with thinking off was slower, with a lower limit. The 2.5 lite model was not benchmarked, so its speed is [to be measured].
+**Why not the others.** The 3.8 model was slower and more variable. The 2.5 model with thinking off was slower, with a lower limit. The 2.5 lite model was not benchmarked, so its speed is not known.
 
 **Trade-off accepted.** The summary quality of the cheaper models was not compared formally. The live summaries show odd wording at times, for example "contagious error management" in the WebGPU summary, L07.
 
@@ -164,9 +163,9 @@ The probe does not record the time window for each limit, so that window is [to 
 
 **Why not the others.** Jest and Vitest add dependencies that node:test does not need. Selenium can drive a browser, but Playwright could also load the extension and take screenshots. Manual clicking alone cannot be repeated after each fix.
 
-**A constraint that shaped the choice.** The project first tried to load the extension into the installed Google Chrome 155 with a command-line flag. The flag did not work. The development log records that Chrome 137 removed it from branded builds. So run.bat opens the extensions page and shows the steps, and the automated tests run on Playwright's Chromium, which still accepts the flag.
+**A constraint that shaped the choice.** The project first tried to load the extension into the installed Google Chrome 155 with a command-line flag. The flag did not work. Chrome 137 removed it from branded builds. So run.bat opens the extensions page and shows the steps, and the automated tests run on Playwright's Chromium, which still accepts the flag.
 
-**Trade-off accepted.** The test copy adds a host permission for the local test server, so the browser tests do not exercise the real toolbar grant. The manual smoke test covers that path, and its results are [to be measured]. The mock also means the browser tests say nothing about the real model's answers. Live runs cover that, for the pages listed.
+**Trade-off accepted.** The test copy adds a host permission for the local test server, so the browser tests do not exercise the real toolbar grant. The manual smoke test covers that path, but its results are not recorded in this report. The mock also means the browser tests say nothing about the real model's answers. Live runs cover that, for the pages listed.
 
 **What this means in plain words.** The tests run on a copy of the extension with a fake Google service, so they are repeatable and free. A manual check in the real browser is still needed.
 
@@ -174,7 +173,7 @@ The probe does not record the time window for each limit, so that window is [to 
 
 **The question.** How should the popup and the Options page look?
 
-**The choice.** A printed-page style: a paper background, dark ink, one red accent, a serif font for the summary, hairline rules, square corners, and numbered points. The owner said the first design looked as if an AI had made it, so the design was redrawn. A printed page suits a short text to read.
+**The choice.** A printed-page style: a paper background, dark ink, one red accent, a serif font for the summary, hairline rules, square corners, and numbered points. The owner said the first design looked generic, so the design was redrawn. A printed page suits a short text to read.
 
 The screenshot shows the three popup states.
 
@@ -182,7 +181,7 @@ The screenshot shows the three popup states.
 
 Reading the screenshot: panel A shows the idle popup with a single black Summarize button. Panel B shows the state with no key. The key box is open, with the message "No API key yet. Paste your Gemini key in the Key box and save it." Panel C shows the key saved inside the popup, with "Key saved. Now press Summarize." and a link to remove the key.
 
-**Trade-off accepted.** The style is hand-written CSS, which the project must maintain. No formal usability test was run, so clarity to readers is [to be measured]. The first run found a layout fault on the Options page, where the Save button squeezed the key field, and the second run records a fix. A note from the first run, that the progress bar looks stuck during a retry, is not recorded as fixed.
+**Trade-off accepted.** The style is hand-written CSS, which the project must maintain. No formal usability test was run, so clarity to readers has not been tested. The first run found a layout fault on the Options page, where the Save button squeezed the key field, and the second run records a fix. A note from the first run, that the progress bar looks stuck during a retry, is not recorded as fixed.
 
 **What this means in plain words.** The popup looks like a printed page, which suits reading. Whether readers find it clear has not been tested.
 
@@ -190,11 +189,11 @@ Reading the screenshot: panel A shows the idle popup with a single black Summari
 
 The project put its effort into the path a reader uses every day: press Summarize, read the page, split long text, summarize the parts, merge them, show the result, and show a plain message when something fails. The key handling sits on that path, since nothing else can be tested with real pages without it. The tests and the live runs were built to catch the failures a reader would meet. The midsem deliverable is a working cloud version, and a comparison with a later engine needs a working first engine to compare against.
 
-Left for later are the local engine, offline use and the model download. These depend on the client's laptop, because the model size depends on its graphics card and memory. The abstract's plan of work places them in weeks 8 to 14, and the comparison depends on them. Also still open are a run of the setup scripts on a clean copy of the project, and the recorded manual check in the real Chrome browser. Both results are [to be measured].
+Left for later are the local engine, offline use and the model download. These depend on the laptop, because the model size depends on its graphics card and memory. The abstract's plan of work places them in weeks 8 to 14, and the comparison depends on them. Also still open are a run of the setup scripts on a clean copy of the project, and the recorded manual check in the real Chrome browser. Neither result is recorded yet.
 
 ### What this means in plain words
 
-The cloud version is built, tested and measured where measurement was possible. The local model, the comparison and the client's laptop check come later. The clean-copy and manual checks still need their results recorded.
+The cloud version is built, tested and measured where measurement was possible. The local model, the comparison and the laptop check come later. The clean-copy and manual checks still need their results recorded.
 
 ### Questions this chapter answers
 

@@ -16,17 +16,17 @@ The entries are in alphabetical order. Where a number comes from the repository,
 
 **Context window.** The number of tokens a model can look at in one go, including the prompt and the answer. The decision record gives the window of Llama 3.2 1B as 4,096 tokens, and the part size is set to fit inside it. A dense part can still exceed it. WebLLM then refuses the prompt with "Prompt tokens exceed context window size", and the extension halves the part (see Halving).
 
-**Decode.** The step in which the model writes its answer, one token at a time. Each token needs a full pass through the model, so decode is slower than prefill. The saved clean NVIDIA runs decoded at 34 to 53 tokens a second. An unsaved speed test, recorded in the DEVLOG, gave about 63. On the built-in chip Llama 3.2 1B writes 2 tokens a second, which is why answers are kept short there.
+**Decode.** The step in which the model writes its answer, one token at a time. Each token needs a full pass through the model, so decode is slower than prefill. The saved clean NVIDIA runs decoded at 34 to 53 tokens a second. A separate speed test gave about 63. On the built-in chip Llama 3.2 1B writes 2 tokens a second, which is why answers are kept short there.
 
 **fp16 and shader-f16.** fp16 means a number stored in 16 bits, instead of 32, which is faster and smaller. `shader-f16` is the graphics feature that lets the card's small programs use those 16-bit numbers. The models in this project need it, and a card without it gets the NO_SHADER_F16 message.
 
-**Graphics card (GPU).** The chip that does many small calculations at the same time, built for pictures and games. This project runs the model on it, through WebGPU. The developer's laptop has an NVIDIA RTX 3050 with 6 GB.
+**Graphics card (GPU).** The chip that does many small calculations at the same time, built for pictures and games. This project runs the model on it, through WebGPU. This laptop has an NVIDIA RTX 3050 with 6 GB.
 
 **Halving (halve and retry).** When WebLLM refuses a part because it does not fit the context window, the extension cuts the part in half at a paragraph or sentence break and summarizes each half. This is repeated up to three levels deep, and never for text under 600 characters. It was added on 24 October, after a dense Wikipedia part was refused in the real Chrome.
 
 **IndexedDB.** A store inside the browser where a web page or extension keeps larger data by name. The model files are kept here, and the project asks for unlimited storage so the browser does not delete them. In the test, the quota was about 10.7 GB.
 
-**Integrated graphics.** A graphics chip built into the processor, instead of a separate card. The client's laptop has only this kind of chip, and the developer's Intel chip is the nearest guide. The 1B model wrote about 2 tokens a second on it. The extension keeps the main model there and shortens long pages and keeps answers short. It no longer switches to the small model by itself; that was removed on 26 October.
+**Integrated graphics.** A graphics chip built into the processor, instead of a separate card. The laptop's built-in Intel chip is this kind. The 1B model wrote about 2 tokens a second on it. The extension keeps the main model there and shortens long pages and keeps answers short. It no longer switches to the small model by itself; that was removed on 26 October.
 
 **Job record.** The data stored for one summary, under the key `job:<tab id>` in session storage. It holds the status, the phase, the progress, the summary, any error and the stats. The popup redraws from it.
 
@@ -50,7 +50,7 @@ The entries are in alphabetical order. Where a number comes from the repository,
 
 **Pipeline.** The fixed order of steps for one job: read the page, check the length, cut into parts, prepare the model, summarize each part, merge. The same pipeline code is used in Version 1 and Version 2, with a prepare step added in Version 2.
 
-**Prefill.** The step in which the model reads the whole prompt before it writes anything. An unsaved speed test, recorded in the DEVLOG on 21 October, gave about 600 tokens a second on the NVIDIA card, and about 1.5 seconds for a 250-token prompt. The record does not say which text was used. On the built-in chip reading is the slow part: Llama 3.2 1B reads at 15.6 tokens a second, and reading takes about 80 percent of the time of one part.
+**Prefill.** The step in which the model reads the whole prompt before it writes anything. A separate speed test gave about 600 tokens a second on the NVIDIA card, and about 1.5 seconds for a 250-token prompt. On the built-in chip reading is the slow part: Llama 3.2 1B reads at 15.6 tokens a second, and reading takes about 80 percent of the time of one part.
 
 **Preload.** Loading and warming the model before the first answer, when the popup opens on a normal page and the model is already stored. The popup asks for it with `PRELOAD_MODEL`. It never downloads anything, so nothing happens if the model is not stored yet.
 

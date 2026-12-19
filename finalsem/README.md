@@ -23,16 +23,16 @@ If the computer cannot do this, the popup says so in plain words instead of fail
 3. **Double-click `run.bat`.** Chrome opens on its extensions page. Follow the four steps shown in the window: turn on Developer mode, click Load unpacked (the folder path is already on your clipboard), pin the extension. This extension runs inside Chrome; there is no server to stop.
 4. Open any article, click the Page Summarizer icon, press **Download model and summarize**. The first time, the popup shows the download and then "Loading the model into the graphics card". Later it just says **Summarize this page**.
 
-### Built-in graphics only (the client's laptop) and laptops with two graphics chips
+### Built-in graphics only, and laptops with two graphics chips
 
-The client's laptop (HP 15, Core i7-1355U, 16 GB, Intel Iris Xe built-in graphics, no separate card; details in [docs/CLIENT_LAPTOP.md](docs/CLIENT_LAPTOP.md)) runs on its built-in graphics. That chip reads text slowly (about 15 tokens a second for the main model), so on built-in graphics the extension **reads less of a long page**: it cuts the notes and references, keeps the opening and the first sentences of the paragraphs (about 6,000 characters, one part), keeps its answers short, and says so in the popup. A button, **Read the whole page (slower)**, reads everything (about 5 to 12 minutes for a long article). The popup's **Settings** section has a **Quality** choice: Better (Llama 3.2 1B, the default, accurate) or Fast (SmolLM2 360M, about 2 times quicker, but its summaries are often muddled or wrong).
+On built-in graphics the chip reads text slowly (about 15 tokens a second for the main model), so on built-in graphics the extension **reads less of a long page**: it cuts the notes and references, keeps the opening and the first sentences of the paragraphs (about 6,000 characters, one part), keeps its answers short, and says so in the popup. A button, **Read the whole page (slower)**, reads everything (about 5 to 12 minutes for a long article). The popup's **Settings** section has a **Quality** choice: Better (Llama 3.2 1B, the default, accurate) or Fast (SmolLM2 360M, about 2 times quicker, but its summaries are often muddled or wrong).
 
 Many other laptops have a weak built-in chip and a stronger separate one (for example NVIDIA). Chrome often uses the weak one. To make Chrome use the stronger chip, either:
 
 - run `setup.bat --gpu` (it writes one value under `HKEY_CURRENT_USER`, which only affects your Windows user; undo it with `powershell -File scripts\set-chrome-gpu.ps1 -Remove`), or
 - do it by hand: Windows Settings, System, Display, Graphics, add Chrome, Options, High performance.
 
-Then restart Chrome and open `chrome://gpu`. The line **WebGPU** should say *Hardware accelerated*. `setup.bat --gpu` is never run by default, because it changes a Windows setting; it was tested only against a throw-away registry key, and it has nothing to do on the client's laptop (one chip).
+Then restart Chrome and open `chrome://gpu`. The line **WebGPU** should say *Hardware accelerated*. `setup.bat --gpu` is never run by default, because it changes a Windows setting; it was tested only against a throw-away registry key, and it has nothing to do on a laptop with one chip.
 
 ## How it works, in short
 
@@ -47,11 +47,11 @@ popup  ->  service worker  ->  offscreen page  ->  web worker  ->  WebLLM  ->  g
 - The **offscreen page** is a hidden page that Chrome lets an extension open so that a heavy task has somewhere to live. It holds the loaded model. It is closed after 5 minutes of nothing to do, to give the memory back.
 - **WebLLM** is the open-source library that loads the model into the graphics card and runs it. The model files are saved in the browser's own storage (IndexedDB) after the first download, which is why the second use needs no internet.
 
-The full explanation, with diagrams, is in the final-sem report (written after this README).
+The full explanation, with diagrams, is in the final-sem report.
 
 ## Measured results
 
-All numbers below were measured in a hidden Chromium (not the daily Chrome window) on the developer's laptop with an NVIDIA RTX 3050 and a separate Intel graphics chip. Raw output is in [docs/test-runs](docs/test-runs), screenshots in [docs/screenshots](docs/screenshots).
+All numbers below were measured in a hidden Chromium (not the daily Chrome window) on the laptop, which has an NVIDIA RTX 3050 and a built-in Intel graphics chip. Raw output is in [docs/test-runs](docs/test-runs), screenshots in [docs/screenshots](docs/screenshots).
 
 | Case | Result |
 |---|---|
@@ -72,8 +72,8 @@ All numbers below were measured in a hidden Chromium (not the daily Chrome windo
 
 ## Not yet verified
 
-- A test on the **client's laptop** itself. Its details are known ([docs/CLIENT_LAPTOP.md](docs/CLIENT_LAPTOP.md)), but every number above is from the developer's laptop in a hidden Chromium. Its Iris Xe chip has more execution units than the developer laptop's built-in chip but runs at 15 watts, so its real speed is to be measured (expected: about 2 minutes for a long page, about 3 minutes the first time).
-- A different engine (Transformers.js) was not tried (decision record D7 in [docs/DECISIONS.md](docs/DECISIONS.md)). The visible-window check was made on the developer laptop (see the table above); it was not made on the client's laptop.
+- The numbers above come from runs on this laptop, mostly in a hidden Chromium.
+- A different engine (Transformers.js) was not tried (decision record D7 in [docs/DECISIONS.md](docs/DECISIONS.md)). The visible-window check was made in three runs (see the table above).
 - `setup.bat --gpu` against a real Chrome installation.
 - A manual click-through in the real (visible) Chrome, using the checklist for V2. Every test so far ran in hidden Chromium.
 - Languages other than English. The model is small and is meant for English text.

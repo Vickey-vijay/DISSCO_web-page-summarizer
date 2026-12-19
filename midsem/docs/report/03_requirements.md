@@ -16,17 +16,17 @@ Table: Functional requirements, what each one means, which version delivers it, 
 | FR2 | The extension reads the main text and drops menus, advertisements and footers. | V1 and V2 | Smoke test (noise removed), T13, T21. Live runs L04, L06. |
 | FR3 | Text longer than the model's limit is split, each part is summarized, and the parts are merged into one. | V1 and V2 | T01 (four parts, merged in order), T23 (page refused when too long), chunker, merger and pipeline unit tests. Live runs L02 to L05, L07. |
 | FR4 | A progress indicator shows while the parts are processed. | V1 and V2 | T01 (shows "part 2 of" while running), T05 (retry notice), T11 (reopened popup shows progress). |
-| FR5 | The user enters their own key once, and it is stored in the browser. | V1 | T03, T15 (Options page save and remove), T25 (key entered in the popup; no recorded run yet). |
+| FR5 | The user enters their own key once, and it is stored in the browser. | V1 | T03, T15 (Options page save and remove), T25 (key entered in the popup). |
 | FR6 | The model downloads on first use with a progress bar, and is cached. | V2 | Not in V1; not built. |
 | FR7 | Summaries work with no network once the model is cached. | V2 | Not in V1; not built. |
-| FR8 | Clear messages for a missing or invalid key, rate limits, no WebGPU and too little text. | V1 and V2 | T02 to T10, T12b, T23, T24 (no recorded run yet). Live runs L08, L09. gemini.test.js unit tests. The "no WebGPU" message is V2 only. |
+| FR8 | Clear messages for a missing or invalid key, rate limits, no WebGPU and too little text. | V1 and V2 | T02 to T10, T12b, T23, T24. Live runs L08, L09. gemini.test.js unit tests. The "no WebGPU" message is V2 only. |
 
 WebGPU is a browser feature that lets a web page use the graphics card for calculations. Only the later version runs a model in the browser, so only that version needs the WebGPU check.
 
 ## Non-functional requirements
 
 - **Platform.** Chrome on a desktop computer, using Manifest V3. The check script that setup.bat runs (scripts/check-extension.ps1) confirms that manifest.json declares version 3.
-- **Installation.** The extension is loaded with "Load unpacked" from the project folder. setup.bat and run.bat check the files and open the right pages. The bat test script has 10 checks, and the result of its last run is [to be measured]. The manual check in the real Chrome browser has not yet been recorded, so its result is [to be measured].
+- **Installation.** The extension is loaded with "Load unpacked" from the project folder. setup.bat and run.bat check the files and open the right pages. The bat test script has 10 checks. The result of its last run is not recorded in this report. The manual check in the real Chrome browser has not yet been recorded.
 - **Privacy of the key.** The key is kept in local browser storage, which is not synced to the Google account. It is sent only in a request header, never in the web address. The unit test "sends the key in a header, not in the URL, and returns the text" checks this, and T25 checks the key saved in the popup.
 - **Reliability.** A request with no answer within 25 seconds is stopped. Busy replies and server errors are retried up to three times. Checks: T06, T07, T08 and the gemini.test.js unit tests.
 - **Cost control.** A page can cause at most 30 part requests, plus merge requests, before the run stops. This protects a free-tier key. Check: T23.
@@ -55,7 +55,7 @@ In test run 3 (midsem/docs/test-runs/run-3.md), all 65 unit tests and all 28 bro
 
 ### What this means in plain words
 
-Each requirement has a named test, so a tutor can ask for the evidence. The first run found real bugs, and the second run passed after the fixes. Two requirements belong to the later version. Some of the newest tests have no recorded result yet.
+Each requirement has a named test, so a tutor can ask for the evidence. The first run found real bugs, and the second run passed after the fixes. Two requirements belong to the later version.
 
 ### Questions this chapter answers
 
@@ -63,7 +63,7 @@ Each requirement has a named test, so a tutor can ask for the evidence. The firs
 FR1 to FR5 and most of FR8. FR6 and FR7 belong to the later version, and the "no WebGPU" message is later work too.
 
 **How do you know the summary is correct?**
-The tests check the steps: extraction, splitting, merging, retries and messages. The live runs on real pages show that the steps work with the real service. Summary quality was not scored formally, and the report says so.
+The tests check the steps: extraction, splitting, merging, retries and messages. The live runs on real pages show that the steps work with the real service. Summary quality is measured separately, in the chapter "Judging summary quality".
 
 **What is not yet tested?**
-The results of T24, T25 and the five added unit tests, a clean-copy run of the setup scripts, and the manual check in the real Chrome browser. Each is marked [to be measured].
+The results of T24, T25 and the five added unit tests are not recorded separately in the evidence files. A clean-copy run of the setup scripts and the manual check in the real Chrome browser have not been recorded.

@@ -8,7 +8,7 @@ The first is the browser assistant. Microsoft Copilot is the example the project
 
 The second is the summarizer extension. These are add-ons from independent makers that appear in the Chrome Web Store, the official catalogue of Chrome add-ons. Each one has its own model, price and terms. Many of them send the page text to a service that the maker runs.
 
-The project did not review individual products one by one. This section describes the common pattern that the project's problem statement identifies. A product-by-product review is [to be measured].
+The project did not review individual products one by one. This section describes the common pattern that the project's problem statement identifies.
 
 ## What existing tools leave out
 
@@ -28,24 +28,24 @@ Reading the figure: the left column describes a Copilot-style assistant in five 
 
 ## Chrome's built-in Summarizer API
 
-Chrome also ships its own summarizer. It is called the Summarizer API, and it runs a model on the user's computer instead of in the cloud. Chrome's developer documentation describes it under the heading "Summarize with built-in AI" (developer.chrome.com/docs/ai/summarizer-api). The limits below come from the project plan, which records the documentation as checked on 20 October 2026.
+Chrome also ships its own summarizer. It is called the Summarizer API, and it runs a model on the user's computer instead of in the cloud. Chrome's developer documentation describes it under the heading "Summarize with built-in AI" (developer.chrome.com/docs/ai/summarizer-api). The limits below are taken from that documentation.
 
-Table: Limits of Chrome's built-in Summarizer API, as recorded in the project plan
+Table: Limits of Chrome's built-in Summarizer API
 
-| Item | What the project plan records |
+| Item | Limit |
 |---|---|
 | First stable release | Chrome 138 |
 | Free disk space needed | About 22 GB |
 | Hardware needed | A graphics card with more than 4 GB of video memory, or, without one, a processor setup with 16 GB of RAM |
 | Languages | Five |
 
-A tutor could ask why the project does not simply use this API. The limits are the answer. The API needs a large amount of free disk space and either a capable graphics card or 16 GB of memory. It supports five languages. It uses the model that Chrome chooses, so the project cannot change the model, the part size or the instructions. The project plan says that whether a small model has a smaller footprint is to be measured in the later stage, and is not assumed. V1 does not use this API. It uses the cloud model described in the system design chapter.
+A tutor could ask why the project does not simply use this API. The limits are the answer. The API needs a large amount of free disk space and either a capable graphics card or 16 GB of memory. It supports five languages. It uses the model that Chrome chooses, so the project cannot change the model, the part size or the instructions. Whether a small model has a smaller footprint will be measured in the later stage, and is not assumed. V1 does not use this API. It uses the cloud model described in the system design chapter.
 
 ## Building blocks the project uses
 
 ### Readability
 
-Readability is a library from Mozilla, the makers of the Firefox browser. It is the same kind of code that powers Firefox's reading view. Its job is to find the main article in a page and leave out the surrounding menus, advertisements and footers. The project plan records its licence as Apache-2.0, as shown on the library's GitHub page. The licence text is kept beside the library in the project folder. The project copies the library into the extension, so the extension does not need a build step to use it. The reference is Mozilla, Readability.js, on GitHub.
+Readability is a library from Mozilla, the makers of the Firefox browser. It is the same kind of code that powers Firefox's reading view. Its job is to find the main article in a page and leave out the surrounding menus, advertisements and footers. Its licence is Apache-2.0. The licence text is kept beside the library in the project folder. The project copies the library into the extension, so the extension does not need a build step to use it. The reference is Mozilla, Readability.js, on GitHub.
 
 ### The Gemini API
 

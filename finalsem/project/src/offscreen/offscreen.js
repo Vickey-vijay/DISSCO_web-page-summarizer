@@ -16,7 +16,7 @@ import { evaluateGpu, mapInitProgress } from '../core/gpu-check.js';
 import { createMockEngine } from './mock-engine.js';
 
 // Cache Storage fails inside an offscreen page ("Unexpected internal error"), IndexedDB works,
-// so the model is stored in IndexedDB. (Found by a spike; see DEVLOG.md.)
+// so the model is stored in IndexedDB.
 const APP_CONFIG = { ...prebuiltAppConfig, cacheBackend: 'indexeddb' };
 
 const params = new URLSearchParams(location.search);

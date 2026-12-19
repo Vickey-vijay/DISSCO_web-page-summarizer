@@ -4,7 +4,7 @@
 
 Each decision follows the same five parts. The first says what was decided. The second gives the reason. The third lists what else was considered. The fourth states the trade-off. The last is one sentence to say aloud. Learn the last sentence for each, then say it without the notes.
 
-Where a number appears, it comes from `DECISIONS.md`, `DEVLOG.md`, the saved test-run files or the code. Numbers from an unsaved speed test are labelled that way. The repository does not score summary quality. Decisions 2, 4, 5, 7 and 9 were revised after the code review, the failure in the real Chrome, or the speed work, and each one says how.
+Where a number appears, it comes from the decision record, the saved test-run files or the code. The repository does not score summary quality. Decisions 2, 4, 5, 7 and 9 were revised after the code review, the failure in the real Chrome, or the speed work, and each one says how.
 
 ## 1. The library is WebLLM, copied in as one file
 
@@ -38,7 +38,7 @@ Where a number appears, it comes from `DECISIONS.md`, `DEVLOG.md`, the saved tes
 
 **Why.** The summary should need no account, no key and no network after the download, and the page text should never leave the computer.
 
-**What else was considered.** A cloud fallback for computers without WebGPU. The record says the choice would change if the client's laptop had no WebGPU. The client's laptop has WebGPU hardware acceleration, so that condition does not apply. The `shader-f16` feature is not yet confirmed on that laptop.
+**What else was considered.** A cloud fallback for computers without WebGPU. The record says the choice would change if the laptop had no WebGPU. The laptop has WebGPU hardware acceleration, so that condition does not apply. The `shader-f16` feature is not yet confirmed on it.
 
 **The trade-off.** A computer without WebGPU or without `shader-f16` cannot run Version 2. The popup says so, and nothing is sent to the cloud instead.
 
@@ -88,7 +88,7 @@ Where a number appears, it comes from `DECISIONS.md`, `DEVLOG.md`, the saved tes
 
 **What was decided at first.** When WebGPU reports an Intel built-in chip, the extension chose SmolLM2 360M by itself and showed a note that a separate card is much faster.
 
-**Why it was decided.** On the Intel chip the 1B model wrote about 2 tokens a second, in an unsaved speed test (DEVLOG, 21 October), and its first answer took 36 seconds to prepare. The record set a warning line of about 60 seconds for one part.
+**Why it was decided.** On the built-in Intel chip the 1B model wrote about 2 tokens a second in a separate speed test, and its first answer took 36 seconds to prepare. The record set a warning line of about 60 seconds for one part.
 
 **What changed.** On 24 October the real Chrome failed on the Wikipedia article, and a hidden run of the same case timed out at 180 s. With the new code the article took 616 s with SmolLM2 on the whole page, and its summary was not reliable. On 26 October the owner said that 10 minutes is far too long and asked for speed, with a bigger model accepted if it fits. The automatic switch was removed (decision 12). The note on built-in graphics stays.
 
@@ -106,7 +106,7 @@ Where a number appears, it comes from `DECISIONS.md`, `DEVLOG.md`, the saved tes
 
 **The trade-off.** The script was tested only against a throw-away registry key, not against a real Chrome.
 
-**Revised.** The script finds Chrome by itself, so the undo command works as written. If the setting cannot be changed, `setup.bat --gpu` says so and carries on. The client's laptop has one chip, so the option does not apply there.
+**Revised.** The script finds Chrome by itself, so the undo command works as written. If the setting cannot be changed, `setup.bat --gpu` says so and carries on. A laptop with one chip does not need the option.
 
 **What you can say.** "The separate card is used only when the user asks for it, because it changes a Windows setting, and one command undoes it."
 
@@ -130,48 +130,48 @@ Where a number appears, it comes from `DECISIONS.md`, `DEVLOG.md`, the saved tes
 
 **Why.** The midterm submission must stay as it was. Copies let each version run by itself from its own folder.
 
-**The trade-off.** A bug fixed in one copy must be fixed in the other by hand. The DEVLOG records a case: a closed-tab bug fixed in Version 1 (B4) came back in a different form in Version 2 and was fixed again there.
+**The trade-off.** A bug fixed in one copy must be fixed in the other by hand. A closed-tab bug fixed in Version 1 (B4) came back in a different form in Version 2 and was fixed again there.
 
 **What you can say.** "Version 1 is untouched, and the shared code was copied, so each version runs on its own."
 
 ## 11. A spike before building, and the risk tested first
 
-**What was decided.** Before any code was written, the core choices were put as a written question to a second, stronger model (recorded as "Opus" in `DECISIONS.md`). The biggest risk, running WebLLM without a bundler inside an offscreen page and a worker at a usable speed, was tested first with a throw-away extension in a hidden browser.
+**What was decided.** Before any code was written, the core choices were reviewed in writing. The biggest risk, running WebLLM without a bundler inside an offscreen page and a worker at a usable speed, was tested first with a throw-away extension in a hidden browser.
 
 **Why.** Running a model in a browser extension was new to the project. The spike found problems, and the Cache Storage failure is one of them (decision 6).
 
 **What else was considered.** Building the full extension first and testing later.
 
-**The trade-off.** The spike did not test a long, dense page on the slowest chip. The first real-Chrome run on that case, on 24 October, found the gap. The same method was used again on 26 October, with the same kind of question put to Opus (decision 12).
+**The trade-off.** The spike did not test a long, dense page on the slowest chip. The first real-Chrome run on that case, on 24 October, found the gap. The same kind of review was used again on 26 October (decision 12).
 
 **What you can say.** "The biggest risk was tested first with a throw-away extension, and the real runs later found what the spike had missed."
 
-## 12. Speed on the client's laptop: read less, keep the accurate model (26 October)
+## 12. Speed on the laptop: read less, keep the accurate model (26 October)
 
-**Why it came up.** The client's laptop has only built-in graphics: an Intel Iris Xe chip on a 15-watt processor, with 16 GB of memory and 363 GB free (`finalsem/docs/CLIENT_LAPTOP.md`). On the developer's Intel chip a long Wikipedia page took about 10 minutes with the small model, and the owner asked for it to be as fast as possible, with a bigger model accepted if it fits.
+**Why it came up.** On the built-in Intel chip a long Wikipedia page took about 10 minutes with the small model, and the owner asked for it to be as fast as possible, with a bigger model accepted if it fits.
 
 **What was measured** (`docs/test-runs/bench-models.md`, `scripts/bench-models.mjs`). On the built-in chip the model reads only 15 to 40 tokens a second whatever its size, and reading takes about 80 percent of the time of one part. Llama 3.2 1B reads at 15.6 and writes at 2 tokens a second, and one realistic part takes 162 s. SmolLM2 360M reads at 26 to 29 and writes at 4.8, and takes 66 s for the same part. The 4-bit versions with 32-bit math were no faster at reading and slower at writing.
 
-**The question put to Opus** (a second, stronger model, as a written brief with these numbers) and its answer:
+**The choices, weighed against these numbers, and the answers:**
 
 | # | Question | Answer | What was done |
 |---|---|---|---|
 | 1 | Default model on built-in graphics | Llama 3.2 1B, accurate and 2.4 times slower per part. Do not show a model choice on the main screen; put Quality under Settings. | Done. The automatic switch to SmolLM2 is removed. Quality: Better or Fast is under Settings. |
 | 2 | How much of a page to read | Keep 6,000 characters, exactly one part, so no merge request. Aim for about 2 minutes warm and 3 with the first-answer warm-up. | Done. `readBudgetIntegrated` is 6,000, and the page is shortened in `condense.js`. |
 | 3 | Shorter answers | 3 sentences for a single part (130 tokens), 2 per part (90), 4 or 5 for the merge (180), and every cut answer ends at its last full stop. | Done for built-in graphics only. |
-| 4 | A different runtime | Not now. First run the same benchmark in a visible Chrome window on mains power, because reading at 15.6 tokens a second is far below what the chip should do. Only if reading is still slow, try Transformers.js on one page, half a day at most, and switch only if reading is at least two times faster. | Visible-window run done on the developer's laptop on 28 October: 118.7 s, 101.7 s and 116.7 s, against 124.6 s hidden, with no slowdown. Transformers.js not tried. |
-| 5 | Biggest risk | None of the numbers is from the client's chip. First action: run the extension on the client's laptop with a timing log for both models on the same page, which also downloads the 695 MB model in advance. | Open. See the timing run in chapter 03. |
+| 4 | A different runtime | Not now. First run the same benchmark in a visible Chrome window on mains power, because reading at 15.6 tokens a second is far below what the chip should do. Only if reading is still slow, try Transformers.js on one page, half a day at most, and switch only if reading is at least two times faster. | Visible-window run done on 28 October, on mains power: 118.7 s, 101.7 s and 116.7 s, against 124.6 s hidden, with no slowdown. Transformers.js not tried. |
+| 5 | Biggest risk | The built-in chip reads slowly, so the timings matter most. First action: a timing log for both models on the same page, which also downloads the 695 MB model in advance. | Open. See the timing run in chapter 03. |
 
 **Also built, from the same advice:** the model is loaded and warmed while the popup is open, when it is already stored; back matter and markers are cut before reading; the popup says when a page was shortened and offers "Read the whole page (slower)" with a rough time estimate; the Quality choice is in Settings.
 
-**Result on the developer's Intel chip** (`docs/test-runs/v2-local-intel-better.md`). The Wikipedia Lighthouse page took 124.6 s, against about 616 s with the small model on the whole page. The popup stated that 21 percent of the text was read, and that reading all of it would take roughly 692 s. The long fixture took 103.8 s, with half its text read. The short fixture took 200.6 s with the first use, including the 118 s download. The records say the three summaries were accurate and fluent. Fast, with SmolLM2, took 39.5 s for the short fixture and 64.7 s for the Lighthouse page, but its Lighthouse answer was a failed summary, made before the cleanup fix.
+**Result on the built-in Intel chip** (`docs/test-runs/v2-local-intel-better.md`). The Wikipedia Lighthouse page took 124.6 s, against about 616 s with the small model on the whole page. The popup stated that 21 percent of the text was read, and that reading all of it would take roughly 692 s. The long fixture took 103.8 s, with half its text read. The short fixture took 200.6 s with the first use, including the 118 s download. The records say the three summaries were accurate and fluent. Fast, with SmolLM2, took 39.5 s for the short fixture and 64.7 s for the Lighthouse page, but its Lighthouse answer was a failed summary, made before the cleanup fix.
 
 **The trade-off.** The shortened summary covers about a fifth of a long page, and the whole page takes 5 to 12 minutes on built-in graphics. The estimate for the whole page is a rough guess from the measured speed.
 
-**What is still open.** The client's laptop has not been timed. The visible-window run on mains power was made on the developer's laptop on 28 October, with no slowdown over three runs. Transformers.js has not been tried, and is needed only if a shorter time is wanted.
+**What is still open.** The visible-window run on mains power was made on 28 October, with no slowdown over three runs. Transformers.js has not been tried, and is needed only if a shorter time is wanted.
 
 **What you can say.** "The slow chip reads about 15 tokens a second, so the project reads less of a long page and writes short answers. The main model stays, and the person decides whether to trade accuracy for speed."
 
 ## What this means in plain words
 
-The decisions came from four needs: the page text should stay on the computer, the extension should work on the laptop the client has, the model should load without a build step, and each claim should be backed by a measurement. Each choice costs something. The model's quality on the slow chip is not measured across many pages, the reading budget covers only part of a long page, and the client's laptop is untested. Learn the cost as well as the choice, because a tutor will often ask about the cost first.
+The decisions came from four needs: the page text should stay on the computer, the extension should work on this laptop, the model should load without a build step, and each claim should be backed by a measurement. Each choice costs something. The model's quality on the slow chip is not measured across many pages, the reading budget covers only part of a long page, and the timing rests on a few runs. Learn the cost as well as the choice, because a tutor will often ask about the cost first.

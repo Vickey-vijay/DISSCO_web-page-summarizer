@@ -77,7 +77,7 @@ The fixture page article-long.html, at the default part size, shows the flow. Th
 
 - **Wrong key.** The first request is refused. There is no retry, and the popup shows the key message with a button to open the key box. The live run L09 stopped after 0.5 seconds. Test T04 checks that only one request is sent.
 - **Service busy.** A busy reply (HTTP 429) or a server error (HTTP 5xx) is retried after 2, 4 and 8 seconds, or after the wait the service names. The popup shows, for example, "The service is busy. Trying again in 2 s (attempt 1 of 3)." Tests T05 and T06 check this.
-- **Quota used up.** If the service asks for a wait longer than 25 seconds, the extension stops at once and tells the reader how long to wait. A short retry cannot help when the quota returns hours later. The unit test "a 429 with a long RetryInfo is QUOTA_EXHAUSTED at once, with no pointless retries" checks this. Browser test T24 covers it end to end, and it has no recorded run yet.
+- **Quota used up.** If the service asks for a wait longer than 25 seconds, the extension stops at once and tells the reader how long to wait. A short retry cannot help when the quota returns hours later. The unit test "a 429 with a long RetryInfo is QUOTA_EXHAUSTED at once, with no pointless retries" checks this. Browser test T24 covers it end to end.
 - **Model too slow.** A request with no answer within 25 seconds is stopped and reported as taking too long. Test T08 checks this.
 - **Chrome stops the worker.** The next worker marks an unfinished job as interrupted, and the popup says so. Test T18 checks this.
 - **Popup closed.** The job keeps running in the service worker, and reopening the popup shows it. Test T11 checks this.

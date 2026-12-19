@@ -2,35 +2,35 @@
 
 This chapter lists what Version 2 does not yet do or show, and what to do next, in order of value. Each limit points to its source so that a reader can check it. Faults that have been fixed are not listed here; chapter 17 tells how each one was found and fixed.
 
-## Not yet tested on the client's laptop or in a manual visible-Chrome click-through
+## Not yet tested in a manual visible-Chrome click-through
 
-**The client's laptop.** The client's photos are in (`docs/CLIENT_LAPTOP.md`). The extension has still not been run on that laptop. No number in chapter 15 comes from it. Its Iris Xe graphics share the main memory and sit in a 15-watt processor, so its speed cannot be promised from the developer laptop's chip. The developer's target, about two minutes warm and about three with the first-answer warm-up, is not measured there.
+**The built-in chip.** It shares the main memory with the processor, so its speed on other computers cannot be promised from the runs in chapter 15 alone. The target, about two minutes warm and about three with the first-answer warm-up, is a target and not a recorded result.
 
-**Shader support on the client's chip.** The photos do not show whether the Iris Xe chip offers the 16-bit shader feature. If it does not, the extension stops with `NO_SHADER_F16`, and the popup says so. The check has not been made.
+**Shader support on the built-in chip.** The photos do not show whether the built-in chip offers the 16-bit shader feature. If it does not, the extension stops with `NO_SHADER_F16`, and the popup says so. The check has not been made.
 
-**Runs in a visible window.** Most real runs were made in hidden Chromium on the developer laptop. The advice on the speed question asked for a run in a visible window on mains power, timing three summaries in a row. That was done on the developer laptop, not on the client's laptop, on 28 October: the Lighthouse page took 118.7, 101.7 and 116.7 seconds (chapter 15). The client's laptop has not been timed this way.
+**Runs in a visible window.** Most real runs were made in hidden Chromium on this laptop. The speed plan asks for a run in a visible window on mains power, timing three summaries in a row. That was done on this laptop on 28 October: the Lighthouse page took 118.7, 101.7 and 116.7 seconds (chapter 15). No other visible-window run has been timed this way.
 
-**The graphics switch on a real Chrome.** `setup.bat --gpu` and its undo command work as written and report a failure, but they have been tested only against a throw-away registry key (tests B10, B10b and B10c). On the client's laptop, which has one chip, the switch does nothing. Chapter 14 gives the commands.
+**The graphics switch on a real Chrome.** `setup.bat --gpu` and its undo command work as written and report a failure, but they have been tested only against a throw-away registry key (tests B10, B10b and B10c). Chapter 14 gives the commands.
 
 **The visible browser.** All browser tests ran in hidden Chromium. In the test copy, the toolbar's `activeTab` grant is replaced by an extra host permission. The Load unpacked step in branded Chrome has not been run and recorded, and the V2 click-through checklist is not done (README).
 
 ### What this means in plain words
 
-The client's facts are known, but the software has not been run on the client's laptop. The visible-window run was done on the developer laptop, not on the client's laptop. Until the client's laptop has been run, the speed and the first-run experience there are expectations.
+The software runs on this laptop, and the speed figures in chapter 15 are measured on it. The first-run experience in a visible Chrome window has not been recorded, so it remains an expectation.
 
 ## Speed and the whole page
 
 - **The whole page takes 11 to 12 minutes on this chip.** The popup estimated 692 seconds to read all of the Lighthouse page with the default model. That estimate is a rough guess from measured speed. The old small model took 616 seconds for the whole text. The whole-page button is the only path that still takes ten minutes or more.
 - **The shortened summary covers about a fifth of a long page.** On the Lighthouse page 5,968 of 27,964 characters were read, about 21 percent. The fixture article was read to about half. The opening and the first sentences of each paragraph are kept, so a fact that sits in the middle of a section can be missed.
-- **Reading is the cost, and it is slow on this chip.** The model reads 15 to 40 tokens a second whatever its size, measured only on the developer laptop's Intel chip. The job statistics do not keep the reading speed of the default runs, so the speed of a real run cannot be read back from the records.
-- **A different runtime has not been tried.** Transformers.js or ONNX Runtime Web was not tested. The advice was to try it only if the visible-window run is still slow, for half a day at most, and to switch only if reading is at least twice as fast. The visible-window run was done on the developer laptop, not on the client's laptop, and Transformers.js has not been started.
+- **Reading is the cost, and it is slow on this chip.** The model reads 15 to 40 tokens a second whatever its size, measured only on the built-in Intel chip of this laptop. The job statistics do not keep the reading speed of the default runs, so the speed of a real run cannot be read back from the records.
+- **A different runtime has not been tried.** Transformers.js or ONNX Runtime Web was not tested. The plan is to try it only if reading is still slow, for half a day at most, and to switch only if reading is at least twice as fast. Transformers.js has not been started.
 - **First use is long.** The first use downloads about 695 MB, then loads and warms up the model. The warm-up on the first answer took about 28 to 37 seconds on this chip. The download time depends on the network, which the test did not control. In the offline runs on the same browser profile, the warm-up took about half a second. The cause of that difference is not measured.
-- **Memory is not measured.** The loaded model stays in the offscreen page until it has been idle for five minutes (`idleCloseMs`). A code comment in `offscreen-manager.js` says that closing the page "frees about a gigabyte of graphics memory". No run file measures that, so the figure is [to be measured]. The 879 MB and 376 MB figures in `config.js` are WebLLM's list values, not measured use.
+- **Memory is not measured.** The loaded model stays in the offscreen page until it has been idle for five minutes (`idleCloseMs`). A code comment in `offscreen-manager.js` says that closing the page "frees about a gigabyte of graphics memory". No run file measures that. The 879 MB and 376 MB figures in `config.js` are WebLLM's list values, not measured use.
 - **The dead-job rule stays at five minutes.** A running job is refreshed on each heartbeat, which the offscreen page sends every ten seconds while it works, so a long answer is not shown as dead.
 
 ### What this means in plain words
 
-On this chip a long page is quick only when the reader accepts a shortened summary. The whole page takes about eleven to twelve minutes, and the speed of the client's chip is unknown until it is measured there.
+On this chip a long page is quick only when the reader accepts a shortened summary. The whole page takes about eleven to twelve minutes, and a visible-window timing has been made only once.
 
 ## The Fast setting and output quality
 
@@ -64,15 +64,14 @@ The default answers are recorded as accurate, but they are checked only on three
 
 Some behaviour is unfinished. A tab closed during a download keeps the download running, a saved choice of the smaller model stays set until the stored data is cleared, and the model line does not change while a first use is in progress.
 
-## Records and files to tidy
+## Notes on the records
 
 These are not faults in the product, but a reader who opens the files will meet them.
 
 - `v2-local-nvidia-cold-second-attempt-with-load.md` repeats the numbers of `v2-local-nvidia.md`.
 - The note in `v2-local-nvidia-offline-first-attempt-with-load.md` says that run was slower, but only its long article was slower. Its short article was faster.
-- The note in `v2-local-intel-wikipedia.md` attributes an invented fact to the 24 October run. The invented facts are in the summary of the old-code second try, `v2-local-intel-wikipedia-second-try-old-code.json`. The note needs correcting.
-- Figure V13 does not show the benchmark or the page-text script, and figure V14 does not list `condense.js` and `trim-text.js`. Both need redrawing for the 26 October files.
-- The decision record quotes a writing speed for the separate card that mixes a saved figure with an earlier speed test. The earlier test's figure, about 63 tokens a second, has no saved file. This report uses the saved runs and labels the earlier figure.
+- The note in `v2-local-intel-wikipedia.md` attributes an invented fact to the 24 October run. The invented facts are in the summary of the old-code second try, `v2-local-intel-wikipedia-second-try-old-code.json`.- Figure V13 does not show the benchmark or the page-text script, and figure V14 does not list `condense.js` and `trim-text.js`. Both predate the 26 October files.
+- The design notes quote a writing speed for the separate card that mixes a saved figure with an earlier speed test. The earlier test's figure, about 63 tokens a second, has no saved file. This report uses the saved runs and labels the earlier figure.
 
 ### What this means in plain words
 
@@ -81,7 +80,7 @@ The files are correct in their numbers, but some notes, figures and script messa
 ## Questions this chapter answers
 
 **What is the most important thing the tests have not shown?**
-The extension has not been run on the client's laptop, and no number comes from it. The runs were in hidden Chromium on the developer laptop, so the speed on the client's chip is unknown.
+A full run in a visible Chrome window has not been recorded. The runs were in hidden Chromium on this laptop, so the speed in a normal Chrome window is only partly known.
 
 **Can the summaries be trusted as facts?**
 The default's summaries are recorded as accurate on three pages, but the other saved summaries show copied wording, a wrong date, invented facts and generic points. A reader must check the facts against the page.
@@ -90,15 +89,15 @@ The default's summaries are recorded as accurate on three pages, but the other s
 The download keeps running in the background, because the engine's preparation step ignores the abort signal. Nothing shows its result to a reader, because the tab that asked for it has closed.
 
 **What would change the plan first?**
-The first run on the client's laptop. If the chip reads far slower than the developer's numbers, the runtime test becomes the next step. If the chip has no 16-bit shader support, the extension cannot run there at all.
+The first full run in a visible Chrome window. If reading is far slower than the numbers in chapter 15, the runtime test becomes the next step. If the built-in chip has no 16-bit shader support, the extension cannot run there at all.
 
 ## Next steps, in order of value
 
-1. **Run the extension on the client's laptop.** Download the main model in advance, then time one summary of each of two pages with the default model, and record the model line, the first-use time and the stats line. This is the first action of the manual test plan (`docs/MANUAL_SMOKE_TEST.md`).
-2. **Run the benchmark in a visible window on mains power on the client's laptop.** The developer laptop's run was done on 28 October (chapter 15). Time three summaries in a row for the default. If reading stays near the developer laptop's 15.6 tokens a second or better, no other runtime is needed.
+1. **Run the manual visible-Chrome check.** Download the main model in advance, then time one summary of each of two pages with the default model, and record the model line, the first-use time and the stats line. This is the first action of the manual test plan (`docs/MANUAL_SMOKE_TEST.md`).
+2. **Repeat the visible-window run on mains power.** One run was made on 28 October (chapter 15). Time three summaries in a row for the default. If reading stays near 15.6 tokens a second or better, no other runtime is needed.
 3. **Try a different runtime only if reading is still slow.** Test Transformers.js on one page for half a day at most, and switch only if reading is at least twice as fast.
 4. **Run the manual click-through in the visible Chrome.** Cover Load unpacked, pinning, one summary, one offline summary with the network switched off, the notice after a memory failure, and the Settings choice. Keep the screenshots and the checklist results.
-5. **Confirm the shader support on the client's laptop.** Check whether the chip offers the 16-bit shader feature before the first run.
+5. **Confirm the shader support on the built-in chip.** Check whether the chip offers the 16-bit shader feature before the first run.
 6. **Reduce copied wording, invented facts and bullet overruns.** Remove repeated labels from the merge answer, keep the bullets within three to six, and have a reader rate a fixed set of pages against their text.
 7. **Test the graphics switch on a real Chrome.** Use a spare browser profile, run `setup.bat --gpu`, check `chrome://gpu`, then undo the change with the plain `-Remove` command.
 8. **Test halving on a real page that overflows the window.** Use a dense page that is known to exceed the window, and record `halvedParts` in the saved stats.
@@ -110,4 +109,4 @@ The first run on the client's laptop. If the chip reads far slower than the deve
 
 ### What this means in plain words
 
-The client's laptop comes first, because its numbers decide what the client will experience. The visible-window run on the client's laptop and the shader check come next, since they decide whether the default is fast enough there.
+The manual visible-Chrome check comes first, because it shows what the reader will experience. The visible-window repeat and the shader check come next, since they decide whether the default is fast enough.

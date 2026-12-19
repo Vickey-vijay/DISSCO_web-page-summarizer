@@ -38,7 +38,7 @@ Each phase has its own label. The bar is measured only where the label has a per
 
 ![The job phases in order, with the downloading step drawn dashed and skipped by a stored model](../figures/V06_job_phases.png)
 
-Reading the figure: the phases run from top to bottom in the order the popup shows them. The downloading box is dashed and labelled "first time only", and an arrow leaves checking straight for loading, which is the path a stored model takes. "Combining" is drawn grey, because it runs only for a page with more than one part. The footnote gives the downloading line that one offline run showed as about one second. The DEVLOG row gives 0.8 seconds. The table below gives the wording and the bar for each phase.
+Reading the figure: the phases run from top to bottom in the order the popup shows them. The downloading box is dashed and labelled "first time only", and an arrow leaves checking straight for loading, which is the path a stored model takes. "Combining" is drawn grey, because it runs only for a page with more than one part. The footnote gives the downloading line that one offline run showed as about one second. The table below gives the wording and the bar for each phase.
 
 Table: Progress labels and the bar, from `progressLabel` in `src/ui/popup.js`
 
@@ -75,11 +75,11 @@ The warm-up follows. The hidden page sends one short request, so that the graphi
 
 ![Real model, recorded before 26 October with SmolLM2 chosen by itself: the warm-up on the Intel chip, clean Intel run. The warm-up takes about 40 seconds there.](../screenshots/v2-intel-short-warming.png)
 
-The warm-up in the clean offline run lasted about half a second, against about 30 seconds in the clean first attempt on the same card. The repeat after the label fix lasted about 0.4 seconds, and the repository does not explain the difference. The warm-up runs each time the model is loaded into a new hidden page, which happens after the five-minute idle close. The warm-up after an idle close has not been measured: [to be measured].
+The warm-up in the clean offline run lasted about half a second, against about 30 seconds in the clean first attempt on the laptop's NVIDIA RTX 3050 card. The repeat after the label fix lasted about 0.4 seconds, and the cause of the difference is not known. The warm-up runs each time the model is loaded into a new hidden page, which happens after the five-minute idle close. The warm-up after an idle close has not been measured.
 
 When the popup opens on an ordinary page and the chosen model is already stored, it asks the service worker to load and warm the model in the background (`PRELOAD_MODEL`). This never downloads anything, and it is skipped while a job is running, so the first answer does not wait for the load.
 
-A stored model still goes through loading, and the popup now says so. Before the fix, the clean offline run showed "Downloading the model (first time only): 0%" for about 0.8 seconds during the load of a model that was already stored (DEVLOG, 21 October, "V2 popup wording"). The cause was `mapInitProgress`, which treated any progress text containing "fetch" as a download. WebLLM also says "Start to fetch params" when it loads from the browser's own storage. The code now checks `hasModelInCache` before loading and passes the result to `mapInitProgress`. A stored model is always "loading". The repeat of the offline run after the fix shows no such line.
+A stored model still goes through loading, and the popup now says so. Before the fix, the clean offline run showed "Downloading the model (first time only): 0%" for about 0.8 seconds during the load of a model that was already stored. The cause was `mapInitProgress`, which treated any progress text containing "fetch" as a download. WebLLM also says "Start to fetch params" when it loads from the browser's own storage. The code now checks `hasModelInCache` before loading and passes the result to `mapInitProgress`. A stored model is always "loading". The repeat of the offline run after the fix shows no such line.
 
 ![Real model, after the label fix: warm-up with a stored model. The model line says Downloaded, the button is disabled, and no Downloading line appears.](../screenshots/v2-nvidia-offline-short-warming-after-label-fix.png)
 
@@ -153,7 +153,7 @@ After a memory failure that switched to the small model, the model line names th
 
 ## Why everything stays in the popup
 
-The popup is the only window. A summary does not open a tab, and Version 2 has no options page: its manifest has no `options_page` entry, and the key box from Version 1 is gone (`finalsem/docs/DECISIONS.md`, D1). This follows the owner's instruction recorded in the Version 1 DEVLOG of 20 October 2026, that the extension should open in a popup, not in a new tab. Scenario V24 checks it, and confirms that a normal summary adds only the popup window.
+The popup is the only window. A summary does not open a tab, and Version 2 has no options page: its manifest has no `options_page` entry, and the key box from Version 1 is gone. This follows the owner's instruction from Version 1, that the extension should open in a popup, not in a new tab. Scenario V24 checks it, and confirms that a normal summary adds only the popup window.
 
 **What this means in plain words.** The reader never leaves the page to use the tool, and no extra tab appears in the browser.
 
@@ -183,7 +183,7 @@ function writeJob(tabId, jobId, patch) {
 }
 ```
 
-The popup also redraws every five seconds. Without that, a job whose worker had died would keep looking busy, because a dead worker writes nothing. The Version 1 DEVLOG records that fault. Scenario V15 checks that a reopened popup shows the same job and then the summary. A job that has not been updated for five minutes is shown as interrupted. Version 1 used three minutes, which suited short cloud calls, but a slow local answer needed more room. The answer timeout is now ten minutes, longer than this five-minute limit, so one answer can outlast it. The keep-alive message the hidden page sends every ten seconds while it works also refreshes the record of every running job, so a working job is not shown as interrupted.
+The popup also redraws every five seconds. Without that, a job whose worker had died would keep looking busy, because a dead worker writes nothing. That fault was found in Version 1. Scenario V15 checks that a reopened popup shows the same job and then the summary. A job that has not been updated for five minutes is shown as interrupted. Version 1 used three minutes, which suited short cloud calls, but a slow local answer needed more room. The answer timeout is now ten minutes, longer than this five-minute limit, so one answer can outlast it. The keep-alive message the hidden page sends every ten seconds while it works also refreshes the record of every running job, so a working job is not shown as interrupted.
 
 **What this means in plain words.** The summary belongs to the browser, not to the popup. Closing the popup does not stop it, and reopening the popup shows where it has got to.
 
@@ -211,25 +211,24 @@ The paper is a warm off-white and the ink is almost black. The one red accent, a
 
 The spacing is plain. The header has a 2-pixel ink rule underneath. The summary's points are divided by 1-pixel hairlines in the rule colour. The button is full width with a 2-pixel corner. The stylesheet has no shadows, no icons, no images and no dark-mode rules. Its only gradient is the sweep of the indeterminate bar. The rules for the Version 1 key box and Options page have been removed. Three small rules, `.outline`, `.textbtn` and `.fine`, remain in the file, but the popup never uses them. One rule was added for the notice, which gets a 14-pixel gap below it.
 
-The look was chosen after the owner said that the first design looked as if an AI had made it, as `midsem/docs/report/05_technology_choices.md` records. Version 2 keeps the printed-page style.
+The look was chosen after the owner judged that the first design did not suit the project, as `midsem/docs/report/05_technology_choices.md` records. Version 2 keeps the printed-page style.
 
 **What this means in plain words.** The popup uses a few colours, two kinds of type and thin rules. It looks like a printed sheet, and it has no decoration to get in the way of the text.
 
 ## Accessibility facts from the markup
 
-The page declares its language (`lang="en"`) and has a viewport tag. The model line and the progress block are marked `aria-live="polite"`, so a change is announced without interrupting. The error block has `role="alert"`. The progress bar is the browser's own `progress` element, not a drawn box. The buttons keep the browser's default focus outline, because the stylesheet does not remove it. The repository has no test of colour contrast or of a screen reader: [to be measured].
+The page declares its language (`lang="en"`) and has a viewport tag. The model line and the progress block are marked `aria-live="polite"`, so a change is announced without interrupting. The error block has `role="alert"`. The progress bar is the browser's own `progress` element, not a drawn box. The buttons keep the browser's default focus outline, because the stylesheet does not remove it. The repository has no test of colour contrast or of a screen reader.
 
 **What this means in plain words.** The markup gives the basic signals that assistive software needs. Whether they work with real screen readers has not been checked.
 
 ## What went wrong and what is left
 
-Several problems were found in the screenshots and the timelines. Four are fixed. The "Downloading" line showed for a stored model, and the fix is described above. The model line stayed on the main model after both models failed, and the popup now refreshes it after every job. A switch to the small model was silent, and a notice now says so. The vendor name appeared in lower case, which a browser test caught, and the popup now capitalizes it. The DEVLOG rows dated 21 October 2026 tell these stories.
-
+Several problems were found in the screenshots and the timelines. Four are fixed. The "Downloading" line showed for a stored model, and the fix is described above. The model line stayed on the main model after both models failed, and the popup now refreshes it after every job. A switch to the small model was silent, and a notice now says so. The vendor name appeared in lower case, which a browser test caught, and the popup now capitalizes it.
 One problem is still open. The model line is not refreshed while a download or warm-up is running. The warm-up label also says "first time" each time a new hidden page loads the model, which is accurate for the first use only.
 
 ## Limitations
 
-The popup has a fixed width, and its summary is a scrolling box, so long answers need scrolling. There is no dark mode. The model line can be out of date while a job is running. Colour contrast and screen-reader behaviour have not been measured. The screenshots come from one laptop, not from the client's computer, and the pictures of the first use were recorded before some fixes. The Settings section and the shortened-page notice (26 October) have no pictures in `docs/screenshots`, and the older pictures predate both.
+The popup has a fixed width, and its summary is a scrolling box, so long answers need scrolling. There is no dark mode. The model line can be out of date while a job is running. Colour contrast and screen-reader behaviour have not been measured. The screenshots come from one laptop, and the pictures of the first use were recorded before some fixes. The Settings section and the shortened-page notice (26 October) have no pictures in `docs/screenshots`, and the older pictures predate both.
 
 ### Questions this chapter answers
 

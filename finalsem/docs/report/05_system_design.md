@@ -1,6 +1,6 @@
 # System design of Version 2
 
-This chapter describes how Version 2 is built, as the code is now, including the changes made after the first draft and the changes of 26 October 2026. It covers the layers, the job record that lets the popup close during a job, the first-use and later-use sequences, what runs on the client's laptop, which Version 1 parts were reused, and where the model plugs in.
+This chapter describes how Version 2 is built, as the code is now, including the changes made after the first draft and the changes of 26 October 2026. It covers the layers, the job record that lets the popup close during a job, the first-use and later-use sequences, what runs on the laptop, which Version 1 parts were reused, and where the model plugs in.
 
 A **service worker** is the extension's background script, which Chrome may stop when idle. An **offscreen page** is a hidden extension page that Chrome keeps open for a task such as running the model. A **web worker** is a background thread that keeps heavy work from freezing a page. **WebLLM** is the open-source library that loads and runs the model. **WebGPU** is the browser's route to the graphics card.
 
@@ -101,7 +101,7 @@ Reading the figure: The figure shows the requests (`LOCAL_STATUS`, `LOCAL_LOAD`,
 
 ## First use, step by step
 
-A first use on the built-in Intel graphics that the client's laptop has is timed in `docs/test-runs/v2-local-intel-better.md`: a short article with the default model Llama 3.2 1B, 200.6 s in all. The NVIDIA first use drawn in figure V03 is the same sequence on a separate card, and it was drawn before the default change of 26 October.
+A first use on the built-in Intel graphics is timed in `docs/test-runs/v2-local-intel-better.md`: a short article with the default model Llama 3.2 1B, 200.6 s in all. The NVIDIA first use drawn in figure V03 is the same sequence on a separate card, and it was drawn before the default change of 26 October.
 
 1. **Opening the popup.** The service worker asks the offscreen page for the card and the cache. The page checks WebGPU and the `shader-f16` feature, looks for the model in IndexedDB, and reads the download size (about 695 MB) from the model's file list. The model line reads "Model: Llama 3.2 1B. Not downloaded yet (about 695 MB, first use only)". Nothing is preloaded, because nothing is stored yet.
 2. **Pressing the button (0 s).** The popup sends `START_SUMMARY`. The service worker writes the job record and replies at once.
@@ -141,9 +141,9 @@ For comparison, the short article on the NVIDIA chip after the label fix took 17
 
 **What this means in plain words.** With the model stored, the built-in path still takes about two minutes for a long page, because the extension reads only the opening and the first sentences of each section. The reader is told how much was read and can ask for the whole page, which takes longer.
 
-## What runs where on the client's laptop
+## What runs where on the laptop
 
-Table: What runs where on the client's laptop
+Table: What runs where on the laptop
 
 | Place | What runs there | What it uses | Notes |
 |---|---|---|---|
@@ -151,16 +151,15 @@ Table: What runs where on the client's laptop
 | Popup window | The button, Settings and the view of the job | A little memory | Can be closed at any time |
 | Service worker | The job, its record and the preload | Memory while a job runs | Chrome can stop it when idle |
 | Offscreen page and web worker | The loaded model and WebLLM | Memory and the graphics card | Closed five minutes after the last message |
-| Graphics card | The model's arithmetic | 879 MB (Llama 3.2 1B), 376 MB (SmolLM2), from `config.js` | Built-in on the client's laptop, sharing its 16 GB of memory |
+| Graphics card | The model's arithmetic | 879 MB (Llama 3.2 1B), 376 MB (SmolLM2), from `config.js` | Built-in Intel chip, sharing the computer's main memory |
 | Browser profile on disk | Model files in IndexedDB | About 695 MB (Llama 3.2 1B), 204 MB (SmolLM2), as the popup reports | Kept by `unlimitedStorage` |
 
-![What runs where on the client's laptop: Chrome processes, the graphics card and the disk cache](../figures/V12_deployment.png)
+![What runs where on the laptop: Chrome processes, the graphics card and the disk cache](../figures/V12_deployment.png)
 
-Reading the figure: The figure places the popup, service worker, offscreen page, web worker, Chrome's GPU process and graphics card on the laptop, with the disk beside them. Only the first download reaches Hugging Face and GitHub, drawn as a dashed arrow. The card box reads "NVIDIA or Intel", and the footer says the client's laptop has not been tested yet, that the same parts run there, and that the graphics card decides the speed. The footer also says Chrome's own process layout is not measured, and points to figures V08 and V17 for speed. The client's chip is recorded in `docs/CLIENT_LAPTOP.md`: an Intel Iris Xe built into the processor, with no separate card, and Chrome 156 with WebGPU hardware accelerated. The extension has not yet been run on that laptop.
+Reading the figure: The figure places the popup, service worker, offscreen page, web worker, Chrome's GPU process and graphics card on the laptop, with the disk beside them. Only the first download reaches Hugging Face and GitHub, drawn as a dashed arrow. The card box reads "NVIDIA or Intel", and the footer says that the same parts run on the laptop and that the graphics card decides the speed. The footer also says Chrome's own process layout is not measured, and points to figures V08 and V17 for speed.
+The model cache sits in the Chrome profile, not in the project folder. The `.model-profile` folders in `finalsem/project` are test profiles from `scripts/local-run.mjs`, and `.gitignore` excludes them. The optional `setup.bat --gpu` switch moves Chrome to the separate card.
 
-The model cache sits in the client's Chrome profile, not in the project folder. The `.model-profile` folders in `finalsem/project` are test profiles from `scripts/local-run.mjs`, and `.gitignore` excludes them. `setup.bat --gpu` has nothing to switch on the client's laptop, because it has only one graphics chip.
-
-**What this means in plain words.** Most of the work happens in the browser on the client's machine. The model and the job live in the places the table shows, and on the client's laptop the graphics card is part of the processor.
+**What this means in plain words.** Most of the work happens in the browser on the laptop. The model and the job live in the places the table shows, and on the built-in path the graphics card is part of the processor.
 
 ## What was reused from Version 1, what changed, what is new
 

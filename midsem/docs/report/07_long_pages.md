@@ -106,7 +106,7 @@ The limit counts parts, not requests. A page at the limit still sends merge requ
 
 ## What went wrong while building it
 
-A review of the test results found that nothing stopped a huge page from making many requests. DEVLOG records this as a missing guard rather than a defect. The fix was the 30-part limit, which has its own test, T23.
+A review of the test results found that nothing stopped a huge page from making many requests. This was treated as a missing guard rather than a defect. The fix was the 30-part limit, which has its own test, T23.
 
 The known weakness is in `midsem/project/src/core/merger.js`, line 46. If no two part summaries fit together, the code merges all of them in one request, even when each fits alone. The probe in run 1 (finding O1) gave three parts of 400 characters with a limit of 500, and the result was one merge request of 1,204 characters. This happens only when part summaries are large, about half the part size (roughly 4,000 characters at the default). That makes it unlikely with the default settings. The code has not been changed. A unit test named "parts too big to share a request are merged at once instead of looping forever" checks that the merge finishes instead of repeating forever.
 
@@ -126,7 +126,7 @@ The limit protects the quota and is the only cap on requests per page. One merge
 
 - The merge step sees only the part summaries, not the page text. A fact that a part summary leaves out cannot come back.
 - A cut can fall in the middle of an argument. Each part is summarized alone, so the summary may not connect one part to the next. This has not been measured with readers.
-- The effect of other part sizes on summary quality is [to be measured].
+- The effect of other part sizes on summary quality has not been measured.
 - The live runs are single measurements, one row per page.
 
 ## Questions this chapter answers

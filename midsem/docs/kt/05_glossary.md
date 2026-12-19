@@ -60,7 +60,7 @@ Each entry gives the plain meaning in one or two sentences. The terms follow the
 ## Building and testing
 
 - **Batch file (.bat)**: a text file of commands that Windows runs when you double-click it. `setup.bat` and `run.bat` are batch files.
-- **Node.js**: a program that runs JavaScript outside a browser. It is needed only for the developer tests.
+- **Node.js**: a program that runs JavaScript outside a browser. It is needed only for the test tools.
 - **npm**: the package installer that comes with Node.js. `npm test` runs the unit tests.
 - **Mock**: a stand-in for a real service, used in tests. The project's mock Gemini server answers like the real service, runs on this computer, and costs nothing.
 - **Fixture**: a saved test page or data file that the tests use again and again. The project's fixture pages are small local web pages.

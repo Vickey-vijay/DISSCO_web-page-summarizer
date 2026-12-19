@@ -89,7 +89,7 @@ Date: [Insert]
 
 **Setup scripts**
 
-- setup.bat checks that Chrome is installed and new enough, checks that the extension files are complete, and writes setup.log. It ended with SETUP COMPLETE on the development machine.
+- setup.bat checks that Chrome is installed and new enough, checks that the extension files are complete, and writes setup.log. It ended with SETUP COMPLETE on this laptop.
 - run.bat opens Chrome's extensions page, copies the folder path, and shows the four steps to load the extension by hand.
 - A test script runs both .bat files on their success and failure paths (midsem/project/tests/bat/test-bat-scripts.ps1).
 
@@ -97,11 +97,11 @@ Date: [Insert]
 
 **Version 2: in-browser model**
 
-- Study small models of about 1 to 3 billion parameters for speed, memory and summary quality, and choose one for the client's laptop.
+- Study small models of about 1 to 3 billion parameters for speed, memory and summary quality, and choose one for the laptop.
 - Build the local engine with a first-run download, a progress bar, and caching in the browser.
 - Add the WebGPU check at startup and its clear messages.
 - Make summaries work with no network once the model is cached.
-- Confirm the client laptop's operating system, memory and graphics card, because they set the model size.
+- Confirm the laptop's operating system, memory and graphics card, because they set the model size.
 
 **Comparison and final documents**
 

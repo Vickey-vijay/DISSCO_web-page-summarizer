@@ -234,7 +234,7 @@ Figure: the storage layout, which shows what the close leaves behind.
 
 Reading the figure: the drawing is a table of four stores. The loaded model, in graphics memory inside the offscreen page, lasts until the page closes: five minutes after the last message, or when the browser closes. That is the only store the idle close frees. The model files stay in IndexedDB, the job record stays in session storage until the browser or its tab closes, and the settings stay in local storage. So the close costs a reload from the browser and never a download.
 
-**Before the in-flight rule.** Earlier, the countdown was started at the end of every message, including a quick status check. If a status check finished while a model load was still running, the countdown could expire in the middle of the load and close the page under it. The page would then have been gone in the middle of the load, and the job would have ended with the generic message. Code reading found this, not a test: the unit tests did not catch it, and the developer log records the finding (DEVLOG, 2026-10-21, "V2 review while writing the report", item 1). A unit test named "a quick status check finishing does not start the idle countdown while a load is still running" now covers it. No browser test covers closing during a load, so the in-flight rule is checked at unit level only.
+**Before the in-flight rule.** Earlier, the countdown was started at the end of every message, including a quick status check. If a status check finished while a model load was still running, the countdown could expire in the middle of the load and close the page under it. The page would then have been gone in the middle of the load, and the job would have ended with the generic message. Code reading found this, not a test: the unit tests did not catch it. A unit test named "a quick status check finishing does not start the idle countdown while a load is still running" now covers it. No browser test covers closing during a load, so the in-flight rule is checked at unit level only.
 
 **What this means in plain words.** After five minutes with no work, the page closes and frees the card's memory. The model stays stored, so the next use reloads it. The page now stays open while any message is still running, so a load is no longer cut off by an earlier, quicker message.
 
@@ -261,9 +261,9 @@ Table: Each manifest entry and its job in this project
 | `scripting` | `extract-tab.js` runs `chrome.scripting.executeScript` to read the page text | No page text, so no summary |
 | `storage` | Settings in `chrome.storage.local`; job record in `chrome.storage.session` | No settings, and no progress for the popup |
 | `offscreen` | `offscreen-manager.js` calls `createDocument` | No model page, so the job fails with `SERVICE_ERROR` |
-| `unlimitedStorage` | Keeps the stored model from being deleted when disk space is low (DECISIONS D2) | The browser may delete the model under pressure |
+| `unlimitedStorage` | Keeps the stored model from being deleted when disk space is low (D2) | The browser may delete the model under pressure |
 | `huggingface.co` and `*.huggingface.co` | The weights and the size file (`web-llm.js`, `estimateDownloadMB`) | No first download and no size estimate |
-| `*.hf.co` | Not explained in the repository | [to be measured] |
+| `*.hf.co` | Not explained in the repository | Not tested on its own |
 | `raw.githubusercontent.com` | The graphics library (`modelLibURLPrefix` in `web-llm.js`) | No library on first use |
 
 The content security policy limits what the extension's own pages may run.
@@ -319,7 +319,7 @@ Table: The pretend model modes and the browser tests that use them
 
 The fake download runs eight steps of 120 milliseconds, reporting each step as progress. The pretend model records that a model is stored in the page's `localStorage`, under one key per model. It does not use IndexedDB, so it says nothing about the real cache. The pretend model also never sends the "Loading the model into the graphics card" message at the point where the screenshot `ui-03` is taken. That picture was made by writing the job record by hand into session storage, and its caption says so.
 
-The test seam ships with the extension. `loadSettings` accepts any stored `engineMode` that starts with `mock`, and the page reads the `?mock=` address. No screen sets these values, but the code path is in the product that the client receives. The repository does not remove it.
+The test seam ships with the extension. `loadSettings` accepts any stored `engineMode` that starts with `mock`, and the page reads the `?mock=` address. No screen sets these values, but the code path is in the product that is delivered. The repository does not remove it.
 
 **What this means in plain words.** The pretend model copies the real steps with fixed answers, chosen by an address. It makes failures repeatable, and it is also code that ships with the extension.
 
@@ -355,7 +355,7 @@ Table: Failures in the messaging path
 | A job with no update for 5 minutes, because the page has stopped sending KEEPALIVE | The popup and the service worker treat it as dead | "The summary was interrupted." |
 | Two requests create the page at once | The shared `creating` promise lets both wait for one creation | No visible effect |
 
-The stale limit is 5 minutes in the service worker and the popup. It was 3 minutes before the fix, when it matched the old 180-second answer limit. The answer limit is now 10 minutes, so a single answer longer than 5 minutes is kept alive by the KEEPALIVE refresh (DEVLOG, 2026-10-21 and 2026-10-24). A load has no timeout of its own, and the same refresh covers it while the page is busy.
+The stale limit is 5 minutes in the service worker and the popup. It was 3 minutes before the fix, when it matched the old 180-second answer limit. The answer limit is now 10 minutes, so a single answer longer than 5 minutes is kept alive by the KEEPALIVE refresh. A load has no timeout of its own, and the same refresh covers it while the page is busy.
 
 None of the browser tests named in this chapter runs two tabs at once, so the queued case is covered only by the unit test.
 
@@ -363,11 +363,11 @@ None of the browser tests named in this chapter runs two tabs at once, so the qu
 
 ## What went wrong while building it
 
-The developer log records these problems in this part (DEVLOG, 2026-10-21).
+These problems came up while this part was built.
 
-- The first spike printed nothing for two minutes. The offscreen page has only `chrome.runtime`, so the logging call that used `chrome.storage` failed silently. A later edit that broke the test script's syntax added to the confusion. The page now reports through messages, and the log's lesson is that an offscreen page works by messages only.
+- The first spike printed nothing for two minutes. The offscreen page has only `chrome.runtime`, so the logging call that used `chrome.storage` failed silently. A later edit that broke the test script's syntax added to the confusion. The page now reports through messages, and the lesson is that an offscreen page works by messages only.
 - The first try of WebLLM inside the offscreen page failed because Cache Storage does not work there. IndexedDB was used instead (see the storage section of the previous chapter).
-- Code reading, not a failing test, found the in-flight problem. The countdown could start from a quick status check during a load, and the page could then close under the load. The fix is the in-flight counter and a unit test ("V2 review while writing the report", item 1).
+- Code reading, not a failing test, found the in-flight problem. The countdown could start from a quick status check during a load, and the page could then close under the load. The fix is the in-flight counter and a unit test.
 
 **What this means in plain words.** The offscreen page has fewer tools than a normal page. The first problems came from forgetting that, and the last one came from rereading the code, not from a test that failed.
 
@@ -384,7 +384,7 @@ The whole suite has 93 unit tests and 31 browser tests, all passing, and 15 Wind
 ## Limitations
 
 - The in-flight rule is checked at unit level only. No browser test closes the page during a load.
-- The keepalive interval is the project's own choice. It is not measured against Chrome's actual idle limit on the test laptop.
+- The keepalive interval is the project's own choice. It is not measured against Chrome's actual idle limit on this laptop.
 - The one-at-a-time rule applies to generation only, and it is enforced in the service worker. A caller that bypassed the manager could overlap.
 - The load has no timeout of its own. Its job record is refreshed only while the page sends KEEPALIVE, so a stopped page still shows as interrupted after 5 minutes.
 - The test seam ships with the extension.

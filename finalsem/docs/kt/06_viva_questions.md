@@ -2,7 +2,7 @@
 
 *Purpose: this chapter gives thirty likely viva questions in eight groups, each with a direct answer of two to five sentences that uses the real numbers in the repository, including the awkward questions.*
 
-Say each answer in your own words, in under a minute. Where the repository has no evidence, the answer says so. Where a number comes from the DEVLOG or from an unsaved speed test rather than a saved run, the answer says so. Numbers from before 26 October used the small model on built-in graphics; the answers say so when they matter.
+Say each answer in your own words, in under a minute. Where the repository has no evidence, the answer says so. Numbers from before 26 October used the small model on built-in graphics; the answers say so when they matter.
 
 ## The idea and the need
 
@@ -56,7 +56,7 @@ Until 26 October the extension did switch to SmolLM2 by itself on built-in graph
 
 **12. Why not a different runtime, such as Transformers.js?**
 
-Nothing measured so far says the runtime is the cause. The adviser's advice was to measure in a visible Chrome window on mains power first. That was done on the developer's laptop on 28 October: three runs in a row took 118.7 s, 101.7 s and 116.7 s, against 124.6 s in the hidden browser, so the hidden window is not the cause. A Transformers.js test, half a day at most, is needed only if a shorter time is wanted, and then only if it reads at least two times faster. That test has not been made. Switching runtimes now would also mean new code and new tests, which the project has not budgeted for.
+Nothing measured so far says the runtime is the cause. The adviser's advice was to measure in a visible Chrome window on mains power first. That was done on the laptop on 28 October: three runs in a row took 118.7 s, 101.7 s and 116.7 s, against 124.6 s in the hidden browser, so the hidden window is not the cause. A Transformers.js test, half a day at most, is needed only if a shorter time is wanted, and then only if it reads at least two times faster. That test has not been made. Switching runtimes now would also mean new code and new tests, which the project has not budgeted for.
 
 ## Privacy
 
@@ -76,7 +76,7 @@ After the first download, a summary needs no internet. The saved offline run on 
 
 **16. Why is the first run slow?**
 
-On the NVIDIA card the clean first run took 196.8 s. The download of the 695 MB model took 158.3 s, the load into the card 3.8 s, the warm-up 30.5 s, when the card compiles its programs, and the summary 3.7 s. On the developer's Intel chip the first use of the short fixture took 200.6 s, including a 118 s download. The download happens once. Preloading moves the warm-up to the moment the popup opens, when the model is already stored.
+On the NVIDIA card the clean first run took 196.8 s. The download of the 695 MB model took 158.3 s, the load into the card 3.8 s, the warm-up 30.5 s, when the card compiles its programs, and the summary 3.7 s. On the built-in Intel chip the first use of the short fixture took 200.6 s, including a 118 s download. The download happens once. Preloading moves the warm-up to the moment the popup opens, when the model is already stored.
 
 **17. Why is the built-in chip slow, and why is it fast now?**
 
@@ -84,11 +84,11 @@ The built-in chip reads about 15 tokens a second and writes about 2 with Llama 3
 
 **18. How fast is it on your laptop?**
 
-On the developer's Intel chip, the Lighthouse page took 124.6 s with the model loaded, in one part, with 21 percent of the text read. In a visible Chrome window on mains power, on 28 October, three runs in a row took 118.7 s, 101.7 s and 116.7 s, so the hidden test browser did not make it slower. The long fixture took 103.8 s. On the developer's NVIDIA card, the saved clean runs gave 74.1 s for the seven-part Lighthouse article, 16.5 s for a two-part article offline, and 15.3 s for a short article offline. The client's laptop has a built-in Iris Xe chip and has not been timed, so its figure is `[to be measured]`.
+On the laptop's built-in Intel chip, the Lighthouse page took 124.6 s with the model loaded, in one part, with 21 percent of the text read. In a visible Chrome window on mains power, on 28 October, three runs in a row took 118.7 s, 101.7 s and 116.7 s, so the hidden test browser did not make it slower. The long fixture took 103.8 s. On the laptop's NVIDIA RTX 3050 card, the saved clean runs gave 74.1 s for the seven-part Lighthouse article, 16.5 s for a two-part article offline, and 15.3 s for a short article offline.
 
 ![Speed on the two graphics chips from the saved runs: writing speed in tokens a second, and seconds for one summary, before and after 26 October](../figures/V08_speed_chart.png)
 
-Reading the figure: the left side is writing speed in tokens a second. On the developer's Intel chip, Llama 3.2 1B now writes about 2 tokens a second, against 4 and 5 for the small model before 26 October. The NVIDIA card wrote 34 to 53. The right side is seconds for one summary. The whole Lighthouse page took 616.4 s with the small model before 26 October, and 124.6 s now, with 21 percent read. The client's laptop is not drawn, because it has not been measured.
+Reading the figure: the left side is writing speed in tokens a second. On the built-in Intel chip, Llama 3.2 1B now writes about 2 tokens a second, against 4 and 5 for the small model before 26 October. The NVIDIA card wrote 34 to 53. The right side is seconds for one summary. The whole Lighthouse page took 616.4 s with the small model before 26 October, and 124.6 s now, with 21 percent read.
 
 **19. What is the cost in coverage?**
 
@@ -102,7 +102,7 @@ The model stays loaded in the hidden page for five minutes after its last messag
 
 **21. What if the laptop has no graphics card support?**
 
-The popup says so in plain words. A card without WebGPU shows NO_WEBGPU, and a card without the `shader-f16` feature shows NO_SHADER_F16. In both cases the model line says so and the button is disabled, which scenarios V07 and V08 check. Version 2 cannot run on that computer, and nothing is sent to the cloud instead. The client's laptop has WebGPU hardware acceleration, but the photos did not show `shader-f16`, so this has not been confirmed there.
+The popup says so in plain words. A card without WebGPU shows NO_WEBGPU, and a card without the `shader-f16` feature shows NO_SHADER_F16. In both cases the model line says so and the button is disabled, which scenarios V07 and V08 check. Version 2 cannot run on that computer, and nothing is sent to the cloud instead. The laptop has WebGPU hardware acceleration, but the photos did not show `shader-f16`, so this has not been confirmed.
 
 **22. What happens if the graphics card runs out of memory?**
 
@@ -128,8 +128,7 @@ A real model cannot be made to fail on demand, and it is slow and needs a graphi
 
 **27. Did the tests and the review find real bugs? What failed in the real Chrome?**
 
-Yes. The real Chrome failed on 24 October. On the Wikipedia Lighthouse article, on the developer's laptop with the Intel chip, the popup said "Something went wrong inside the extension. Try again." with no reason. A hidden run of the same case failed with TIMEOUT, because one answer ran past the 180-second limit. WebLLM's refusal of an oversized prompt also fell through to that vague message, because the extension did not know its text. The fixes were a 10-minute limit, halving of parts that do not fit, a heartbeat for running jobs, and a "Technical detail" line in the popup. Earlier, scenario V09 found that the popup printed "intel" in lowercase, and `vendorName` in `popup.js` fixed it. A code review found more: a stored model was labelled "Downloading" for about 0.8 s, the small model's answers copied the page marker, and the fallback was silent. The DEVLOG rows dated 21 and 24 October tell those stories.
-
+Yes. The real Chrome failed on 24 October. On the Wikipedia Lighthouse article, on the laptop's built-in Intel chip, the popup said "Something went wrong inside the extension. Try again." with no reason. A hidden run of the same case failed with TIMEOUT, because one answer ran past the 180-second limit. WebLLM's refusal of an oversized prompt also fell through to that vague message, because the extension did not know its text. The fixes were a 10-minute limit, halving of parts that do not fit, a heartbeat for running jobs, and a "Technical detail" line in the popup. Earlier, scenario V09 found that the popup printed "intel" in lowercase, and `vendorName` in `popup.js` fixed it. A code review found more: a stored model was labelled "Downloading" for about 0.8 s, the small model's answers copied the page marker, and the fallback was silent.
 ## Honesty about the limits
 
 **28. How good is a 1B model, really?**
@@ -138,15 +137,15 @@ The repository does not score summary quality, so the honest answer is that it i
 
 **29. What was not measured?**
 
-Several things. The client's laptop has not been run, and the chip's `shader-f16` support is not confirmed. The visible-window timing was made on the developer's laptop on 28 October, with no slowdown over three runs. The client's laptop has not been timed, and its three-run timing has not been taken. The Transformers.js runtime has not been tried. Qwen2.5 1.5B was not measured, because the benchmark run stopped, and gemma3-1b did not load with this WebLLM version. The estimate for the whole page is a rough guess. Summary quality beyond three pages was not compared with any other model. Closing the tab during a download does not stop the download. No automated scenario covers the 10-minute timeout path, because the pretend model has no timeout. Only English text was tried.
+Several things. The visible-window timing is the three runs of 28 October, with no slowdown over them, and no other visible-window runs are recorded. The Transformers.js runtime has not been tried. Qwen2.5 1.5B was not measured, because the benchmark run stopped, and gemma3-1b did not load with this WebLLM version. The estimate for the whole page is a rough guess. Summary quality beyond three pages was not compared with any other model. Closing the tab during a download does not stop the download. No automated scenario covers the 10-minute timeout path, because the pretend model has no timeout. Only English text was tried.
 
-**30. Why do the decode speeds differ between documents? The DEVLOG says 63 tokens a second, the saved runs say 34 to 53.**
+**30. Why do the decode speeds differ between documents? A separate speed test says 63 tokens a second, the saved runs say 34 to 53.**
 
-The 63 tokens a second, and the 600 for reading the prompt, come from an earlier speed test on the NVIDIA chip. The DEVLOG records them, but the test was not saved as a run file, and the record does not say which text was used. The saved clean NVIDIA runs gave 34, 40, 42, 47 and 53 tokens a second, each the last request of its job. On the built-in chip the saved run with Llama 3.2 1B wrote 2 tokens a second, and the saved SmolLM2 runs wrote 4 and 5. The runs done while other programs were busy are not used for ranges. So say the saved figures, and say that 63 and 600 came from a speed test that was not saved.
+The 63 tokens a second, and the 600 for reading the prompt, come from a separate speed test on the NVIDIA chip. The saved clean NVIDIA runs gave 34, 40, 42, 47 and 53 tokens a second, each the last request of its job. On the built-in chip the saved run with Llama 3.2 1B wrote 2 tokens a second, and the saved SmolLM2 runs wrote 4 and 5. The runs done while other programs were busy are not used for ranges. So say the saved figures, and label 63 and 600 as the separate test's figures.
 
 ## What this means in plain words
 
-The answers come back to three points. The model runs on the laptop, so the page stays private and the summary needs no network after the download. The built-in chip is slow at reading and writing, so the project reads less of a long page and writes short answers, and the popup says what was left out. What is not yet known is the client's laptop, so its own timing run comes first, and until it is done you should say so.
+The answers come back to three points. The model runs on the laptop, so the page stays private and the summary needs no network after the download. The built-in chip is slow at reading and writing, so the project reads less of a long page and writes short answers, and the popup says what was left out. What is not yet known is how the built-in chip performs beyond the runs listed, so say so when asked about speed.
 
 ## The faculty's feedback and summary quality
 

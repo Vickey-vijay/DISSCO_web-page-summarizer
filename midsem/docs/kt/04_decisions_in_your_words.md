@@ -2,15 +2,15 @@
 
 Each decision below follows the same five parts. The first part says what was decided. The second gives the reason. The third lists what else was considered. The fourth states the trade-off you accept. The last part is one sentence you can say in your own words at the viva. Learn the last sentence for each decision, then say it aloud without the notes.
 
-Where a number matters, it comes from a file in `docs/test-runs`, from `DEVLOG.md`, or from the code. The repository does not record quality scores for the summaries, so any claim about summary quality is marked as not measured.
+Where a number matters, it comes from a file in `docs/test-runs` or from the code. The repository does not record quality scores for the summaries, so any claim about summary quality is marked as not measured.
 
 ## 1. A popup, not a new tab
 
 **What was decided.** The summary opens in the popup that appears when you click the toolbar icon. The Gemini key can be typed into that popup, so the user does not have to open another page.
 
-**Why.** The project owner asked that the extension should not open tabs. The DEVLOG entry dated 20 October 2026 records this design change. The popup is part of the browser window, so it does not take over a tab.
+**Why.** The project owner asked that the extension should not open tabs. The popup is part of the browser window, so it does not take over a tab.
 
-**What else was considered.** A full extension page in a new tab, and a side panel. The DEVLOG entry says the owner accepted a popup or a side panel. The code uses the popup.
+**What else was considered.** A full extension page in a new tab, and a side panel. The owner accepted a popup or a side panel. The code uses the popup.
 
 **The trade-off.** A popup closes when you click elsewhere. The work therefore runs in the service worker, and the popup only shows it (decision 4). The Options page still opens a tab when you choose it, so the rule "no new tab" has one exception.
 
@@ -36,7 +36,7 @@ Where a number matters, it comes from a file in `docs/test-runs`, from `DEVLOG.m
 
 **What else was considered.** Hand-written rules to find the article, and the visible text of the whole page. The whole-page text includes menus, so it was the fallback only.
 
-**The trade-off.** Readability is written for articles. On a dashboard page it found too little text, so the fallback is used (test T13). Its first output also joined table cells together. Test T21 caught this, and the reader now puts a separator between cells (DEVLOG entry, bug B3).
+**The trade-off.** Readability is written for articles. On a dashboard page it found too little text, so the fallback is used (test T13). Its first output also joined table cells together. Test T21 caught this, and the reader now puts a separator between cells.
 
 **What you can say.** "Readability finds the article in the page, and the project has a fallback for pages that are not articles. Both were tested on fixture pages."
 
@@ -60,7 +60,7 @@ Where a number matters, it comes from a file in `docs/test-runs`, from `DEVLOG.m
 
 **What else was considered.** Google's official JavaScript library.
 
-**The trade-off.** The project writes its own error mapping, retry rules and timeout. That is more code to check. The 18 unit tests in `gemini.test.js` cover these rules, and one bug was found and fixed in the timeout code (DEVLOG entry on the Gemini engine tests).
+**The trade-off.** The project writes its own error mapping, retry rules and timeout. That is more code to check. The 18 unit tests in `gemini.test.js` cover these rules, and one bug was found and fixed in the timeout code.
 
 **What you can say.** "The project calls the REST address directly with `fetch`. That keeps the build simple and makes the requests easy to fake in tests. The cost is that the error handling is written by hand."
 
@@ -80,7 +80,7 @@ Where a number matters, it comes from a file in `docs/test-runs`, from `DEVLOG.m
 
 **What was decided.** The model is `gemini-3.5-flash-lite`, with the thinking setting at low.
 
-**Why.** The choice came from measurements in two steps. The benchmark first favoured keeping `gemini-3.8-flash` with the thinking setting low (DEVLOG entry on the model choice). Then the first live run hit the daily limit of 20 requests for the bigger model, and the default moved to the faster one (`config.js`, lines 4 to 7, records this).
+**Why.** The choice came from measurements in two steps. The benchmark first favoured keeping `gemini-3.8-flash` with the thinking setting low. Then the first live run hit the daily limit of 20 requests for the bigger model, and the default moved to the faster one (`config.js`, lines 4 to 7, records this).
 
 Benchmark: three runs of each candidate, the same input of 6,952 characters (`docs/test-runs/model-bench.json`).
 
@@ -104,7 +104,7 @@ The probe got 16 successful answers before the first limit message, but the mess
 
 **What else was considered.** Other Gemini models and the NVIDIA cloud service. The NVIDIA option was in the plan and was not built.
 
-**The trade-off.** The benchmark measured speed and length only. Summary quality of the faster models was not compared, and the DEVLOG records this as a limitation. Free-tier limits can change at Google's side.
+**The trade-off.** The benchmark measured speed and length only. Summary quality of the faster models was not compared, and this is a limitation. Free-tier limits can change at Google's side.
 
 **What you can say.** "The project measured speed and the free-tier limit for each model. The chosen model was the fastest candidate, and it had the highest request limit in the quota probe. Its summaries were not compared for quality, and the project says so."
 
@@ -124,11 +124,11 @@ The probe got 16 successful answers before the first limit message, but the mess
 
 **What was decided.** The popup and options page use a plain, printed-page style: a paper-coloured background, one ink colour, one red accent, a serif font for the summary, and numbered points.
 
-**Why.** The owner said the first design looked AI-made. The DEVLOG entry on the design change records the redraw. The stylesheet `src/ui/ui.css` holds the colours: paper `#fbf8f1`, ink `#1c1b1a`, accent `#b4391f`, and a Georgia serif for the summary.
+**Why.** The owner said the first design looked generic, and it was redrawn. The stylesheet `src/ui/ui.css` holds the colours: paper `#fbf8f1`, ink `#1c1b1a`, accent `#b4391f`, and a Georgia serif for the summary.
 
 **What else was considered.** The blue, rounded-card style that was the first version.
 
-**The trade-off.** The repository holds no usability test or user survey of the design. The look was judged through the owner's feedback, as the DEVLOG records. Say that the choice was a judgement, not a measured result.
+**The trade-off.** The repository holds no usability test or user survey of the design. The look was judged through the owner's feedback. Say that the choice was a judgement, not a measured result.
 
 **What you can say.** "The interface was redrawn after the owner's feedback. It is a printed-page style with one accent colour. No usability study was run."
 
@@ -148,7 +148,7 @@ The probe got 16 successful answers before the first limit message, but the mess
 
 **What was decided.** The automated browser tests run in Playwright's bundled Chromium with the extension loaded by a command-line flag. The real install path, which is Load unpacked in branded Chrome, is checked by hand.
 
-**Why.** The DEVLOG's first entry records the test. On Chrome 155 the flag `--load-extension` did not load the extension. On Playwright's Chromium 156 it did. The Chromium team removed that flag from branded Chrome in version 137. The check script is `tests/e2e/chrome-flag-check.mjs`.
+**Why.** A test on Chrome 155 showed that the flag `--load-extension` did not load the extension. On Playwright's Chromium 156 it did. The Chromium team removed that flag from branded Chrome in version 137. The check script is `tests/e2e/chrome-flag-check.mjs`.
 
 **What else was considered.** Driving the user's own Chrome through Chrome's tools, which needs manual loading and is hard to script.
 

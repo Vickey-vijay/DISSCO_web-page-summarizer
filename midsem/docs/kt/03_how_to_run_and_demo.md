@@ -9,7 +9,7 @@ This chapter takes you from a clean Windows computer to a working summary. It th
 - A free Gemini API key from `https://aistudio.google.com/apikey`. Keep the key private. Do not paste it into a document or a chat.
 - An internet connection.
 
-You do not need Node.js to use the extension. Node.js is needed only for the developer tests, which you run with `setup.bat --dev`.
+You do not need Node.js to use the extension. Node.js is needed only for the test tools, which you run with `setup.bat --dev`.
 
 ## Step 1: run setup.bat
 
@@ -18,7 +18,7 @@ Double-click `setup.bat` in the project folder. It does four things and says eac
 1. It looks for Google Chrome in the usual install folders and in the Windows registry.
 2. It reads the Chrome version. If the version is older than 116, setup stops. If the version cannot be read, setup continues and says so.
 3. It runs `scripts\check-extension.ps1`. That script checks that `manifest.json` reads, that it is Manifest V3, and that every file the manifest names is present.
-4. It skips the developer tools, unless you typed `--dev`. It says that you do not need them.
+4. It skips the test tools, unless you typed `--dev`. It says that you do not need them.
 
 When it succeeds, the window ends with "SETUP COMPLETE." and "Next step: double-click run.bat". Setup writes a log file, `setup.log`, and a marker file, `.setup-ok`, that holds the Chrome path. The window waits for a key press at the end. Set `SETUP_NOPAUSE=1` to skip the wait, which only the automated checks do.
 
@@ -26,7 +26,7 @@ When it succeeds, the window ends with "SETUP COMPLETE." and "Next step: double-
 
 Double-click `run.bat`. It first checks that `.setup-ok` exists. Then it copies the project folder path to the clipboard, opens Chrome on `chrome://extensions`, waits two seconds, and opens a Wikipedia article about lighthouses. It prints four steps.
 
-Chrome no longer lets a script load an extension by itself. The project's own log says the branded Chrome build removed the command-line flag that did this (see `DEVLOG.md`, the first entry). So `run.bat` opens the page and shows you the steps.
+Chrome no longer lets a script load an extension by itself. The branded Chrome build removed the command-line flag that did this. So `run.bat` opens the page and shows you the steps.
 
 ## Step 3: load the extension in Chrome
 
@@ -44,7 +44,7 @@ You can also right-click the icon, choose Options, paste the key and click Save.
 
 ## The viva demo
 
-Run this once in the order shown, with the Lighthouse article open. The timings are the last measured values for this page in the live runs of 20 October 2026 (`docs/test-runs/live-measurements.md`). Your times will differ.
+Run this once in the order shown, with the Lighthouse article open. The timings are the last measured values for this page in the live runs (`docs/test-runs/live-measurements.md`).
 
 | Step | What to open | What to press | What to say |
 |---|---|---|---|
@@ -95,4 +95,4 @@ Three things are not finished in the repository, so check them yourself.
 
 - **The manual check in the real Chrome has no results.** `docs/MANUAL_SMOKE_TEST.md` lists eleven steps, and its results column is empty. The screenshots it asks for, M01 to M06, are not in `docs/screenshots`. Run the steps once on your computer and record the results. Until then, say that the Load unpacked path was checked on Playwright's Chromium, and that the real-Chrome check is planned.
 - **The wording in that manual document is older than the code.** Step 4 expects "Add your key in Options first", and step 10 expects "Check it in Options". The popup now says "Paste your Gemini key in the Key box" and "Paste a correct key in the Key box". Use the wording the popup shows.
-- **The test script for setup has no recorded results.** `tests/bat/test-bat-scripts.ps1` has eight checks. Its results are not in the repository: [to be measured]. The script itself says it does not cover the clipboard step or the Chrome-not-found branch.
+- **The test script for setup has no recorded results.** `tests/bat/test-bat-scripts.ps1` has eight checks. Its results are not in the repository. The script itself says it does not cover the clipboard step or the Chrome-not-found branch.

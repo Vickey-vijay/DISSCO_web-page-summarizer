@@ -1,6 +1,6 @@
 # Errors and fallbacks
 
-Every failure in Version 2 ends in one code and one short plain message. The sentences are in `src/core/errors.js`, and the codes travel from the hidden page to the service worker and then to the popup. The extension never shows the reader a raw message from WebLLM or from Chrome. Some codes also trigger a change of plan, such as a retry with the smaller model, and then a notice explains it. This chapter lists every code, shows how the engine's free-text errors become codes, and says what is saved after each outcome. It describes the code as it is now. The behaviour seen before the fixes is kept only as a short note, and the DEVLOG rows dated 21 October 2026 tell those stories.
+Every failure in Version 2 ends in one code and one short plain message. The sentences are in `src/core/errors.js`, and the codes travel from the hidden page to the service worker and then to the popup. The extension never shows the reader a raw message from WebLLM or from Chrome. Some codes also trigger a change of plan, such as a retry with the smaller model, and then a notice explains it. This chapter lists every code, shows how the engine's free-text errors become codes, and says what is saved after each outcome. It describes the code as it is now. The behaviour seen before the fixes is kept only as a short note.
 
 The raw detail of an error goes to the console. It is also stored in the job record, under the key `job:<tabId>` in session storage, although the popup never shows it. The comment at the top of `errors.js` says the detail "only goes to the console", which is true for the screen but not for the storage.
 
@@ -94,9 +94,9 @@ Table: Examples from the unit tests, and the code each one gives
 
 The memory pattern now matches "oom" only as a whole word. Before the fix it matched the letters inside other words, so a message containing "room" would have been read as a memory error. A unit test covers the change.
 
-One weakness remains. At the loading step, any message containing "cache" counts as a download failure. The spike error recorded in the DEVLOG, "Failed to execute 'open' on 'CacheStorage': Unexpected internal error", contains "cache". Under the current rules it would show the download message, which is wrong for that cause. The real WebLLM error texts are known only from that one spike message. The other patterns were written from expected wording and checked with sample strings.
+One weakness remains. At the loading step, any message containing "cache" counts as a download failure. The error from the early spike, "Failed to execute 'open' on 'CacheStorage': Unexpected internal error", contains "cache". Under the current rules it would show the download message, which is wrong for that cause. The real WebLLM error texts are known only from that one spike message. The other patterns were written from expected wording and checked with sample strings.
 
-The window message was the gap behind a vague error in the owner's real Chrome on 24 October. On the Intel chip, with the Wikipedia "Lighthouse" page, the popup said "Something went wrong inside the extension. Try again." with no reason. The DEVLOG attributes that message to the classifier, which did not know WebLLM's window message, so the error fell through to SERVICE_ERROR. The detail was not on screen at the time, so the exact text of that run is not in the repository. The window message now maps to CONTEXT_TOO_LONG.
+The window message was the gap behind a vague error in the owner's real Chrome on 24 October. On the Intel chip, with the Wikipedia "Lighthouse" page, the popup said "Something went wrong inside the extension. Try again." with no reason. The classifier did not know WebLLM's window message, so the error fell through to SERVICE_ERROR. The detail was not on screen at the time, so the exact text of that run is not in the repository. The window message now maps to CONTEXT_TOO_LONG.
 
 **What this means in plain words.** The engine's free-text errors are sorted into the codes by looking for key words. The memory word now has to stand alone, but the download pattern still reads any "cache" message as a download problem.
 
@@ -105,7 +105,7 @@ The window message was the gap behind a vague error in the owner's real Chrome o
 The extension has three routes to the smaller model, SmolLM2 360M. The main model, Llama 3.2 1B, is the default everywhere, including on built-in graphics. Before 26 October the extension also switched to SmolLM2 by itself when the hidden page reported a built-in Intel chip. That automatic switch is removed. The first two routes are decided before anything loads, and the third only after a failed load.
 
 1. Quality: Fast. The reader chooses SmolLM2 under Settings. The choice is stored, the model line follows it, and the stats record `modelSwitchReason` as `quality-fast`. Nothing is saved as a fallback, and no notice appears, because the reader chose it.
-2. Small machines. `chooseModel` picks the small model when the browser reports less than 8 GB of memory. Chrome caps that report at 8, so only machines reporting less than 8 are affected. The rule has not been seen on real low-memory hardware: [to be measured].
+2. Small machines. `chooseModel` picks the small model when the browser reports less than 8 GB of memory. Chrome caps that report at 8, so only machines reporting less than 8 are affected. The rule has not been seen on real low-memory hardware.
 3. A failed load. If the primary model fails to load with `GPU_MEMORY` or `MODEL_LOAD_FAILED`, the engine retries once with SmolLM2. This is the only route that saves a choice, and the only route that can show the notice.
 
 `src/engines/local.js`
@@ -153,7 +153,7 @@ Each answer has ten minutes. Until 24 October 2026 the limit was 180 seconds, an
       });
 ```
 
-The job then stops. The parts already finished are discarded, because a summary is only saved when every part and the merge are done. The reader sees the timeout message and can press again. No automated test covers the TIMEOUT path. The pretend model has no timeout, and the logic lives in the real engine. The unit test checks only that a `TIMEOUT` code passes through unchanged. Whether `interruptGenerate` stops the earlier answer completely is not tested: [to be measured].
+The job then stops. The parts already finished are discarded, because a summary is only saved when every part and the merge are done. The reader sees the timeout message and can press again. No automated test covers the TIMEOUT path. The pretend model has no timeout, and the logic lives in the real engine. The unit test checks only that a `TIMEOUT` code passes through unchanged. Whether `interruptGenerate` stops the earlier answer completely is not tested.
 
 An empty answer is a different case. The engine trims the text, and if nothing is left it reports `EMPTY_ANSWER`. A second case is a repeated safety sentence. The small model sometimes answers with the safety sentence of its prompt and an empty "Summary:" label. `stripPageMarkers` now removes both, so such an answer becomes `EMPTY_ANSWER`. Before 26 October the saved Fast answer for the Lighthouse page was exactly that text and was shown as a summary (`docs/test-runs/v2-local-intel-fast.md`). The pretend model mode `empty` shows the message in scenario V13. Nothing is saved, and the reader can press again.
 
@@ -183,7 +183,7 @@ async function sweepOrphans() {
 }
 ```
 
-The popup has a second check. A job that has not been updated for five minutes is shown as interrupted, even if the record still says running. Before the fix, that limit was three minutes, the same length as the 180-second answer timeout, so a slow answer could appear interrupted while it was still running (DEVLOG, 21 October). The answer limit is now ten minutes, longer than this five-minute limit. So the keep-alive message that the hidden page sends to the worker every ten seconds while it works also refreshes the update time of every running job (DEVLOG, 24 October). A working job is not shown as dead, however long one answer takes. Scenario V20 stops the workers on purpose and checks that the job becomes `INTERRUPTED`. The screenshot `ui-17-interrupted.png` shows the popup (pretend model).
+The popup has a second check. A job that has not been updated for five minutes is shown as interrupted, even if the record still says running. Before the fix, that limit was three minutes, the same length as the 180-second answer timeout, so a slow answer could appear interrupted while it was still running. The answer limit is now ten minutes, longer than this five-minute limit. So the keep-alive message that the hidden page sends to the worker every ten seconds while it works also refreshes the update time of every running job. A working job is not shown as dead, however long one answer takes. Scenario V20 stops the workers on purpose and checks that the job becomes `INTERRUPTED`. The screenshot `ui-17-interrupted.png` shows the popup (pretend model).
 
 ![Pretend model: the interrupted message, shown after the service worker was stopped mid-job](../screenshots/ui-17-interrupted.png)
 
@@ -191,7 +191,7 @@ The popup has a second check. A job that has not been updated for five minutes i
 
 Two things cancel a job. When the tab closes, its record is removed and the job is told to stop. When the tab moves to another page and the reader presses again, the old job is stopped and replaced. Writes from the old job are dropped, because each write checks the job id.
 
-The stop signal is checked only between parts and before each merge call. An answer that is already running finishes first. The download is not stopped either. `prepare()` in `src/engines/local.js` does not read the signal, so a download that is in progress when the tab closes runs to the end, the model is kept, and the job stops before its first part. This is an open limit. The repository does not test it: [to be measured].
+The stop signal is checked only between parts and before each merge call. An answer that is already running finishes first. The download is not stopped either. `prepare()` in `src/engines/local.js` does not read the signal, so a download that is in progress when the tab closes runs to the end, the model is kept, and the job stops before its first part. This is an open limit. The repository does not test it.
 
 A cancelled job returns without writing anything. The message "Cancelled." exists, but the reader never sees it. Scenarios V21 and V22 check the two visible results: a press on a new page gets a reply within four seconds, and no record is left for a closed tab.
 
@@ -213,7 +213,7 @@ A page that needs more than 12 parts is refused as too long (`TOO_LONG`, scenari
 
 ## Downloads and computers that cannot run the model
 
-A failed download is recorded as `MODEL_DOWNLOAD_FAILED`, and the reader sees the message in `ui-14-download-failed.png` (pretend model). Scenario V12 checks that nothing is saved, that the choice is not changed, that the model is not marked as stored, and that a later press succeeds once the download works. The message says that what was already downloaded is kept. The pretend model cannot show a real partial download, so this claim is untested: [to be measured].
+A failed download is recorded as `MODEL_DOWNLOAD_FAILED`, and the reader sees the message in `ui-14-download-failed.png` (pretend model). Scenario V12 checks that nothing is saved, that the choice is not changed, that the model is not marked as stored, and that a later press succeeds once the download works. The message says that what was already downloaded is kept. The pretend model cannot show a real partial download, so this claim is untested.
 
 ![Pretend model: the download stopped, with the message that says what was already downloaded is kept](../screenshots/ui-14-download-failed.png)
 
@@ -242,7 +242,7 @@ Almost every error above was forced with the pretend model. The offscreen page a
 
 Four codes have no browser scenario that asserts them. `TIMEOUT` and `MODEL_LOAD_FAILED` appear only in unit tests. `EXTRACT_FAILED` appears in no test. `CONTEXT_TOO_LONG` is forced by scenario V25 and `SERVICE_ERROR` by scenario V27. `CANCELLED` has a unit test for its conversion, and V21 and V22 exercise the path without asserting the code.
 
-Three real failures are recorded in the repository. The first is the spike of 21 October 2026, where the DEVLOG records that Cache Storage failed inside the hidden page with `UnknownError: Failed to execute 'open' on 'CacheStorage': Unexpected internal error`. The fix was to store the model in IndexedDB, not a fallback. The real-model runs in `finalsem/docs/test-runs/` all ended with a summary except one. The second is the Intel Wikipedia run, `v2-local-intel-wikipedia-before-fix.md`, which ended in TIMEOUT after 615.6 seconds at the old 180-second limit. The third is the vague message in the owner's real Chrome on 24 October, described above. The slow Intel runs are slow, not failed. The DEVLOG also records that an offline test blocked the extension's own page. That was a fault in the test setup, not an error code.
+Three real failures are recorded in the repository. The first is the spike of 21 October 2026, where Cache Storage failed inside the hidden page with `UnknownError: Failed to execute 'open' on 'CacheStorage': Unexpected internal error`. The fix was to store the model in IndexedDB, not a fallback. The real-model runs in `finalsem/docs/test-runs/` all ended with a summary except one. The second is the Intel Wikipedia run, `v2-local-intel-wikipedia-before-fix.md`, which ended in TIMEOUT after 615.6 seconds at the old 180-second limit. The third is the vague message in the owner's real Chrome on 24 October, described above. The slow Intel runs are slow, not failed. An earlier offline test also blocked the extension's own page. That was a fault in the test setup, not an error code.
 
 **What this means in plain words.** Most errors were produced on purpose, so the handling has been checked. The real runs produced three failures: a spike error, a timeout on a long page, and a vague message in the owner's Chrome.
 

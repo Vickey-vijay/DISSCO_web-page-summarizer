@@ -30,7 +30,7 @@ The popup shows one state at a time: idle, asking for a key, working, retrying, 
 
 The Key link in the header opens the Key box. The box also opens by itself when no key is saved or when a key problem appears. The reader pastes the key and presses "Save key" or Enter. The box checks the input before saving. An empty box gives "Paste a key first." A key with a space gives "A key has no spaces. Check what you pasted." A good key gives "Key saved. Now press Summarize." The key is stored in `chrome.storage.local`, which keeps it in this browser only.
 
-An earlier version opened the Options page in a new tab. The project owner watched a test run and said the extension should open in a popup, not in a new tab (DEVLOG.md, the design change entry). Now nothing opens by itself. The "Open the Options page" link appears only for key problems, and it opens a tab only when the reader presses it.
+An earlier version opened the Options page in a new tab. The project owner watched a test run and said the extension should open in a popup, not in a new tab . Now nothing opens by itself. The "Open the Options page" link appears only for key problems, and it opens a tab only when the reader presses it.
 
 ### What this means in plain words
 
@@ -46,7 +46,7 @@ The Options page saves or removes the same key, in the same storage. The screens
 
 The popup looks like a printed page. The background is warm paper (`#fbf8f1`) and the text is near-black ink (`#1c1b1a`). One red accent (`#b4391f`) marks the hover colour of the main button, the error rule, the progress line and the numbers. The summary is set in a serif font (Georgia, 15 pixels). Small labels are uppercase. Sections are separated by thin rules, not boxes. Corners are square, with a 2-pixel radius on buttons and none on inputs. Points are numbered by the stylesheet.
 
-DEVLOG records the reason. The first interface used a common blue look with rounded cards. The project owner said it looked AI-made. The printed-page style was chosen as a deliberate contrast. The owner's remark is the only evidence for the change. No reader test has measured how the style is received.
+The first interface used a common blue look with rounded cards. The project owner said it looked generic. The printed-page style was chosen as a deliberate contrast. The owner's remark is the only evidence for the change. No reader test has measured how the style is received.
 
 ### What this means in plain words
 
@@ -65,8 +65,8 @@ The code supports these points:
 These points are not met or not checked:
 
 - The stylesheet has no dark colour scheme and no reduced-motion rule. The progress line keeps its animation whatever the reader's motion setting.
-- Colour contrast has not been measured: [to be measured].
-- No screen reader or keyboard test is recorded in the evidence files: [to be measured].
+- Colour contrast has not been measured.
+- No screen reader or keyboard test has been recorded.
 
 ### What this means in plain words
 

@@ -119,7 +119,7 @@ The key is stored unencrypted on this computer. Anyone who can read this Chrome 
 Version 1 is defined in the PRD as the cloud version. Offline use is Version 2 (requirements FR6 and FR7). No local model is built, so nothing can run offline yet. That is the design, not something that was missed.
 
 **How do you know the summary is good?**
-The repository does not measure summary quality. The live summaries are saved in `docs/test-runs/live-summaries.md`, exactly as the popup showed them, and one phrase in the MDN summary reads oddly. The model can still get a fact wrong, so the honest check is for a person to compare the summary with the page. Accuracy is [to be measured].
+The repository does not measure summary quality. The live summaries are saved in `docs/test-runs/live-summaries.md`, exactly as the popup showed them, and one phrase in the MDN summary reads oddly. The model can still get a fact wrong, so the honest check is for a person to compare the summary with the page. Accuracy has not been measured.
 
 **Why refuse a long page instead of summarizing part of it?**
 The limit protects the free quota, because a page over 30 parts would make many requests. In a test run with the limit lowered to 10 parts, the World War II article needed 22 parts and was refused with TOO_LONG before any request was sent. The user can try a shorter page.
@@ -141,8 +141,8 @@ Version 2 is planned to replace the cloud engine with a small model that runs in
 **What is the engine seam?**
 The pipeline talks to the engine through two functions: one that summarizes a part, and one that merges summaries. Any engine that offers those two functions can be plugged in. The pipeline itself does not change.
 
-**What must still be done before the midsem demo?**
-Record the manual install steps in real Chrome. Run both test suites on the current code and record the results. Update the wording in the manual test document so it matches the messages the popup shows.
+**What is still open before the midsem demo?**
+The manual install steps in real Chrome are not yet recorded. The two test suites should be run on the current code and their results recorded. The wording in the manual test document should match the messages the popup shows.
 
 ## The faculty's feedback and summary quality
 

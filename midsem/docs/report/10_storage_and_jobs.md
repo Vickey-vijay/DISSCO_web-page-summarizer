@@ -12,7 +12,7 @@ The extension uses two storage areas. Both belong to the extension, not to the p
 
 ![Storage model: local storage for the key, session storage for the job record](../figures/F11_storage_model.png)
 
-Reading the figure: the left box is `chrome.storage.local`. It holds the saved key (`apiKey`) and a box of test-only settings that the reader never sees. The right box is `chrome.storage.session`, which holds one job record per tab, keyed `job:<tabId>`. The service worker writes and deletes these records, and the popup reads them. The caption says local storage survives restarts and session storage is cleared when the browser closes. Two details differ from the code. The figure says the Options page saves the key, but the popup's Key box also saves it (`popup.js`). The figure also leaves out `jobId`, which the code stores in every record.
+Reading the figure: the left box is `chrome.storage.local`. It holds the saved key (`apiKey`) and a box of test-only settings that the reader never sees. The right box is `chrome.storage.session`, which holds one job record per tab, keyed `job:<tabId>`. The service worker writes and deletes these records, and the popup reads them. The caption says local storage survives restarts and session storage is cleared when the browser closes. The popup's Key box and the Options page both save the key (`popup.js`).
 
 Table: What is stored, where, and for how long
 
@@ -114,7 +114,7 @@ The finished summary waits in the tab's record. Reopening the popup shows it aga
 
 ## What went wrong while building it
 
-The popup checked for a dead job only when it opened or storage changed. A dead worker writes nothing, so the check never ran. The popup now re-checks every five seconds (DEVLOG, bug B2). A cleanup handler could not win against a job that kept running, so the fix stopped the work as well as the cleanup (DEVLOG, bug B4).
+The popup checked for a dead job only when it opened or storage changed. A dead worker writes nothing, so the check never ran. The popup now re-checks every five seconds. A cleanup handler could not win against a job that kept running, so the fix stopped the work as well as the cleanup.
 
 ## How it was tested
 

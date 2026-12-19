@@ -1,6 +1,6 @@
 # How a language model works
 
-This chapter explains the AI part of the project for a reader who has never studied it. It starts with the everyday idea behind a language model, then explains the words that appear in the project's settings: parameters, tokens, the context window and temperature. It then shows how the model reads and writes, using the numbers measured on the developer laptop, and why its summaries sometimes go wrong. Each section gives an everyday comparison first and then this project's numbers. Every number names its source.
+This chapter explains the AI part of the project for a reader who has never studied it. It starts with the everyday idea behind a language model, then explains the words that appear in the project's settings: parameters, tokens, the context window and temperature. It then shows how the model reads and writes, using the numbers measured on the laptop, and why its summaries sometimes go wrong. Each section gives an everyday comparison first and then this project's numbers. Every number names its source.
 
 The chapter does not explain how a model is trained. This project downloads a finished model and does not train one. Training is general background only, and nothing in the report depends on it.
 
@@ -59,7 +59,7 @@ Speed is also counted in tokens. A speed of 40 tokens a second means the model w
 
 A desk can hold only so many pages at a time. The context window is the desk of a language model. Everything in one request must fit on it: the instructions, the page text and the answer.
 
-The Llama 3.2 1B model has a window of 4,096 tokens. This figure is recorded in `finalsem/docs/DECISIONS.md` (decision D1). The requests normally stay well inside it. A part that still does not fit is cut in half and summarized as its two halves (chapters 11 and 13). A part of about 1,500 tokens, the instruction text of about 520 characters (about 130 tokens by the same rule), and an answer of at most 300 tokens for a part, or 320 for the final summary, add up to about 2,000 tokens.
+The Llama 3.2 1B model has a window of 4,096 tokens. The requests normally stay well inside it. A part that still does not fit is cut in half and summarized as its two halves (chapters 11 and 13). A part of about 1,500 tokens, the instruction text of about 520 characters (about 130 tokens by the same rule), and an answer of at most 300 tokens for a part, or 320 for the final summary, add up to about 2,000 tokens.
 
 The window does not explain why the part size is 6,000 characters. The configuration file gives the reason: a small local model reads less at once than a cloud model, so the parts are smaller than the 8,000 characters that Version 1 used (`src/core/config.js`). The window is the upper limit, and the part size is the choice made below that limit.
 
@@ -69,7 +69,7 @@ Long pages are cut because they do not fit in one request and because a short re
 
 Reading the figure: the 36,752-character Lighthouse page is cut into seven parts of at most 6,000 characters. Each part gets its own summary. The seven summaries then go into one merge request, in page order, and the merge gives the final summary. The timeline is the clean run of 74.1 seconds, with the model already downloaded and loaded. The start takes 3.2 seconds, the parts take between 4.6 and 16.6 seconds each (part 6 is the longest), and the merge takes 13.9 seconds. The footer states that a page needing more than 12 parts is refused as TOO_LONG before any model work, and that this run made eight requests: seven for the parts and one for the merge.
 
-The reason for cutting pages is also given in the project's reference list. A 2023 study cited there found that language models use information in the middle of a long input less well than information at the start or the end (`abstract/abstract.md`, reference 6). The project did not measure this effect on its own model. It is cited as the reason for the design.
+The reason for cutting pages is also given in the references. A 2023 study cited there found that language models use information in the middle of a long input less well than information at the start or the end (reference 6). The project did not measure this effect on its own model. It is cited as the reason for the design.
 
 **What this means in plain words.** The model can hold only a limited amount of text in one request. The project cuts a long page into parts of about 1,500 tokens, so each request stays small and fast, and then joins the part summaries into one summary.
 
@@ -83,16 +83,16 @@ Table: Speeds of the Llama 3.2 1B model and the smaller model, by measurement
 
 | Measurement | Chip and model | Speed | Where the number comes from |
 |---|---|---|---|
-| Reading the prompt (prefill) | NVIDIA RTX 3050, Llama 3.2 1B | about 600 tokens a second | earlier speed test, recorded in `DEVLOG.md` on 21 October 2026; no saved run file, and the text used is not recorded |
+| Reading the prompt (prefill) | NVIDIA RTX 3050, Llama 3.2 1B | about 600 tokens a second | earlier speed test; no saved run file, and the text used is not recorded |
 | A 250-token prompt | NVIDIA RTX 3050, Llama 3.2 1B | about 1.5 seconds | same earlier speed test |
 | Writing (decode) | NVIDIA RTX 3050, Llama 3.2 1B | about 63 tokens a second | same earlier speed test |
 | Writing, saved clean runs (last request of each job) | NVIDIA RTX 3050, Llama 3.2 1B | 34 to 53 tokens a second | `v2-local-nvidia-cold-first-attempt.md` (47, 53, 34) and `v2-local-nvidia-offline.md` (40, 42) |
 | Writing, run made after the label fix, offline | NVIDIA RTX 3050, Llama 3.2 1B | 65 for the one request of the short article; 45 for the merge of the two-part article | `v2-local-nvidia-offline-after-label-fix.md` |
 | Writing, saved run before 26 October | built-in Intel chip, SmolLM2 360M (the automatic choice then) | 4 to 5 tokens a second | `v2-local-intel.md` |
 | Writing, saved run after 26 October | built-in Intel chip, Llama 3.2 1B (the default) | 1.8 to 2.0 tokens a second | `v2-local-intel-better.md` |
-| Writing, earlier speed test | built-in Intel chip, Llama 3.2 1B | about 2 tokens a second | earlier speed test, recorded in `DEVLOG.md` on 21 October 2026; no saved run file |
+| Writing, earlier speed test | built-in Intel chip, Llama 3.2 1B | about 2 tokens a second | earlier speed test; no saved run file |
 
-Two notes apply to the table. The speed test in the developer notes was a single measurement made while the extension was being built, so it is labelled as such. The saved clean runs, and the run made after the label fix, are the numbers this report relies on. Runs done while other programs were running are not used as speeds. The decode figure in each run file is the speed of the job's last request. For a long page that is the final merge. The code keeps only the statistics of the last answer (`src/engines/local.js`), so the tables do not show an average over all requests.
+Two notes apply to the table. The earlier speed test was a single measurement made while the extension was being built, so it is labelled as such. The saved clean runs, and the run made after the label fix, are the numbers this report relies on. Runs done while other programs were running are not used as speeds. The decode figure in each run file is the speed of the job's last request. For a long page that is the final merge. The code keeps only the statistics of the last answer (`src/engines/local.js`), so the tables do not show an average over all requests.
 
 The figure below shows the two stages on a page.
 
@@ -106,9 +106,9 @@ A check of the numbers agrees. The clean offline summary of the short article is
 
 ## Why reading is the slow part on built-in graphics
 
-On the developer laptop's built-in Intel chip, most of the time for one part goes to reading it. The benchmark measured one part of 6,000 characters, about 1,440 tokens, with each model in turn, and about 80 percent of a part's time goes to reading (`docs/test-runs/bench-models.md`, `finalsem/docs/DECISIONS.md`, D7). The chip reads at only 15 to 40 tokens a second, whichever model is used, so a part costs 36 to 90 seconds before the first word is written.
+On the laptop's built-in Intel chip, most of the time for one part goes to reading it. The benchmark measured one part of 6,000 characters, about 1,440 tokens, with each model in turn, and about 80 percent of a part's time goes to reading (`docs/test-runs/bench-models.md`). The chip reads at only 15 to 40 tokens a second, whichever model is used, so a part costs 36 to 90 seconds before the first word is written.
 
-Table: One part of 6,000 characters on the developer laptop's built-in Intel chip, by model (one run per model, 16-bit versions)
+Table: One part of 6,000 characters on the laptop's built-in Intel chip, by model (one run per model, 16-bit versions)
 
 | Model | Reading (tokens a second) | Writing (tokens a second) | Time for one part (seconds) |
 |---|---|---|---|
@@ -173,11 +173,11 @@ Table: Mistakes seen in real-model summaries, with the file that shows each one
 
 Reading the screenshot: a real-model capture from the clean Intel run, taken before the marker fix. The graphics note reads "Graphics: Intel (built into the processor). Answers can be slow. A separate graphics card is much faster." The summary begins with the line "<<<PAGE TEXT START>>>". The current code removes the markers from answers, so this screenshot shows the earlier behaviour.
 
-The run recorded as 207 s was done while other programs were using the processor. Its timing is not used in this report as a clean figure. Its summary text is used only as an example of a quality fault.
+The run that took 207 s was done while other programs were using the processor, so its timing is not a clean figure.
 
 The reversed fact is the most serious of these mistakes, because a reader could believe it. The copied markers are the easiest to see, and the code now removes them. The popup has no way to check a summary against the page after the model writes it, and the project does not check summaries against the source. The tests use a pretend model that returns fixed text, so they cannot find these faults. The real-model runs are the only place where they appear.
 
-A longer real example comes from the Intel chip. Before 26 October, when SmolLM2 360M was the automatic choice there, the seven-part Wikipedia article, 36,752 characters, took 616.4 seconds (`v2-local-intel-wikipedia.md`). Its saved summary is three short points in general terms, and two of them give counts (14,700 lighthouses, 54 diagrams and 651 photographs) that this report has not checked against the page. An earlier try with the older code wrote a longer summary (`v2-local-intel-wikipedia-second-try-old-code.json`). It contains a sentence that the change record marks as invented: a "1901" gas light, the "Dalén light", with "Agamassan (Aga)" as its substrate. This report treats that sentence as a slip of a small model and does not quote it as fact. The summaries of this article from the small model on the Intel chip are weak, and a reader should not rely on them. On 26 October the same article took 124.6 seconds with Llama 3.2 1B and the page shortened before reading (`v2-local-intel-better.md`). The run record describes its three summaries as accurate. This report has not checked them line by line against the page.
+A longer real example comes from the Intel chip. Before 26 October, when SmolLM2 360M was the automatic choice there, the seven-part Wikipedia article, 36,752 characters, took 616.4 seconds (`v2-local-intel-wikipedia.md`). Its saved summary is three short points in general terms, and two of them give counts (14,700 lighthouses, 54 diagrams and 651 photographs) that this report has not checked against the page. An earlier try with the older code wrote a longer summary (`v2-local-intel-wikipedia-second-try-old-code.json`). It contains invented facts: a "1901" gas light, the "Dalén light", with "Agamassan (Aga)" as its substrate. This report treats that sentence as a slip of a small model and does not quote it as fact. The summaries of this article from the small model on the Intel chip are weak, and a reader should not rely on them. On 26 October the same article took 124.6 seconds with Llama 3.2 1B and the page shortened before reading (`v2-local-intel-better.md`). The three summaries are described as accurate, but this report has not checked them line by line against the page.
 
 The prompts are written to reduce these faults, and their structure has four parts. The page text comes first and one short instruction comes after it, because the code comment says small models follow short, plain instructions best. The page text sits between two markers, and a safety line tells the model that the text is material to summarize and not instructions to follow. The part summaries are asked for in 3 to 5 short sentences with no bullets, so the merge step has less to read. The merge prompt asks for "page order, without repeating yourself".
 
@@ -262,7 +262,7 @@ The model writes one token at a time, and each token needs a full pass through t
 A small model has fewer stored numbers and follows instructions less reliably. In the runs, the Intel summary copied the start and end markers, and the 207-second run's summary repeated the merge instruction. The code now removes copied markers from answers. The prompts keep the page text clearly marked and reduce these faults, but they do not remove them, and the repeated merge wording is still open.
 
 **Why not use a larger model that writes better summaries?**
-A larger model needs more graphics memory and a larger download, and the 1B model already needs 879 MB. The product requirements note that Phi-3.5-mini would need about 2 GB to download (`prd.md`). The project did not test a larger model, so it does not measure how much better its summaries would be. On the built-in Intel chip, even the 1B model writes only about 2 tokens a second.
+A larger model needs more graphics memory and a larger download, and the 1B model already needs 879 MB. Phi-3.5-mini, for example, would need about 2 GB to download. The project did not test a larger model, so it does not measure how much better its summaries would be. On the built-in Intel chip, even the 1B model writes only about 2 tokens a second.
 
 **Can the summary be trusted to be correct?**
 Not without a check by the reader. The model can reverse a fact, as the Intel summary did with the lamp's light. The project does not compare a summary with the page after it is written, and the pretend-model tests return fixed text. The summary is useful for a first look at a page, and the reader should check the important points on the page.

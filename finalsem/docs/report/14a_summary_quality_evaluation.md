@@ -82,9 +82,9 @@ The raw summaries are in `evaluation/outputs/`, and the full table is in `evalua
 
 The datasets above are news. The extension is used on other pages, so 20 real pages were also tested: developer and product documentation, a book chapter, tutorials, encyclopedia and science articles, essays and blog posts, health and ocean fact sheets, and help and product pages. They run from about 1,500 to 28,000 characters, and more than half are longer than 6,000. Pages that showed a bot check or gave almost no text were left out. The text was read from each page with the extension's own page reader, and the addresses and date are listed in `evaluation/webpages/pages.csv`.
 
-**How the reference summaries were made.** No ready-made references exist for these pages. They were prepared with a general-purpose AI language model, different from the models being evaluated, from the full page text. Each is 2 to 4 sentences (56 words on average) and uses only what the page says. They were written and saved in the repository before either build summarized the pages. No person wrote them by hand, so they are weaker evidence than the publisher-written references of the two datasets, and they may favour summaries written in a similar style.
+**How the reference summaries were made.** No ready-made references exist for these pages. They were prepared with a general-purpose language model, different from the models being evaluated, from the full page text. Each is 2 to 4 sentences (56 words on average) and uses only what the page says. They were written and saved in the repository before either build summarized the pages. No person wrote them by hand, so they are weaker evidence than the publisher-written references of the two datasets, and they may favour summaries written in a similar style.
 
-**How coverage and faithfulness were rated.** The same AI model also read each model summary against its page and gave two marks from 1 to 5: coverage (are the main points there?) and faithfulness (does it say only what the page says?). The build names were hidden and the order shuffled, but the format often shows which build wrote a summary, so the rating was not fully blind. It is not a rating by independent people. A reason for every mark below 4 is in `pages.csv`.
+**How coverage and faithfulness were rated.** The same language model also read each model summary against its page and gave two marks from 1 to 5: coverage (are the main points there?) and faithfulness (does it say only what the page says?). The build names were hidden and the order shuffled, but the format often shows which build wrote a summary, so the rating was not fully blind. It is not a rating by independent people. A reason for every mark below 4 is in `pages.csv`.
 
 **Web pages, 20 pages** (reference summaries average 56 words)
 
@@ -109,7 +109,7 @@ The datasets above are news. The extension is used on other pages, so 20 real pa
 
 ## Limits of this evaluation
 
-- The two large sets are news. The web-page set is small (20 pages), and its references and ratings were prepared with an AI language model and not by independent people.
+- The two large sets are news. The web-page set is small (20 pages), and its references and ratings were prepared with a language model and not by independent people.
 - One reference summary is one person's version. A correct summary in other words scores low on ROUGE.
 - BERTScore compares meaning, but it does not check facts, and it is also affected by summary length.
 - 100 articles per set, 20 for the long articles, is a small sample. The intervals show how much the averages could move.

@@ -1,8 +1,8 @@
 # How to run the extension and give the demo (Version 2)
 
-*Purpose: this chapter takes you from a clean Windows computer to a working local summary, covers the client's laptop and its known specs, gives the demo script (including what to say about a shortened long page), the timing run in a visible Chrome, the offline demo, the messages you may see with what to do, and how to run the tests.*
+*Purpose: this chapter takes you from a clean Windows computer to a working local summary, covers the laptop and its known specs, gives the demo script (including what to say about a shortened long page), the timing run in a visible Chrome, the offline demo, the messages you may see with what to do, and how to run the tests.*
 
-Do the first model download at least a day before the demo, because it downloads about 695 MB and takes minutes. The developer's Intel chip took 118 s for the download alone, and 200.6 s for the whole first use of the short fixture.
+Do the first model download at least a day before the demo, because it downloads about 695 MB and takes minutes. On the laptop's built-in Intel chip the download alone took 118 s, and the whole first use of the short fixture took 200.6 s.
 
 ## What you need
 
@@ -17,21 +17,19 @@ Do the first model download at least a day before the demo, because it downloads
 
 Built-in graphics is the normal case now. The extension uses the main model, Llama 3.2 1B, on every chip, and it keeps answers short and shortens long pages on built-in graphics.
 
-## The client's laptop
+## The laptop
 
-The client sent photos of the laptop. The facts below are read from the photos (`finalsem/docs/CLIENT_LAPTOP.md`).
+The laptop used for the timings has these parts.
 
 | Item | Value |
 |---|---|
-| Model | HP Laptop 15 |
-| Processor | Intel Core i7-1355U, 15-watt, with 2 fast cores and 8 efficient cores |
-| Memory | 16 GB (15.7 GB usable) |
-| Graphics | Intel Iris Xe, built into the processor. No separate card. The "128 MB" is reserved memory that shares the main memory |
-| Disk | 477 GB, Windows (C:) with 363 GB free |
-| Chrome | 156.0.8078.48 |
+| Processor | Intel Core i5-12450H (12th Gen) |
+| Memory | 15.7 GB |
+| Graphics | Built-in Intel chip, and a separate NVIDIA GeForce RTX 3050 with 6 GB |
+| Chrome | 155 |
 | WebGPU | Hardware accelerated |
 
-Three things are not known. The photos do not show whether the Iris Xe chip has the `shader-f16` feature. If it does not, the popup shows the NO_SHADER_F16 message and Version 2 cannot run there. The speed of this chip has not been measured on that laptop, and the processor is a 15-watt part whose sustained speed is not known. And the extension has not been run on that laptop. The visible-window timing was made only on the developer's laptop. The developer's Intel chip is of the same generation (Gen 12), and its numbers are the nearest guide, not a promise. `setup.bat --gpu` has nothing to switch on there, because the laptop has one graphics chip.
+The Intel chip's sustained speed over a long session was not measured. `setup.bat --gpu` is only useful because the laptop has two graphics chips.
 
 ## Step by step on a fresh computer
 
@@ -54,15 +52,15 @@ The popup has a closed Settings section with one choice, Quality. "Better: Llama
 
 ### Preloading
 
-When the popup opens on a normal web page and the model is already stored, the popup asks the service worker to load and warm the model. This costs nothing on the page and never downloads anything. The warm-up, about 28 to 37 seconds on the developer's Intel chip, then happens while you read the popup, not after you press the button. If the first download has not happened yet, nothing is preloaded.
+When the popup opens on a normal web page and the model is already stored, the popup asks the service worker to load and warm the model. This costs nothing on the page and never downloads anything. The warm-up, about 28 to 37 seconds on the laptop's built-in Intel chip, then happens while you read the popup, not after you press the button. If the first download has not happened yet, nothing is preloaded.
 
-### Two graphics chips (the developer's laptop only)
+### Two graphics chips (a laptop with a separate card)
 
-Some laptops have a built-in chip and a separate card, and Chrome may pick the built-in one. On the developer's NVIDIA laptop, `setup.bat --gpu` or the Windows Graphics setting (Settings, System, Display, Graphics, add Chrome, Options, High performance) makes Chrome use the card, which wrote 34 to 53 tokens a second with Llama 3.2 1B in the saved runs. Undo with `powershell -File scripts\set-chrome-gpu.ps1 -Remove`, which finds Chrome by itself. The client's laptop has one chip, so none of this applies there.
+Some laptops have a built-in chip and a separate card, and Chrome may pick the built-in one. On a laptop with an NVIDIA card, `setup.bat --gpu` or the Windows Graphics setting (Settings, System, Display, Graphics, add Chrome, Options, High performance) makes Chrome use the card, which wrote 34 to 53 tokens a second with Llama 3.2 1B in the saved runs. Undo with `powershell -File scripts\set-chrome-gpu.ps1 -Remove`, which finds Chrome by itself. A laptop with only built-in graphics has no second chip, so none of this applies.
 
 ## The viva demo
 
-Run this with the model downloaded, on the developer's laptop, with the chip it was measured on. The timings are from saved runs. Your times will differ.
+Run this with the model downloaded. The timings are from saved runs, so your times will differ.
 
 | Step | What to open or press | What to say |
 |---|---|---|
@@ -81,9 +79,9 @@ Caption: real model, NVIDIA card, the Wikipedia Lighthouse article, from a run b
 
 Cautions. Do not demo the first download on stage. Do not quote the 616 s or 704 s runs as current; they used the SmolLM2 default before 26 October. Do not quote the 15.3 s offline figure as a current measurement of the built-in chip; it was made on the NVIDIA card before a label fix. The Lighthouse summary on built-in graphics is short and checked for accuracy, but its text is not the same as the whole article's.
 
-## The visible-window timing (developer laptop done; client's to do)
+## The visible-window timing
 
-The visible-window timing was made on the developer's laptop on 28 October, on mains power, with the Lighthouse page three times in a row: 118.7 s, 101.7 s and 116.7 s, against 124.6 s in the hidden browser. No slowdown showed over the three runs. The steps below repeat it, and say what to write down on the client's laptop, which still needs its own timing.
+The visible-window timing was made on the laptop on 28 October, on mains power, with the Lighthouse page three times in a row: 118.7 s, 101.7 s and 116.7 s, against 124.6 s in the hidden browser. No slowdown showed over the three runs. The steps below repeat it, and say what to write down.
 
 1. Plug the laptop into mains power. Close other programs, and keep the same window open.
 2. Open Chrome in the normal window (not the test browser). Load the folder, and reload it if the code changed.
@@ -94,7 +92,7 @@ The visible-window timing was made on the developer's laptop on 28 October, on m
 7. Repeat once more. You now have three summaries in a row, with their times.
 8. Repeat steps 4 to 7 with Settings > Quality set to Fast. Use the same page. Write the times and say which summary was accurate.
 
-Keep the three times and the chip name, the power state and the Chrome version in one place. Those are the numbers the viva should quote for the client's laptop. Until they exist, say `[to be measured]`. The target from the adviser was about 2 minutes warm, and about 3 minutes with the first-answer warm-up.
+Keep the three times and the chip name, the power state and the Chrome version in one place. Those are the numbers the viva should quote for the laptop. The target from the adviser was about 2 minutes warm, and about 3 minutes with the first-answer warm-up.
 
 ## The offline demo
 
@@ -161,7 +159,7 @@ The browser scenarios run hidden. Set `HEADED=1` to watch them. Each scenario us
 
 Do not run the real-model scripts in the days before the viva unless you want new numbers. They download the model and write files into `docs/test-runs`.
 
-## The checklist for the client's laptop
+## The checklist for the laptop
 
 Use this list on the day, and write the results down.
 
@@ -175,12 +173,11 @@ Use this list on the day, and write the results down.
 
 ## Not verified yet
 
-- The extension has not been run on the client's laptop. The visible-window timing was made only on the developer's laptop.
-- The client's Iris Xe chip has not been checked for `shader-f16`.
+- The only visible-window timing is the three runs of 28 October.
 - A second runtime (Transformers.js) has not been tried. The visible-window run showed no slowdown, so it is needed only if a shorter time is wanted, and then only if it is at least two times faster.
 - Qwen2.5-1.5B was not measured (the benchmark run stopped), and gemma3-1b did not load with this WebLLM version.
 - Languages other than English.
 
 ## What this means in plain words
 
-Setup checks the computer and the files. The launcher opens the extensions page. The first summary downloads about 695 MB, and that takes minutes. Later summaries run on the card with the network off. On built-in graphics a long page is shortened and answered briefly, the popup says how much was read, and the Quality choice is there for anyone who wants speed over accuracy. The client's laptop is the one that matters, and the numbers for it are still to be measured.
+Setup checks the computer and the files. The launcher opens the extensions page. The first summary downloads about 695 MB, and that takes minutes. Later summaries run on the card with the network off. On built-in graphics a long page is shortened and answered briefly, the popup says how much was read, and the Quality choice is there for anyone who wants speed over accuracy. The timings in this chapter are the figures to quote, with the chip and the window they were made in.

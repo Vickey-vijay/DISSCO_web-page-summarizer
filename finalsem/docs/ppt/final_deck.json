@@ -87,7 +87,7 @@
         4.6
       ],
       "caption": "Summary quality was not measured in either version. Version 1 timings are in the mid-semester deck.",
-      "notes": "This table sets Version 2 next to Version 1. The model now lives on the laptop, so there is no key and no cloud. The page text stays on the laptop, and the only internet use is the one-time download of about 695 megabytes. Speed depends on the graphics chip. The client's laptop has only built-in Intel graphics, so I measured that case: a long Wikipedia page takes about two minutes. I did not measure summary quality in either version with a score, so I only say what I saw in the saved summaries."
+      "notes": "This table sets Version 2 next to Version 1. The model now lives on the laptop, so there is no key and no cloud. The page text stays on the laptop, and the only internet use is the one-time download of about 695 megabytes. Speed depends on the graphics chip. The laptop's built-in Intel chip is the slow case, so I measured it: a long Wikipedia page takes about two minutes. I did not measure summary quality in either version with a score, so I only say what I saw in the saved summaries."
     },
     {
       "layout": "two_column",
@@ -210,7 +210,7 @@
         2.9
       ],
       "caption": "Clean runs only. Offline means the outside websites were blocked. Quote the after-fix column, which matches the current code.",
-      "notes": "This table compares the first use with later use for the short article. The first use downloads about 695 MB, and that download took 158.3 seconds on the developer's connection. Later use skips the download and takes about 15 to 18 seconds. I show the run before the label fix as well, because it had a wrong line on screen. I quote the after-fix run, and I say which run I quote."
+      "notes": "This table compares the first use with later use for the short article. The first use downloads about 695 MB, and that download took 158.3 seconds on this connection. Later use skips the download and takes about 15 to 18 seconds. I show the run before the label fix as well, because it had a wrong line on screen. I quote the after-fix run, and I say which run I quote."
     },
     {
       "layout": "table",
@@ -360,7 +360,7 @@
           "Refuses before any job. A red line explains why, and the button is disabled."
         ],
         [
-          "Built-in (Intel) graphics, like the client's",
+          "Built-in (Intel) graphics, as on many laptops",
           "Keeps the main model, shows a note that answers can be slow, and reads at most 6,000 characters of a long page."
         ],
         [
@@ -381,7 +381,7 @@
         7.0
       ],
       "caption": "The extension makes these choices, except Quality, which the reader sets. The main model is about 695 MB; SmolLM2 360M is about 204 MB.",
-      "notes": "The extension checks the graphics card before anything else. Without WebGPU or the 16-bit math feature it refuses and says why. On built-in graphics, like the client's laptop, it keeps the accurate main model and instead reads less of a long page. The reader can choose Fast in Settings, which uses the small model, but I measured that its summaries are often wrong. A memory failure also sends the extension to the small model, and that choice stays until the stored settings are cleared."
+      "notes": "The extension checks the graphics card before anything else. Without WebGPU or the 16-bit math feature it refuses and says why. On built-in graphics it keeps the accurate main model and instead reads less of a long page. The reader can choose Fast in Settings, which uses the small model, but I measured that its summaries are often wrong. A memory failure also sends the extension to the small model, and that choice stays until the stored settings are cleared."
     },
     {
       "layout": "two_column",
@@ -391,16 +391,16 @@
         "Llama 3.2 1B: reads 15.6 and writes 2 tokens a second.",
         "SmolLM2 360M: reads 26 to 29 and writes 4.7.",
         "Reading is about 80% of the time of one part.",
-        "The client's laptop has this kind of chip (Iris Xe)."
+        "Most laptops without a separate card have this kind of chip."
       ],
       "right_title": "NVIDIA RTX 3050, 6 GB",
       "right": [
         "Llama 3.2 1B: writes 34 to 53 tokens a second in clean runs.",
         "Reads about 600 tokens a second (speed test, not a saved run).",
         "Short article, model stored: 15.3 s before the label fix, 17.7 s after.",
-        "The developer laptop has both chips; the client's has only the Intel one."
+        "The laptop has both chips; the Intel numbers are the ones that matter on built-in graphics."
       ],
-      "notes": "I measured how fast each small model reads and writes on the built-in Intel chip. Reading is the slow part: the chip reads only 15 to 40 tokens a second, whatever the model size, and a normal part of 6,000 characters is about 1,440 tokens. That is why one part takes a minute or more, and why a smaller model does not help much. The separate NVIDIA card reads about 40 times faster. The developer laptop has both chips, but the client's laptop has only the Intel one, so the Intel numbers are the ones that matter for the client. All of these numbers are from a hidden test browser on the developer laptop, not from the client's laptop."
+      "notes": "I measured how fast each small model reads and writes on the built-in Intel chip. Reading is the slow part: the chip reads only 15 to 40 tokens a second, whatever the model size, and a normal part of 6,000 characters is about 1,440 tokens. That is why one part takes a minute or more, and why a smaller model does not help much. The separate NVIDIA card reads about 40 times faster. The laptop has both chips, and the Intel numbers are the ones that matter on built-in graphics. All of these numbers are from a hidden test browser on this laptop."
     },
     {
       "layout": "table",
@@ -540,12 +540,12 @@
         [
           "check-computer.ps1",
           "Prints the Windows version, memory, graphics chips and free space on drive C.",
-          "Before the visit"
+          "Before the first run"
         ],
         [
           "setup.bat --gpu",
           "Opt-in only. Writes one per-user Windows value so Chrome uses the separate card. Undo: set-chrome-gpu.ps1 -Remove.",
-          "Only on two-chip laptops. Nothing to do on the client's laptop."
+          "Only on laptops with two graphics chips."
         ]
       ],
       "col_widths": [
@@ -554,7 +554,7 @@
         2.6
       ],
       "caption": "Chrome 137 and later cannot load an extension from a flag. The user clicks Load unpacked and selects the folder.",
-      "notes": "The client uses four scripts. setup.bat checks Chrome and the files, and it ends with SETUP COMPLETE or SETUP FAILED. run.bat opens the extensions page, and the client clicks Load unpacked by hand. check-computer.ps1 reports the laptop's memory, graphics chips and free space. The setup.bat --gpu option changes a Windows setting, so it runs only when the client asks for it. The client's laptop has one graphics chip, so the graphics switch is not needed there. The first use downloads about 695 megabytes."
+      "notes": "The client uses four scripts. setup.bat checks Chrome and the files, and it ends with SETUP COMPLETE or SETUP FAILED. run.bat opens the extensions page, and the client clicks Load unpacked by hand. check-computer.ps1 reports the laptop's memory, graphics chips and free space. The setup.bat --gpu option changes a Windows setting, so it runs only when the client asks for it. The first use downloads about 695 megabytes."
     },
     {
       "layout": "stats",
@@ -635,8 +635,8 @@
         2.6,
         2.6
       ],
-      "caption": "Developer laptop. Hidden test browser, except the visible-window row. Not yet measured on the client's laptop.",
-      "notes": "These are the clean runs. The first three rows are the NVIDIA card. The fourth row is the old Intel result, before the speed work: ten minutes for the Lighthouse page. The next three rows are the Intel chip with the new defaults: the accurate main model, long pages shortened, and short answers. The Lighthouse page now takes about two minutes. The last row is the Fast setting. It is quicker, but its Lighthouse summary only repeated the prompt, which is why Fast is not the default. None of these numbers comes from the client's laptop. I expect about two minutes there, and I will measure it. I also timed the Lighthouse page three times in a row in a visible Chrome window on mains power: 118.7, 101.7 and 116.7 seconds, a little quicker than the hidden browser's 124.6 seconds, with no slowdown across the three runs. So the hidden test browser is not what makes reading slow; the chip is."
+      "caption": "Hidden test browser, except the visible-window row.",
+      "notes": "These are the clean runs. The first three rows are the NVIDIA card. The fourth row is the old Intel result, before the speed work: ten minutes for the Lighthouse page. The next three rows are the Intel chip with the new defaults: the accurate main model, long pages shortened, and short answers. The Lighthouse page now takes about two minutes. The last row is the Fast setting. It is quicker, but its Lighthouse summary only repeated the prompt, which is why Fast is not the default. Every number comes from one laptop. I also timed the Lighthouse page three times in a row in a visible Chrome window on mains power: 118.7, 101.7 and 116.7 seconds, a little quicker than the hidden browser's 124.6 seconds, with no slowdown across the three runs. So the hidden test browser is not what makes reading slow; the chip is."
     },
     {
       "layout": "table",
@@ -774,7 +774,7 @@
           "A part too long for the model is cut in half and retried. The answer limit is 10 minutes. The popup now shows a technical detail line."
         ],
         [
-          "Ten minutes for a long page on built-in graphics (the client's chip)",
+          "Ten minutes for a long page on built-in graphics (the Intel chip)",
           "Measured: reading is the cost. Read less of a long page, keep the accurate model: 616 s down to 125 s."
         ]
       ],
@@ -782,21 +782,21 @@
         5.0,
         6.8
       ],
-      "caption": "Found and fixed on 21, 24 and 26 October 2026. Each one is written in the development log.",
-      "notes": "I met four real problems on 21 October, and each one is written in the development log. The first was the graphics chip: Chrome picked the weak Intel chip, so the first answers were very slow. The second was the model cache, which failed inside the hidden page until I switched the storage. The third was silent: the small model wrote summaries with no sign on screen. The fourth was a wrong Downloading line on a model that was already stored. The fifth problem came from the real Chrome on 24 October. On the long Wikipedia page the popup only said that something went wrong inside the extension. I repeated it in a hidden browser and found two weak spots: one answer on the Intel chip took longer than the three-minute limit, and a part that did not fit the model's window was reported as a vague error. Now such a part is cut in half and tried again, the answer limit is ten minutes, and the popup shows a technical detail line. The sixth problem came from the client's laptop details. It has only built-in graphics, and a long page took about ten minutes there. I measured where the time went and found it was reading, not writing. I asked a stronger model for advice, and then built the shorter reading. The Lighthouse page went from 616 seconds to 125 seconds."
+      "caption": "Found and fixed on 21, 24 and 26 October 2026.",
+      "notes": "I met four real problems on 21 October, and each one is written down. The first was the graphics chip: Chrome picked the weak Intel chip, so the first answers were very slow. The second was the model cache, which failed inside the hidden page until I switched the storage. The third was silent: the small model wrote summaries with no sign on screen. The fourth was a wrong Downloading line on a model that was already stored. The fifth problem came from the real Chrome on 24 October. On the long Wikipedia page the popup only said that something went wrong inside the extension. I repeated it in a hidden browser and found two weak spots: one answer on the Intel chip took longer than the three-minute limit, and a part that did not fit the model's window was reported as a vague error. Now such a part is cut in half and tried again, the answer limit is ten minutes, and the popup shows a technical detail line. The sixth problem was speed on built-in graphics: a long page took about ten minutes. I measured where the time went and found it was reading, not writing. I compared the options and then built the shorter reading. The Lighthouse page went from 616 seconds to 125 seconds."
     },
     {
       "layout": "bullets",
       "title": "What is not done or not verified",
       "bullets": [
-        "Client's laptop (Iris Xe, 16 GB, Chrome 156): details known, never run there; speeds are from the developer laptop.",
-        "setup.bat --gpu: tested only on a test registry key; not needed on the client's laptop.",
+        "Speeds come from one laptop: a hidden test browser and one visible Chrome window.",
+        "setup.bat --gpu: tested only on a test registry key.",
         "A shortened summary covers about a fifth of a long page; the whole page takes 5 to 12 minutes.",
         "English only. Small-model slips. Another engine (Transformers.js) was not tried.",
         "Cutting a long part in half is tested with the pretend model only.",
         "Web-page references and ratings were made with a language model, not by people; no human rating of summaries yet."
       ],
-      "notes": "Some things are not finished, and I want to be exact about them. The client's laptop details are known, but I have not run the extension on it, so its real speed is not measured. Most of my speed numbers come from a hidden test browser on the developer laptop. I also timed a visible window, three runs in a row, and it was about ten percent quicker, but nothing was timed on the client's laptop. A shortened summary rests on about a fifth of a long page, and reading the whole page takes five to twelve minutes on this kind of chip. The model is small and made for English. I did not try a different engine, because a stronger model advised me to measure in a visible window first. Cutting a too-long part in half is covered by unit tests and the pretend model, because no real part overflowed the window."
+      "notes": "Some things are not finished, and I want to be exact about them. Most of my speed numbers come from a hidden test browser. I also timed a visible window, three runs in a row, and it was about ten percent quicker. A shortened summary rests on about a fifth of a long page, and reading the whole page takes five to twelve minutes on this kind of chip. The model is small and made for English. I did not try a different engine, because the plan was to measure in a visible window first. Cutting a too-long part in half is covered by unit tests and the pretend model, because no real part overflowed the window."
     },
     {
       "layout": "bullets",

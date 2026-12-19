@@ -1,10 +1,10 @@
 # Problems and solutions
 
-The project log, DEVLOG.md at the root of the repository, holds 14 entries, all dated 2026-10-20. Its rule is that nothing is recorded unless it actually happened. The sections below follow the log's order. M0 to M8 are the stages in the project plan, V1_PLAN.md.
+This chapter lists the problems met during the build and how each was solved, in the order they came up. M0 to M8 are the stages in the project plan, V1_PLAN.md.
 
 ## Run.bat cannot load the extension in Chrome 137 and later
 
-**Date and area:** 2026-10-20, run.bat and testing (M0).
+**Area:** run.bat and testing (M0).
 
 **Symptom.** The installed Google Chrome 155, started with a flag that loads a folder, showed no extension service worker within eight seconds. Playwright's Chromium 156 loaded the same extension at once.
 
@@ -18,7 +18,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## Node could not find the unit test folder on Windows
 
-**Date and area:** 2026-10-20, unit tests (M3 and M4).
+**Area:** unit tests (M3 and M4).
 
 **Symptom.** `node --test tests/unit` failed with "Cannot find module".
 
@@ -32,7 +32,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## Four engine tests showed as cancelled
 
-**Date and area:** 2026-10-20, Gemini engine tests (M4).
+**Area:** Gemini engine tests (M4).
 
 **Symptom.** After a timeout test, four tests showed as cancelled, and others failed with an empty-answer error.
 
@@ -46,7 +46,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## The default model was too slow
 
-**Date and area:** 2026-10-20, cloud model choice (M4).
+**Area:** cloud model choice (M4).
 
 **Symptom.** gemini-3.8-flash took 9.4 seconds for a two-word prompt, and 11.4 to 12.6 seconds for a real summary. One request returned HTTP 503, "high demand".
 
@@ -56,17 +56,17 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 **What was learned.** Measure speed on the real task before changing a model or a timeout. The answer quality of the faster models was not compared, which is a limitation.
 
-**What this means in plain words.** The model thought too long before answering. A setting reduced the wait, and the default changed later, as the design-change entry below describes.
+**What this means in plain words.** The model thought too long before answering. A setting reduced the wait, and the default changed later, as the design change below describes.
 
 ## setup.bat stopped with "116 was unexpected at this time"
 
-**Date and area:** 2026-10-20, setup.bat (M7).
+**Area:** setup.bat (M7).
 
 **Symptom.** The first real run stopped at step 2 with that message.
 
 **Root cause.** The Chrome version was set and compared inside one parenthesised block, a group of commands wrapped in brackets. A batch file reads the whole block first, so the variable was still empty.
 
-**What was done.** The checks moved into subroutines that use goto. Chapter 13 shows the routine.
+**What was done.** The checks moved into subroutines that use goto, which are named blocks the script jumps to.
 
 **What was learned.** A variable set inside a block cannot be read again in that block. Run the script for real, because reading it looked fine.
 
@@ -74,7 +74,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## setup.bat failed after a scripted edit
 
-**Date and area:** 2026-10-20, setup.bat (M7).
+**Area:** setup.bat (M7).
 
 **Symptom.** setup.bat failed with "The system cannot find the batch label specified - check_chrome_version". A label is a named place a batch file can jump to.
 
@@ -88,7 +88,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## The test script could not find run.bat, then hung
 
-**Date and area:** 2026-10-20, bat tests (M7).
+**Area:** bat tests (M7).
 
 **Symptom.** The test reported that run.bat was "not recognized", although the file was in the folder. Later a test hung.
 
@@ -102,7 +102,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## Popup ignored a second Summarize (T19, bug B1)
 
-**Date and area:** 2026-10-20, popup and service worker (M8, bug B1).
+**Area:** popup and service worker (M8, bug B1).
 
 **Symptom.** The tab moved to another page mid-summary. Pressing Summarize did nothing, and the popup stayed blank.
 
@@ -116,7 +116,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## Popup kept showing "Summarizing" (T20, bug B2)
 
-**Date and area:** 2026-10-20, popup (M8, bug B2).
+**Area:** popup (M8, bug B2).
 
 **Symptom.** With the popup open, a job whose worker had died kept showing "Summarizing..." past three minutes.
 
@@ -130,7 +130,7 @@ The project log, DEVLOG.md at the root of the repository, holds 14 entries, all 
 
 ## Table cells ran together (T21, bug B3)
 
-**Date and area:** 2026-10-20, extractor (M8, bug B3).
+**Area:** extractor (M8, bug B3).
 
 **Symptom.** The model received "QuarterRevenueMargin" and "Q14.5M12%". The summary still looked normal.
 
@@ -150,7 +150,7 @@ Source: `midsem/project/src/content/extract.js`, line 38.
 
 ## A closed tab's job record stayed behind (T22, bug B4)
 
-**Date and area:** 2026-10-20, service worker (M8, bug B4).
+**Area:** service worker (M8, bug B4).
 
 **Symptom.** After a tab closed mid-job, a record with the full summary stayed in `chrome.storage.session`, Chrome's temporary storage for an extension.
 
@@ -162,9 +162,9 @@ Source: `midsem/project/src/content/extract.js`, line 38.
 
 **What this means in plain words.** The cleanup ran first, then the unfinished job wrote the record back.
 
-## Review of the test notes found three missing guards
+## Review of the test results found three missing guards
 
-**Date and area:** 2026-10-20, review of test findings (M8).
+**Area:** review of test findings (M8).
 
 **Symptom.** The review listed three risks with no failing test: no limit on parts per page, a possible double start, and every 403 reported as a rejected key.
 
@@ -178,9 +178,9 @@ Source: `midsem/project/src/content/extract.js`, line 38.
 
 ## The design changed after the owner's feedback
 
-**Date and area:** 2026-10-20, design change after owner feedback (M8).
+**Area:** design change after owner feedback (M8).
 
-**Symptom.** The owner watched a test run and asked for four changes: a popup rather than a new tab, a simpler V1, an interface that did not look AI-made, and hidden tests that use cheap models.
+**Symptom.** The owner watched a test run and asked for four changes: a popup rather than a new tab, a simpler V1, an interface that did not look generic, and hidden tests that use cheap models.
 
 **Root cause.** The test harness opened the popup as a browser tab, and Options opened as a tab, so the product seemed to open tabs. The first interface used a common blue look.
 
@@ -192,7 +192,7 @@ Source: `midsem/project/src/content/extract.js`, line 38.
 
 ## A prompt test matched the wrong marker
 
-**Date and area:** 2026-10-20, prompt tests (M4).
+**Area:** prompt tests (M4).
 
 **Symptom.** A prompt test reported that the page text came before the "start" marker.
 
@@ -208,8 +208,8 @@ Source: `midsem/project/src/content/extract.js`, line 38.
 
 **Which problem changed the design the most?** The owner's feedback changed the interface and the test view. The Chrome 137 finding changed how run.bat works.
 
-**Who found the problems, the product or the tests?** The browser tests found four silent faults in the product (T19 to T22). Several other entries were faults in the test harness.
+**Who found the problems, the product or the tests?** The browser tests found four silent faults in the product (T19 to T22). Several other problems were faults in the test harness.
 
-**Why do three entries concern batch files?** A batch file reads a whole block before running it, and cmd does not search the current folder. Entries 5 and 7 come from those facts. Entry 6 came from a text-based edit.
+**Why do three problems concern batch files?** A batch file reads a whole block before running it, and cmd does not search the current folder. The problems with the setup.bat block and the run.bat lookup come from those facts. The failed scripted edit came from a text-based edit.
 
 **Were the product bugs visible to the user?** No. All four browser bugs failed silently, with a blank popup, a stuck progress display, corrupted text, or a stale record.

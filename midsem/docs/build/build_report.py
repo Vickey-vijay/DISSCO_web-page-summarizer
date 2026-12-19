@@ -45,7 +45,7 @@ PROGRESS = {
     ],
     "remaining": [
         ("Version 2 (final semester)", [
-            "Test 1B to 3B parameter models in the browser and choose one for the client's laptop.",
+            "Test 1B to 3B parameter models in the browser and choose one for the laptop.",
             "Build the local engine with first-run download, progress bar, caching and the WebGPU check.",
             "Make summaries work with no network after the first download.",
         ]),

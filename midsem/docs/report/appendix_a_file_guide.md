@@ -4,14 +4,13 @@ This appendix is a map of the repository. It says where each part lives and what
 
 Some terms are used below. A **popup** is the small window that opens when the toolbar icon is clicked. A **service worker** is the background script that Chrome runs for an extension, even when no window is open. A **content script** is a small program that Chrome runs inside the page being read. **Options page** is the settings page of the extension. A **fixture** is a saved test page that the browser tests load instead of a live site.
 
-![Repository tree. The top level holds abstract, midsem, DEVLOG.md, README.md and prd.md. The extension itself is in midsem/project.](../figures/F17_repo_tree.png)
+![Repository tree. The top level holds abstract, midsem, README.md and prd.md. The extension itself is in midsem/project.](../figures/F17_repo_tree.png)
 
 ## A.1 Top-level files
 
 | Path | What it is for |
 |---|---|
 | README.md | Setup steps for the client, status of each stage, and developer commands. |
-| DEVLOG.md | The real problems met during the build, with symptom, cause, fix and lesson. |
 | prd.md | The product requirements, the Version 1 and Version 2 scope, and the risks. |
 | abstract/abstract.md | The project abstract, with the cover fields and the eight references. |
 | assets/bits-logo.png | The BITS Pilani logo used on the report cover. |
@@ -70,7 +69,7 @@ Some terms are used below. A **popup** is the small window that opens when the t
 | unit/small.test.js | Checks small rules: summary format, settings, messages, prompts and restricted addresses. |
 | e2e/pipeline.test.js | Runs browser scenarios T01 to T25 in Chromium with the extension loaded. |
 | e2e/smoke.test.js | Runs one browser check on a short article. |
-| e2e/chrome-flag-check.mjs | An early check of whether branded Chrome loads an extension through a flag (DEVLOG, first entry). |
+| e2e/chrome-flag-check.mjs | An early check of whether branded Chrome loads an extension through a flag. |
 | bat/test-bat-scripts.ps1 | Runs setup.bat and run.bat in copies of the project, on success and failure paths. |
 | helpers/extension.mjs | Starts Chromium with the extension loaded. It runs hidden unless HEADED=1 is set. |
 | helpers/mock-gemini.mjs | A stand-in for the Gemini service that can delay, rate-limit, fail or return empty answers. |

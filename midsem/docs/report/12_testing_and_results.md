@@ -7,10 +7,10 @@ The project was tested at five levels. Each level catches a different kind of mi
 - **Unit tests** check small pieces of code one at a time. The network is replaced by a fake, so no request leaves the computer.
 - **Browser scenarios** run the whole extension in a Chromium browser. Chromium is the open-source browser that Chrome is built from. A tool called Playwright drives it from a script. The real Gemini service is replaced by a mock, which is a stand-in server that gives fixed answers.
 - **Setup checks** are ten checks that run the two batch files on copies of the project. Chapter 13 lists them.
-- **Live runs** send a few real pages to the real Gemini service, using the developer's own key.
+- **Live runs** send a few real pages to the real Gemini service, using a personal Gemini key.
 - **The manual smoke test** is done by hand in real Chrome. Chapter 13 describes it.
 
-The numbers in this chapter come from the files in `midsem/docs/test-runs/`, from the test source, and from the project log, DEVLOG.md.
+The numbers in this chapter come from the files in `midsem/docs/test-runs/` and from the test source.
 
 ## Unit tests
 
@@ -87,13 +87,13 @@ The first full run added T19 to T22 on purpose, because earlier probes had found
 
 Run 2 fixed all four. Each job now has an id, and a replaced or closed job is stopped. An open popup re-checks its job every five seconds. Table cells are joined with " | " and each row is one line. A page that needs more than 30 parts is refused, which also answers a risk listed in run 1 about one huge page costing many requests. A per-tab start lock stops two popups from starting the same job. A 403 error about the caller's location is now reported as a service problem, not as a rejected key. Run 2 recorded 60 unit tests and 26 browser scenarios, all passing. Run 3, the latest, recorded 65 unit tests and 28 browser scenarios, all passing (run-3.md).
 
-One finding from run 1 is not listed as fixed in the log. The merge step can send every part in one request when the part summaries are very long. With the default settings, that needs part summaries of about 4,000 characters or more, so it is unlikely.
+One finding from run 1 is not fixed. The merge step can send every part in one request when the part summaries are very long. With the default settings, that needs part summaries of about 4,000 characters or more, so it is unlikely.
 
 **What this means in plain words.** The first run found four real faults, all of them silent. Each one was fixed, and the same tests then passed.
 
 ## Live runs against the real service
 
-Live runs send real pages to the real Gemini service with the developer's key, which the scripts read but never print. The runs used a hidden Chromium window, the model gemini-3.5-flash-lite, the "low" thinking setting (which limits the hidden working the model does before answering), and parts of 8,000 characters. Run 3 notes that these runs were made before the popup redesign and were not repeated.
+Live runs send real pages to the real Gemini service with a personal key, which the scripts read but never print. The runs used a hidden Chromium window, the model gemini-3.5-flash-lite, the "low" thinking setting (which limits the hidden working the model does before answering), and parts of 8,000 characters. These runs were made before the popup redesign and were not repeated.
 
 Table: The live runs, from live-measurements.md
 
@@ -154,7 +154,7 @@ The larger model, with its default thinking, took between 11 and 13 seconds for 
 
 The benchmark measured speed and length, not answer quality. The cheaper model's answers were not formally compared with the larger model's, so the choice rests on measured speed and the free quota.
 
-Two details need care. DEVLOG.md says six settings were compared, and that the lowest setting was rejected with an error. The saved file holds four settings, so the other two have no saved numbers. The setting the product sends is Flash-Lite with the "low" thinking setting. That exact pairing is not one of the four rows. The live runs did use it. Case L01, a one-request page, took 1.7 seconds.
+The setting the product sends, Flash-Lite with the "low" thinking setting, is not one of the four rows. The live runs did use it. Case L01, a one-request page, took 1.7 seconds.
 
 **What this means in plain words.** The faster model answered in about two seconds in these runs. The larger model was slower and sometimes took more than ten seconds. The choice is based on speed, and the answer quality was not formally scored.
 

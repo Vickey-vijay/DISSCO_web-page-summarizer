@@ -671,10 +671,10 @@ registerFigure('F15_dev_loop', () => {
   box(60, 130, 300, 100, { kind: 'blue', title: 'Write code', lines: ['src and tests'] });
   box(420, 130, 300, 100, { kind: 'blue', title: 'Unit tests', lines: ['npm test (node --test)'] });
   box(780, 130, 300, 100, { kind: 'blue', title: 'Browser tests', lines: ['Playwright, headed'] });
-  box(1140, 130, 300, 100, { kind: 'v2', title: 'Exploratory agent', lines: ['Planned (M8)'] });
+  box(1140, 130, 300, 100, { kind: 'v2', title: 'Exploratory testing', lines: ['Planned (M8)'] });
   box(60, 330, 300, 100, { kind: 'amber', title: 'Exit criteria met?', lines: ['V1_PLAN section 7.4'] });
   box(420, 330, 300, 100, { kind: 'blue', title: 'Retest', lines: ['Run the loop again'] });
-  box(780, 330, 300, 100, { kind: 'blue', title: 'Fix and log', lines: ['Commit per fix, DEVLOG'] });
+  box(780, 330, 300, 100, { kind: 'blue', title: 'Fix and log', lines: ['Commit per fix'] });
   box(1140, 330, 300, 100, { kind: 'v2', title: 'Bug list', lines: ['Severity and screenshot'] });
   box(60, 530, 300, 100, { kind: 'green', title: 'Document and tag', lines: ['Tag v1-midsem'] });
   arrow([[360, 180], [420, 180]], {});

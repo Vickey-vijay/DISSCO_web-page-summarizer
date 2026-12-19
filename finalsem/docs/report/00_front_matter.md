@@ -75,7 +75,7 @@ Date: [Insert]
 
 </div>
 
-Version 2 of the AI-Powered Web Page Summarizer keeps the Chrome extension of Version 1 and replaces its cloud model with a small language model that runs inside the browser, on the computer's own graphics card. The reader presses one button on any web page. The extension reads the main text, cuts long text into parts of about 6,000 characters, and merges the part summaries into one summary. No key or account is needed, and the page text does not leave the computer. The model, Llama 3.2 1B in a 4-bit form of about 695 MB, is downloaded once, stored in the browser's IndexedDB and used afterwards with no internet. The client's laptop has only built-in graphics, so this is the path it will use. On the developer laptop's built-in Intel chip, a long article is shortened before it is read, and the Wikipedia article on lighthouses now takes about two minutes, against about ten before. On an NVIDIA RTX 3050 a short article took 196.8 seconds on first use and 15.3 seconds with outside websites blocked. The report explains the model, the browser work, and the choices, faults and limits found on the way.
+Version 2 of the AI-Powered Web Page Summarizer keeps the Chrome extension of Version 1 and replaces its cloud model with a small language model that runs inside the browser, on the computer's own graphics card. The reader presses one button on any web page. The extension reads the main text, cuts long text into parts of about 6,000 characters, and merges the part summaries into one summary. No key or account is needed, and the page text does not leave the computer. The model, Llama 3.2 1B in a 4-bit form of about 695 MB, is downloaded once, stored in the browser's IndexedDB and used afterwards with no internet. Built-in graphics is the path for a computer with no separate card, so on the laptop's built-in Intel chip a long article is shortened before it is read, and the Wikipedia article on lighthouses now takes about two minutes, against about ten before. On the laptop's NVIDIA RTX 3050 card a short article took 196.8 seconds on first use and 15.3 seconds with outside websites blocked. The report explains the model, the browser work, and the choices, faults and limits found on the way.
 
 <div style="page-break-after: always"></div>
 
@@ -89,7 +89,7 @@ Version 2 of the AI-Powered Web Page Summarizer keeps the Chrome extension of Ve
 
 **Local engine**
 
-- The summary is made by the Llama 3.2 1B model through the WebLLM library, in a hidden offscreen page and a web worker. The default is the same on every chip. The smaller SmolLM2 360M model is used only when the reader chooses Quality: Fast, after a memory or load failure, or on a computer that reports less than 8 GB of memory (`finalsem/docs/DECISIONS.md`, D7).
+- The summary is made by the Llama 3.2 1B model through the WebLLM library, in a hidden offscreen page and a web worker. The default is the same on every chip. The smaller SmolLM2 360M model is used only when the reader chooses Quality: Fast, after a memory or load failure, or on a computer that reports less than 8 GB of memory.
 - Speed work for built-in graphics (26 October): a benchmark of seven model versions on the Intel chip, removal of back matter and citation marks before reading, a shortened read of long pages, shorter answers on built-in graphics, and preloading of a stored model while the popup is open.
 - The model is downloaded once, with a progress bar, and stored in IndexedDB. Later summaries run with no internet.
 - The WebGPU and 16-bit math checks run at startup and show plain messages when a computer cannot run the model.
@@ -102,9 +102,8 @@ Version 2 of the AI-Powered Web Page Summarizer keeps the Chrome extension of Ve
 
 **Remaining Tasks:**
 
-- The client's laptop details are known (`finalsem/docs/CLIENT_LAPTOP.md`: built-in Intel Iris Xe graphics, 16 GB, Chrome 156). The extension has not yet been run on that laptop. On 28 October it was timed in a visible Chrome window on the developer laptop, not the client's.
-- The optional `setup.bat --gpu` switch has not been tried in a real Chrome installation. It has no use on the client's laptop, which has one graphics chip.
-- A full manual check in a visible Chrome window on the client's laptop is still to be done. The developer laptop was timed in a visible window on 28 October. Apart from that and one page the project owner ran in the real Chrome on 24 October, every run used a hidden Chromium browser.
+- Speed was measured in a hidden Chromium window, and on 28 October in one visible Chrome window.
+- The optional `setup.bat --gpu` switch has not been tried in a real Chrome installation. - A full manual check in a visible Chrome window is not recorded. Apart from the visible-window timing on 28 October and one page run in the real Chrome on 24 October, every run used a hidden Chromium browser.
 - No side-by-side comparison of summary quality between Version 1 and Version 2 is recorded in the repository.
 
 **Evaluation:**

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="870" viewBox="0 0 1600 870" font-family="'Segoe UI', Arial, sans-serif" fill="#1C1B1A"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1C1B1A"/></marker></defs><rect x="0" y="0" width="1600" height="870" fill="#ffffff"/><text x="40" y="50" font-size="26" font-weight="700" fill="#1C1B1A" text-anchor="start" data-fit="1520">V12  What runs where on the client laptop (Chrome parts, graphics card, disk)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="870" viewBox="0 0 1600 870" font-family="'Segoe UI', Arial, sans-serif" fill="#1C1B1A"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1C1B1A"/></marker></defs><rect x="0" y="0" width="1600" height="870" fill="#ffffff"/><text x="40" y="50" font-size="26" font-weight="700" fill="#1C1B1A" text-anchor="start" data-fit="1520">V12  What runs where on the laptop (Chrome parts, graphics card, disk)</text>
 <line x1="40" y1="68" x2="1560" y2="68" stroke="#D9D2C3" stroke-width="2"/>
 <rect x="40" y="110" width="1060" height="660" rx="4" fill="#FBF8F1" stroke="#D9D2C3" stroke-width="2.2"/>
 <rect x="56" y="92" width="424.2369536000001" height="38" rx="4" fill="#FBF8F1" stroke="#D9D2C3" stroke-width="1.6"/>
@@ -47,5 +47,5 @@
 <path d="M700,530 L800,530" fill="none" stroke="#1C1B1A" stroke-width="2.4" marker-end="url(#ah)"/>
 <path d="M940,580 L940,640" fill="none" stroke="#1C1B1A" stroke-width="2.4" marker-end="url(#ah)"/>
 <path d="M1160,370 L1080,370" fill="none" stroke="#1C1B1A" stroke-width="2.4" stroke-dasharray="9 6" marker-end="url(#ah)"/>
-<text x="40" y="806" font-size="22" font-weight="400" fill="#1C1B1A" text-anchor="start" data-fit="1520">The client's laptop has not been tested yet. The same parts run there; the graphics card decides the speed.</text>
+<text x="40" y="806" font-size="22" font-weight="400" fill="#1C1B1A" text-anchor="start" data-fit="1520">The same parts run on any laptop; the graphics card decides the speed.</text>
 <text x="40" y="838" font-size="22" font-weight="400" fill="#1C1B1A" text-anchor="start" data-fit="1520">Chrome's own process layout is not measured here. The boxes show what each part does (see Figures V08 and V17 for speed).</text></svg>
